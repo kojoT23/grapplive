@@ -12,10 +12,9 @@ import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import type { PaymentMethod } from "@/lib/mock-data/orders";
 import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
+import { usePricingStore } from "@/lib/store/usePricingStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { DeliveryDayPicker, completeSlot, type PartialSlot } from "@/components/checkout/DeliveryDayPicker";
-
-const INSTANT_CONFIRM_FEE_GHS = 2;
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -28,6 +27,8 @@ export default function CheckoutPage() {
   const placeOrder = useOrdersStore((s) => s.placeOrder);
   const [method, setMethod] = useState<PaymentMethod>("instant_confirm");
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const pricing = usePricingStore((s) => s.pricing);
+  const INSTANT_CONFIRM_FEE_GHS = pricing.instantConfirmFeeGHS;
 
   const detailsForm = useDeliveryDetailsForm();
   const areaName = useLocationStore((s) => s.areaName);
@@ -79,6 +80,10 @@ export default function CheckoutPage() {
 
   // Delivery is charged per seller (each ships separately). With Instant Confirm
   // GRAPPlive covers it; with the no-fee options the buyer pays it.
+  const sellerSubtotals = lineItems.reduce<Record<string, number>>((acc, { item, product }) => {
+    acc[product.sellerId] = (acc[product.sellerId] ?? 0) + product.priceGHS * item.quantity;
+    return acc;
+  }, {});
   const deliveryFees = Object.entries(
     lineItems.reduce<Record<string, string>>((acc, { product }) => {
       acc[product.sellerId] = product.sellerName;
@@ -86,7 +91,7 @@ export default function CheckoutPage() {
     }, {})
   ).map(([sellerId, sellerName]) => ({
     sellerName,
-    ...deliveryFeeFor(method, sellerId, areaName),
+    ...deliveryFeeFor(method, sellerId, areaName, sellerSubtotals[sellerId] ?? 0),
   }));
   const deliveryTotal = deliveryFees.reduce((sum, f) => sum + f.chargedToBuyerGHS, 0);
   const total =
@@ -232,7 +237,8 @@ export default function CheckoutPage() {
           Approve with your MoMo PIN — order starts right away, no waiting on the seller
         </p>
         <div className="text-[10px] font-semibold text-gl-text">
-          +{formatGHS(INSTANT_CONFIRM_FEE_GHS)} fee · delivery included
+          +{formatGHS(INSTANT_CONFIRM_FEE_GHS)} fee · delivery included on{" "}
+          {formatGHS(pricing.instantConfirmFreeDeliveryMinGHS)}+ per seller
         </div>
       </button>
 

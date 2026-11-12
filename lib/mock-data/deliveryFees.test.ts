@@ -21,24 +21,24 @@ const input = (paymentMethod: PaymentMethod, sellerId = "s1") => ({
 
 describe("who pays for delivery", () => {
   it("GRAPPlive covers it for the paid opt-in; the buyer pays with every no-fee option", () => {
-    expect(deliveryFeePayer("instant_confirm")).toBe("grapplive");
-    expect(deliveryFeePayer("direct_momo")).toBe("buyer");
-    expect(deliveryFeePayer("cash_on_delivery")).toBe("buyer");
-    expect(deliveryFeePayer("grapplive_fulfilled")).toBe("buyer");
+    expect(deliveryFeePayer("instant_confirm", 200)).toBe("grapplive");
+    expect(deliveryFeePayer("direct_momo", 200)).toBe("buyer");
+    expect(deliveryFeePayer("cash_on_delivery", 200)).toBe("buyer");
+    expect(deliveryFeePayer("grapplive_fulfilled", 200)).toBe("buyer");
   });
 
   it("charges the buyer the full fee, or nothing when GRAPPlive covers it", () => {
-    const buyerPays = deliveryFeeFor("direct_momo", "s1", "Accra");
+    const buyerPays = deliveryFeeFor("direct_momo", "s1", "Accra", 200);
     expect(buyerPays.feeGHS).toBeGreaterThan(0);
     expect(buyerPays.chargedToBuyerGHS).toBe(buyerPays.feeGHS);
 
-    const covered = deliveryFeeFor("instant_confirm", "s1", "Accra");
+    const covered = deliveryFeeFor("instant_confirm", "s1", "Accra", 200);
     expect(covered.feeGHS).toBe(buyerPays.feeGHS); // the trip costs the same
     expect(covered.chargedToBuyerGHS).toBe(0);
   });
 
   it("is the same every time for the same seller and area (checkout matches the order)", () => {
-    expect(deliveryFeeFor("direct_momo", "s1", "Accra")).toEqual(deliveryFeeFor("direct_momo", "s1", "Accra"));
+    expect(deliveryFeeFor("direct_momo", "s1", "Accra", 200)).toEqual(deliveryFeeFor("direct_momo", "s1", "Accra", 200));
   });
 });
 
@@ -79,8 +79,8 @@ describe("delivery fees on orders, deliveries and earnings", () => {
   it("placeOrder records the fee and what the buyer is charged, per seller", () => {
     useOrdersStore.getState().placeOrder([input("direct_momo", "s1"), input("direct_momo", "s2")]);
     const [a, b] = useOrdersStore.getState().orders[0].groups;
-    expect(a.deliveryFeeGHS).toBe(deliveryFeeFor("direct_momo", "s1", "Accra").feeGHS);
-    expect(b.deliveryFeeGHS).toBe(deliveryFeeFor("direct_momo", "s2", "Accra").feeGHS);
+    expect(a.deliveryFeeGHS).toBe(deliveryFeeFor("direct_momo", "s1", "Accra", 200).feeGHS);
+    expect(b.deliveryFeeGHS).toBe(deliveryFeeFor("direct_momo", "s2", "Accra", 200).feeGHS);
     expect(a.deliveryFeeChargedGHS).toBe(a.deliveryFeeGHS);
     expect(groupPayable(a)).toBe(groupTotal(a) + a.deliveryFeeGHS!);
   });

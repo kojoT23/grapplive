@@ -32,7 +32,7 @@ export default function GrappStoreCheckoutPage() {
 
   const subtotal = rows.reduce((sum, { item, product }) => sum + product.priceGHS * item.quantity, 0);
   // GrappStore has no service-charge option, so the buyer pays delivery.
-  const delivery = deliveryFeeFor("grapplive_fulfilled", "grapplive-official", areaName);
+  const delivery = deliveryFeeFor("grapplive_fulfilled", "grapplive-official", areaName, subtotal);
   const total = subtotal + delivery.chargedToBuyerGHS;
 
   if (subtotal === 0) {

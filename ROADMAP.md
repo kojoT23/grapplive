@@ -796,6 +796,26 @@ refunding a delivery fee for a rider-side failure, and chargebacks.
 
 ---
 
+## 15. Pricing (commissions, delivery share, Instant Confirm)
+
+Every rate GRAPPlive charges is a **staff-editable setting**, not a constant in
+code (`lib/mock-data/pricing.ts`, `usePricingStore`, edited on the staff Ops
+page, **Pricing** tab). Bounds in `PRICING_LIMITS` reject a typo (8 instead of
+0.08) rather than saving it. Changes apply to orders placed from then on.
+Defaults are a starting point, not market-tested: seller commission 8% on
+delivered orders only; 60 commission-free days for new sellers; GRAPPlive keeps
+15% of each delivery fee (rider gets the rest); Instant Confirm charge GHS 2;
+Instant Confirm covers delivery only when a seller's part of the order is at
+least GHS 100 (below it the buyer pays delivery, per seller in a multi-seller
+cart). The pure rules live in `lib/pricing/rules.ts`.
+**Built (step 1):** the settings, the staff screen, and checkout/order
+placement reading them (Instant Confirm charge + minimum).
+*Not built yet:* the rider's pay following the delivery-fee split, seller
+statements and payouts using commission and the free period, and a staff
+revenue view. The rules for those already exist and are tested.
+
+---
+
 ## 10. Test coverage
 
 ### 10.1 ✅ Resolved — zero automated tests existed until this pass

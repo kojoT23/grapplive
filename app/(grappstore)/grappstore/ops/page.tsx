@@ -13,13 +13,15 @@ import { cashAttention, deliveryAttention, disputeAttention, opsSummary, refundA
 import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { DisputesBoard } from "@/components/ops/DisputesBoard";
+import { PricingBoard } from "@/components/ops/PricingBoard";
+import { usePricingStore } from "@/lib/store/usePricingStore";
 import { DeliveriesBoard } from "@/components/ops/DeliveriesBoard";
 import { CashBoard } from "@/components/ops/CashBoard";
 import { RidersBoard } from "@/components/ops/RidersBoard";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { STAFF_RECIPIENT } from "@/lib/mock-data/notifications";
 
-type Tab = "deliveries" | "cash" | "disputes" | "riders";
+type Tab = "deliveries" | "cash" | "disputes" | "riders" | "pricing";
 
 // GRAPPlive staff's view across every seller and rider: which deliveries and
 // cash trails are stuck, what happened on a delivery and who did it, and the
@@ -37,10 +39,11 @@ export default function GrappStoreOpsPage() {
   const refundsHydrated = useRefundsStore((s) => s.hasHydrated);
   const ridersHydrated = useRiderIdentityStore((s) => s.hasHydrated);
   const statusHydrated = useRiderStore((s) => s.hasHydrated);
+  const pricingHydrated = usePricingStore((s) => s.hasHydrated);
   const now = useNow();
   const [tab, setTab] = useState<Tab>("deliveries");
 
-  if (isChecking || !deliveriesHydrated || !ledgerHydrated || !ridersHydrated || !statusHydrated || !disputesHydrated || !refundsHydrated) {
+  if (isChecking || !deliveriesHydrated || !ledgerHydrated || !ridersHydrated || !statusHydrated || !disputesHydrated || !refundsHydrated || !pricingHydrated) {
     return (
       <div className="flex items-center justify-center min-h-dvh">
         <div className="text-[12px] text-gl-text-secondary">Loading…</div>
@@ -67,6 +70,7 @@ export default function GrappStoreOpsPage() {
     { value: "cash", label: "Cash", count: cashAttentionCount },
     { value: "disputes", label: "Disputes", count: disputeAttentionCount },
     { value: "riders", label: "Riders" },
+    { value: "pricing", label: "Pricing" },
   ];
 
   return (
@@ -120,6 +124,7 @@ export default function GrappStoreOpsPage() {
       {tab === "cash" && <CashBoard />}
       {tab === "disputes" && <DisputesBoard />}
       {tab === "riders" && <RidersBoard />}
+      {tab === "pricing" && <PricingBoard />}
     </div>
   );
 }

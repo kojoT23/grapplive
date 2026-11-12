@@ -148,7 +148,8 @@ export const useOrdersStore = create<OrdersState>()(
 
           const groups: OrderGroup[] = groupInputs.map((input, idx) => {
             const { status: initialStatus, label: initialLabel } = initialStatusAndLabel(input.paymentMethod);
-            const fee = deliveryFeeFor(input.paymentMethod, input.sellerId, deliveryArea ?? null);
+            const sellerSubtotal = input.items.reduce((sum, i) => sum + i.priceGHS * i.quantity, 0);
+            const fee = deliveryFeeFor(input.paymentMethod, input.sellerId, deliveryArea ?? null, sellerSubtotal);
 
             return {
               id: `${orderId}-g${idx + 1}`,
