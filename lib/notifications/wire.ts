@@ -4,7 +4,7 @@ import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
 import { useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 import { notifyBuyer, notifyRider, notifySeller, notifyStaff } from "@/lib/store/useNotificationsStore";
-import { failureReasonLabels, type Delivery, type DeliveryHistoryEntry, type DeliveryStatus } from "@/lib/mock-data/deliveries";
+import { failureReasonLabels, riderPayFor, type Delivery, type DeliveryHistoryEntry, type DeliveryStatus } from "@/lib/mock-data/deliveries";
 import { slotLabel } from "@/lib/mock-data/deliverySlots";
 import { paymentMethodLabel, type Order, type OrderGroup, type OrderStatus } from "@/lib/mock-data/orders";
 import { CASH_HOLD_LIMIT_GHS, type CashEntry } from "@/lib/mock-data/cash";
@@ -47,7 +47,7 @@ function announceToRiders(d: Delivery, titleOverride?: string) {
     notifyRider(rider.id, {
       kind: "delivery",
       title: titleOverride ?? (scheduled ? "New scheduled job to claim" : "New delivery request"),
-      body: `${d.sellerName} → ${d.dropoffArea} · you earn ${ghs(d.feeGHS)}${d.slot ? ` · ${slotLabel(d.slot)}` : ""}`,
+      body: `${d.sellerName} → ${d.dropoffArea} · you earn ${ghs(riderPayFor(d))}${d.slot ? ` · ${slotLabel(d.slot)}` : ""}`,
       href: "/rider",
     });
   }
@@ -109,8 +109,8 @@ function onDeliveryChange(d: Delivery, was: Delivery, entry: DeliveryHistoryEntr
         d.riderId,
         "Delivery complete",
         d.feePaidInCash
-          ? `You earned ${ghs(d.feeGHS)} — keep it from the cash you collected.`
-          : `You earned ${ghs(d.feeGHS)}.`,
+          ? `You earned ${ghs(riderPayFor(d))}. You kept ${ghs(d.feeGHS)} from the cash — GRAPPlive's share comes off your next cash-out.`
+          : `You earned ${ghs(riderPayFor(d))}.`,
         "/rider/earnings"
       );
       break;
@@ -121,7 +121,7 @@ function onDeliveryChange(d: Delivery, was: Delivery, entry: DeliveryHistoryEntr
     case "failed":
       buyer("Delivery attempt failed", `${reason || "The rider couldn't collect the order"}. The seller will arrange next steps.`);
       seller("Rider couldn't collect the order", `${reason || "Pickup failed"}. You can request a rider again.`);
-      rider(d.riderId, "Half fee paid", `You earned ${ghs(half(d.feeGHS))} for this trip.`, "/rider/earnings");
+      rider(d.riderId, "Half fee paid", `You earned ${ghs(half(riderPayFor(d)))} for this trip.`, "/rider/earnings");
       break;
     case "returned":
       if (entry.by !== "staff") {
@@ -158,7 +158,7 @@ function onDeliveries(next: { deliveries: Delivery[]; hasHydrated: boolean }, pr
       notifyRider(d.riderId, {
         kind: "delivery",
         title: "Parcel confirmed back",
-        body: `You earned ${ghs(half(d.feeGHS))} for this trip.`,
+        body: `You earned ${ghs(half(riderPayFor(d)))} for this trip.`,
         href: "/rider/earnings",
       });
       if (d.history[d.history.length - 1]?.by === "staff") {

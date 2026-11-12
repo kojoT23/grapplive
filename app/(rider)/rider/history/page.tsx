@@ -5,7 +5,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { riderTabs } from "@/lib/nav/rider-tabs";
 import { useDeliveryStore, historyFor } from "@/lib/store/useDeliveryStore";
-import { failureReasonLabels } from "@/lib/mock-data/deliveries";
+import { failureReasonLabels, riderPayFor } from "@/lib/mock-data/deliveries";
 import { earnedFeeGHS } from "@/lib/delivery/earnings";
 
 function formatWhen(ms: number) {
@@ -58,7 +58,7 @@ export default function RiderHistoryPage() {
                   {d.sellerName} → {d.dropoffArea}
                 </span>
                 <span className={`text-[11px] font-semibold ${delivered ? "text-gl-green" : "text-gl-amber"}`}>
-                  {delivered ? `+GHS ${d.feeGHS}` : earned > 0 ? `+GHS ${earned}` : outcome}
+                  {delivered ? `+GHS ${riderPayFor(d)}` : earned > 0 ? `+GHS ${earned}` : outcome}
                 </span>
               </div>
               <div className="text-[10px] text-gl-text-secondary">

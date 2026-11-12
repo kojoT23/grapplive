@@ -88,7 +88,7 @@ export default function RiderEarningsPage() {
         </p>
         {kept > 0 && (
           <p className="text-[9px] text-gl-text-secondary mt-1">
-            {ghs(kept)} of your earnings you already kept from cash payments isn&apos;t included here.
+            You already kept {ghs(kept)} from cash payments, so it isn&apos;t included here. It includes GRAPPlive&apos;s delivery share, which comes off this balance.
           </p>
         )}
       </div>

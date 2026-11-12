@@ -41,9 +41,11 @@ export function requestDeliveryForGroup(groupId: string): void {
     landmark: order.deliveryDetails?.landmark,
     pin: order.deliveryDetails?.pin,
     slot: group.deliverySlot,
-    // The delivery fee is the rider's pay; fixture orders without one fall
-    // back to the mock trip estimate.
+    // The delivery fee is what the trip costs (the rider is paid their share
+    // of it); fixture orders without one fall back to the mock trip estimate.
     feeGHS: group.deliveryFeeGHS,
+    // The rider's part of it, fixed when the order was placed.
+    riderPayGHS: group.riderPayGHS,
     // Cash on delivery: the rider collects everything the buyer owes (items
     // plus any delivery fee they're charged). The items part is tracked in the
     // cash ledger until it reaches the seller; the rider keeps the delivery

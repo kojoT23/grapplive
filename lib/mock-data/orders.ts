@@ -70,6 +70,9 @@ export type OrderGroup = {
   // predate delivery fees.
   deliveryFeeGHS?: number;
   deliveryFeeChargedGHS?: number;
+  // The rider's part of deliveryFeeGHS (the rest is GRAPPlive's share), fixed
+  // when the order is placed so a later pricing change doesn't rewrite it.
+  riderPayGHS?: number;
   // Present when the buyer picked a delivery day (scheduled delivery); absent
   // for ordinary same-day (on-demand) delivery.
   deliverySlot?: DeliverySlot;

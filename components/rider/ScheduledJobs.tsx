@@ -9,7 +9,7 @@ import {
   openScheduledFor,
 } from "@/lib/store/useDeliveryStore";
 import { formatDateKey, isSlotToday, slotLabel } from "@/lib/mock-data/deliverySlots";
-import type { Delivery } from "@/lib/mock-data/deliveries";
+import { riderPayFor, type Delivery } from "@/lib/mock-data/deliveries";
 
 // Scheduled delivery, rider's side. Jobs the buyer booked for a chosen day are
 // not live offers: a rider CLAIMS them ahead of time (several for the same day
@@ -84,7 +84,7 @@ export function ScheduledJobs({
                     <div className="text-[12px] font-semibold text-gl-text">
                       {d.sellerName} → {d.dropoffArea}
                     </div>
-                    <div className="text-[10px] text-gl-text-secondary">You earn GHS {d.feeGHS}</div>
+                    <div className="text-[10px] text-gl-text-secondary">You earn GHS {riderPayFor(d)}</div>
                   </div>
                   {d.codAmountGHS > 0 && (
                     <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-gl-amber">
@@ -133,7 +133,7 @@ export function ScheduledJobs({
                 </div>
                 <div className="text-right">
                   <div className="text-[9px] text-gl-text-secondary">You earn</div>
-                  <div className="text-[14px] font-bold text-gl-text">GHS {d.feeGHS}</div>
+                  <div className="text-[14px] font-bold text-gl-text">GHS {riderPayFor(d)}</div>
                 </div>
               </div>
               {message[d.id] && <p className="text-[10px] text-gl-red mb-1.5">{message[d.id]}</p>}

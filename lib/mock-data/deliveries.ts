@@ -149,7 +149,11 @@ export type Delivery = {
   slot?: DeliverySlot;
   pickupKm: number;
   dropoffKm: number;
-  feeGHS: number;
+  feeGHS: number; // the full delivery fee (what it costs; what the buyer is charged or GRAPPlive covers)
+  // What the rider is paid for the trip: the fee minus GRAPPlive's share,
+  // fixed when the order was placed (ROADMAP.md §15). Absent on deliveries
+  // made before the split existed, which pay the full fee.
+  riderPayGHS?: number;
   etaMinutes: number;
   // Cash the rider must collect from the customer; 0 when already paid.
   // The cash-handover ledger that tracks this is ROADMAP.md §11 step 3.
@@ -171,6 +175,11 @@ export type Delivery = {
   createdAt: number;
   history: DeliveryHistoryEntry[];
 };
+
+// What the rider is paid for a completed delivery (older records: the full fee).
+export function riderPayFor(d: Pick<Delivery, "feeGHS" | "riderPayGHS">): number {
+  return d.riderPayGHS ?? d.feeGHS;
+}
 
 // MOCK trip estimate, deterministic from a seed so the same order always
 // gets the same numbers. A real backend replaces this with routing

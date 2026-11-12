@@ -259,7 +259,7 @@ describe("scheduled delivery", () => {
   });
 
   describe("pay is per stop", () => {
-    it("a delivered stop pays the full fee and a failed one half, summed over the day", () => {
+    it("a delivered stop pays the rider's share and a failed one half of it, summed over the day", () => {
       useOrdersStore.setState({ orders: [order("o1", SLOT), order("o2", SLOT)] });
       const rider = makeRider();
       const first = request("o1");
@@ -279,7 +279,7 @@ describe("scheduled delivery", () => {
       store().confirmReturn(second.id, rider);
       store().confirmParcelReceived(second.id, "s1");
 
-      expect(totalEarned(store().deliveries, rider)).toBe(20 + 10);
+      expect(totalEarned(store().deliveries, rider)).toBe(17 + 8.5); // fee 20 with GRAPPlive keeping 15%: 17 for the delivery, half of 17 for the failed stop
     });
   });
 

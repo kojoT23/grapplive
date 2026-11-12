@@ -17,6 +17,7 @@ import {
   RELEASABLE_BY_RIDER,
   failureReasonLabels,
   failureReasonsFor,
+  riderPayFor,
   type Delivery,
   type DeliveryStatus,
   type FailureReason,
@@ -94,7 +95,7 @@ export default function RiderActivePage() {
       <div className="mx-3 md:mx-5 border-[1.5px] border-gl-green rounded-lg px-4 py-6 text-center">
         <div className="text-[13px] font-semibold text-gl-text mb-1">Delivered ✓</div>
         <div className="text-[11px] text-gl-text-secondary mb-4">
-          You earned GHS {finished.feeGHS} for this delivery.
+          You earned GHS {riderPayFor(finished)} for this delivery.
         </div>
         <Link
           href="/rider"
@@ -250,7 +251,7 @@ export default function RiderActivePage() {
 
       <div className="mx-3 md:mx-5 mb-3 flex items-center justify-between text-[11px]">
         <span className="text-gl-text-secondary">You earn</span>
-        <span className="font-semibold text-gl-text">GHS {active.feeGHS}</span>
+        <span className="font-semibold text-gl-text">GHS {riderPayFor(active)}</span>
       </div>
       {active.codAmountGHS > 0 && (
         <div className="mx-3 md:mx-5 mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-gl-amber">
@@ -259,7 +260,8 @@ export default function RiderActivePage() {
       )}
       {active.codAmountGHS > 0 && active.feePaidInCash && (
         <div className="mx-3 md:mx-5 mb-3 text-[10px] text-gl-text-secondary">
-          That includes your GHS {active.feeGHS} delivery fee — keep it. You hand
+          That includes the GHS {active.feeGHS} delivery fee — keep it. GHS {riderPayFor(active)} is your pay;
+          GRAPPlive&apos;s GHS {active.feeGHS - riderPayFor(active)} share comes off your next cash-out. You hand
           GHS {active.codAmountGHS - active.feeGHS} over to the seller.
         </div>
       )}
@@ -273,7 +275,7 @@ export default function RiderActivePage() {
             The delivery didn&apos;t go through
             {active.failureReason ? ` (${failureReasonLabels[active.failureReason]})` : ""}. Take the parcel back to{" "}
             {active.sellerName}, then tell us once you&apos;ve handed it over. You&apos;ll be paid half the delivery
-            fee (GHS {halfFeeGHS(active.feeGHS)}) once the seller confirms it&apos;s back.
+            fee (GHS {halfFeeGHS(riderPayFor(active))}) once the seller confirms it&apos;s back.
           </p>
           <button
             onClick={handleReturned}

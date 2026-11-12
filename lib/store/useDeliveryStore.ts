@@ -24,6 +24,8 @@ import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { DeliveryPin } from "@/lib/mock-data/deliveryDetails";
 import { compareSlots, isSlotToday, slotLabel, type DeliverySlot } from "@/lib/mock-data/deliverySlots";
+import { currentPricing } from "@/lib/store/usePricingStore";
+import { splitDeliveryFee } from "@/lib/pricing/rules";
 import { getRiderByIdSync, useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 
 // The prototype's stand-in for the dispatch backend. Deliveries are shared
@@ -51,6 +53,9 @@ export type NewDeliveryInput = {
   // The delivery fee (the rider's pay) when the order has one; otherwise the
   // mock trip estimate is used.
   feeGHS?: number;
+  // The rider's part of that fee. When absent it is worked out from the
+  // current pricing settings.
+  riderPayGHS?: number;
   feePaidInCash?: boolean;
 };
 
@@ -243,6 +248,8 @@ export const useDeliveryStore = create<DeliveryState>()(
           slot: input.slot,
           ...trip,
           feeGHS: input.feeGHS ?? trip.feeGHS,
+          riderPayGHS:
+            input.riderPayGHS ?? splitDeliveryFee(currentPricing(), input.feeGHS ?? trip.feeGHS).riderGHS,
           codAmountGHS: input.codAmountGHS,
           feePaidInCash: input.feePaidInCash,
           status: "offered",

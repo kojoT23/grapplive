@@ -810,9 +810,20 @@ least GHS 100 (below it the buyer pays delivery, per seller in a multi-seller
 cart). The pure rules live in `lib/pricing/rules.ts`.
 **Built (step 1):** the settings, the staff screen, and checkout/order
 placement reading them (Instant Confirm charge + minimum).
-*Not built yet:* the rider's pay following the delivery-fee split, seller
-statements and payouts using commission and the free period, and a staff
-revenue view. The rules for those already exist and are tested.
+**Built (step 2):** rider pay follows the delivery-fee split. The rider's share
+(fee minus GRAPPlive's share) is fixed on the order group when it is placed
+(`riderPayGHS`) and copied to the delivery, so a later settings change doesn't
+rewrite it; older records without it pay the full fee (`riderPayFor`). Earnings,
+the half-fee for failed trips, notifications and every rider screen use it.
+Cash on delivery: the rider still keeps the whole fee from the cash they collect
+(the seller is paid exactly the items), so GRAPPlive's share of that fee is held
+by the rider and comes off their next cash-out; it carries over until earnings
+cover it. Cash-out balances are rounded to the pesewa. *Open product decision:*
+whether riders should instead hand GRAPPlive's share over in cash (a second
+ledger entry) rather than have it netted off earnings.
+*Not built yet:* seller statements and payouts using commission and the free
+period, and a staff revenue view. The rules for those already exist and are
+tested.
 
 ---
 

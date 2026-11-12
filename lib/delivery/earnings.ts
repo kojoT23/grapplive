@@ -1,11 +1,11 @@
-import { FAILED_DELIVERY_FEE_SHARE, type Delivery } from "@/lib/mock-data/deliveries";
+import { FAILED_DELIVERY_FEE_SHARE, riderPayFor, type Delivery } from "@/lib/mock-data/deliveries";
 import type { CashOut } from "@/lib/mock-data/cash";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
 
-// Rider earnings are the delivery fees of their deliveries — the full fee for a
-// completed one, half for a failed one that wasn't the rider's fault
-// (FAILED_DELIVERY_FEE_SHARE) — minus what they've already cashed out. They are
+// Rider earnings are their pay for each delivery — the delivery fee minus
+// GRAPPlive's share (riderPayFor) for a completed one, half of that for a failed
+// one that wasn't the rider's fault (FAILED_DELIVERY_FEE_SHARE) — minus what they've already cashed out. They are
 // deliberately separate from COD cash (useCashLedgerStore): cash a rider
 // collects is never theirs.
 
@@ -17,19 +17,21 @@ export function completedFor(deliveries: Delivery[], riderId: string): Delivery[
   return deliveries.filter((d) => d.riderId === riderId && d.status === "delivered");
 }
 
-// Half a delivery fee (what a failed delivery that wasn't the rider's fault pays).
-export function halfFeeGHS(feeGHS: number): number {
-  return Math.round(feeGHS * FAILED_DELIVERY_FEE_SHARE * 100) / 100;
+// Half of a rider's pay for a trip (what a failed delivery that wasn't the
+// rider's fault pays). Pass riderPayFor(delivery).
+export function halfFeeGHS(riderPayGHS: number): number {
+  return Math.round(riderPayGHS * FAILED_DELIVERY_FEE_SHARE * 100) / 100;
 }
 
 // What the rider has earned from one delivery, in GHS.
-//   delivered                          the full fee
+//   delivered                          the rider's full pay
 //   returned (and the seller confirmed the parcel is back) / failed at pickup
-//                                      half the fee
+//                                      half of it
 //   anything else (still in progress, cancelled, handed back)  nothing yet
 export function earnedFeeGHS(d: Delivery): number {
-  if (d.status === "delivered") return d.feeGHS;
-  const half = halfFeeGHS(d.feeGHS);
+  const pay = riderPayFor(d);
+  if (d.status === "delivered") return pay;
+  const half = halfFeeGHS(pay);
   if (d.status === "returned" && d.returnConfirmedAt !== undefined) return half;
   if (d.status === "failed") return half;
   return 0;
@@ -65,8 +67,10 @@ export function startOfDay(nowMs: number): number {
   return d.getTime();
 }
 
-// Fees the rider already took from cash they collected (cash on delivery
-// where the buyer pays delivery): earned, but not paid out again.
+// The full delivery fee the rider already took from cash they collected (cash
+// on delivery where the buyer pays delivery). Their pay is part of it; the rest
+// is GRAPPlive's share, which the rider is holding — so it comes off what they
+// can cash out next, and carries over until earnings cover it.
 export function keptFromCash(deliveries: Delivery[], riderId: string): number {
   return completedFor(deliveries, riderId)
     .filter((d) => d.feePaidInCash)
@@ -79,7 +83,10 @@ export function availableToCashOut(
   riderId: string
 ): number {
   const cashedOut = cashOuts.reduce((sum, c) => sum + c.amountGHS, 0);
-  return Math.max(0, totalEarned(deliveries, riderId) - keptFromCash(deliveries, riderId) - cashedOut);
+  // Rounded to the pesewa: pay now has pesewas in it, and floating-point sums
+  // would otherwise leave dust like 11.899999999999999.
+  const available = totalEarned(deliveries, riderId) - keptFromCash(deliveries, riderId) - cashedOut;
+  return Math.max(0, Math.round(available * 100) / 100);
 }
 
 // Cash out everything currently available. Returns the amount, or 0 when

@@ -21,7 +21,7 @@ import {
   activeDeliveryFor,
   openOffersFor,
 } from "@/lib/store/useDeliveryStore";
-import { OFFER_SECONDS, type Delivery } from "@/lib/mock-data/deliveries";
+import { OFFER_SECONDS, riderPayFor, type Delivery } from "@/lib/mock-data/deliveries";
 
 function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string }) {
   const router = useRouter();
@@ -78,7 +78,7 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
         </div>
         <div className="text-right">
           <div className="text-[9px] text-gl-text-secondary">You earn</div>
-          <div className="text-[16px] font-bold text-gl-text">GHS {delivery.feeGHS}</div>
+          <div className="text-[16px] font-bold text-gl-text">GHS {riderPayFor(delivery)}</div>
           {delivery.codAmountGHS > 0 && (
             <div className="mt-1 inline-flex items-center gap-1 text-[9px] font-semibold text-gl-amber">
               <IconCash size={12} /> Collect GHS {delivery.codAmountGHS}

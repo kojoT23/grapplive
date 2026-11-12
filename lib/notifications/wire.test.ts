@@ -185,7 +185,7 @@ describe("notifications", () => {
       expect(titles(buyerRecipient(BUYER))[0]).toBe("Delivered");
       expect(titles(sellerRecipient("s1"))[0]).toBe("Order delivered");
       expect(titles(riderRecipient(rider))[0]).toBe("Delivery complete");
-      expect(inbox(riderRecipient(rider))[0].body).toContain("GHS 15");
+      expect(inbox(riderRecipient(rider))[0].body).toContain("GHS 12.75"); // the rider's share of a GHS 15 fee
     });
 
     it("a same-day request only interrupts online, active riders in the pickup area", () => {
@@ -241,7 +241,7 @@ describe("notifications", () => {
 
       store().confirmParcelReceived(d.id, "s1");
       expect(titles(riderRecipient(rider))[0]).toBe("Parcel confirmed back");
-      expect(inbox(riderRecipient(rider))[0].body).toContain("GHS 7.5");
+      expect(inbox(riderRecipient(rider))[0].body).toContain("GHS 6.38"); // half of that
     });
 
     it("a seller cancelling tells the assigned rider and the buyer", () => {

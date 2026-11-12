@@ -72,11 +72,11 @@ describe("what a rider is paid when a delivery fails", () => {
     expect(halfFeeGHS(14)).toBe(7);
   });
 
-  it("a completed delivery pays the full fee", () => {
+  it("a completed delivery pays the rider's share of the fee (fee 15, GRAPPlive keeps 15%)", () => {
     const rider = riderOnline();
     const id = run(rider, 4);
     store().completeDelivery(id, rider, store().deliveries[0].otp);
-    expect(earnedFeeGHS(store().deliveries[0])).toBe(15);
+    expect(earnedFeeGHS(store().deliveries[0])).toBe(12.75);
   });
 
   it("a customer-side failure pays half only once the seller confirms the parcel is back", () => {
@@ -89,9 +89,9 @@ describe("what a rider is paid when a delivery fails", () => {
     expect(earnedFeeGHS(store().deliveries[0])).toBe(0); // rider says it's back; not confirmed
 
     store().confirmParcelReceived(id, "s1");
-    expect(earnedFeeGHS(store().deliveries[0])).toBe(7.5);
-    expect(totalEarned(store().deliveries, rider)).toBe(7.5);
-    expect(availableToCashOut(store().deliveries, [], rider)).toBe(7.5);
+    expect(earnedFeeGHS(store().deliveries[0])).toBe(6.38);
+    expect(totalEarned(store().deliveries, rider)).toBe(6.38);
+    expect(availableToCashOut(store().deliveries, [], rider)).toBe(6.38);
   });
 
   it("a seller problem at pickup pays half straight away", () => {
@@ -99,7 +99,7 @@ describe("what a rider is paid when a delivery fails", () => {
     const id = run(rider, 2);
     store().reportFailure(id, rider, "seller_unavailable");
     expect(store().deliveries[0].status).toBe("failed");
-    expect(earnedFeeGHS(store().deliveries[0])).toBe(7.5);
+    expect(earnedFeeGHS(store().deliveries[0])).toBe(6.38);
   });
 
   it("pays nothing when the seller cancels or the rider hands the job back", () => {
@@ -124,7 +124,7 @@ describe("what a rider is paid when a delivery fails", () => {
     store().confirmParcelReceived(id, "s1");
 
     expect(keptFromCash(store().deliveries, rider)).toBe(0);
-    expect(availableToCashOut(store().deliveries, [], rider)).toBe(7.5);
+    expect(availableToCashOut(store().deliveries, [], rider)).toBe(6.38);
     expect(useCashLedgerStore.getState().entries).toHaveLength(0); // nothing was collected
   });
 
@@ -137,7 +137,7 @@ describe("what a rider is paid when a delivery fails", () => {
 
     const at = earnedAt(store().deliveries[0])!;
     expect(at).toBe(store().deliveries[0].returnConfirmedAt);
-    expect(earnedSince(store().deliveries, rider, at - 1000)).toBe(7.5);
+    expect(earnedSince(store().deliveries, rider, at - 1000)).toBe(6.38);
     expect(earnedSince(store().deliveries, rider, at + 1000)).toBe(0);
   });
 });

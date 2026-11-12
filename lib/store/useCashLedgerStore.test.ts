@@ -19,6 +19,7 @@ import {
   requestCashOut,
   startOfDay,
 } from "@/lib/delivery/earnings";
+import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 
@@ -207,9 +208,9 @@ describe("cash on delivery and the cash ledger", () => {
       const rider = makeRider("+233501111111", "Kwesi");
       deliver("o1", rider);
 
-      const fee = deliveries().deliveries[0].feeGHS;
+      const pay = riderPayFor(deliveries().deliveries[0]);
       expect(completedFor(deliveries().deliveries, rider)).toHaveLength(1);
-      expect(availableToCashOut(deliveries().deliveries, [], rider)).toBe(fee); // not fee + 250
+      expect(availableToCashOut(deliveries().deliveries, [], rider)).toBe(pay); // not pay + 250
     });
 
     it("count by period, using the time the delivery was completed", () => {
@@ -219,7 +220,7 @@ describe("cash on delivery and the cash ledger", () => {
       const d = deliveries().deliveries[0];
       const deliveredAt = d.history.find((h) => h.status === "delivered")!.at;
 
-      expect(earnedSince(deliveries().deliveries, rider, deliveredAt - 1000)).toBe(d.feeGHS);
+      expect(earnedSince(deliveries().deliveries, rider, deliveredAt - 1000)).toBe(riderPayFor(d));
       expect(earnedSince(deliveries().deliveries, rider, deliveredAt + 1000)).toBe(0);
       expect(startOfDay(deliveredAt)).toBeLessThanOrEqual(deliveredAt);
     });
@@ -228,9 +229,9 @@ describe("cash on delivery and the cash ledger", () => {
       useOrdersStore.setState({ orders: [orderFor("o1", "instant_confirm", 50)] });
       const rider = makeRider("+233501111111", "Kwesi");
       deliver("o1", rider);
-      const fee = deliveries().deliveries[0].feeGHS;
+      const pay = riderPayFor(deliveries().deliveries[0]);
 
-      expect(requestCashOut(rider)).toBe(fee);
+      expect(requestCashOut(rider)).toBe(pay);
       expect(useRiderStore.getState().cashOutsByRider[rider]).toHaveLength(1);
       expect(requestCashOut(rider)).toBe(0);
       expect(useRiderStore.getState().cashOutsByRider[rider]).toHaveLength(1);

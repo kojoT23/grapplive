@@ -16,6 +16,8 @@ import { useAppStore, isStaffSession } from "@/lib/store/useAppStore";
 import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
+import { currentPricing } from "@/lib/store/usePricingStore";
+import { splitDeliveryFee } from "@/lib/pricing/rules";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -160,6 +162,7 @@ export const useOrdersStore = create<OrdersState>()(
               status: initialStatus,
               deliveryFeeGHS: fee.feeGHS,
               deliveryFeeChargedGHS: fee.chargedToBuyerGHS,
+              riderPayGHS: splitDeliveryFee(currentPricing(), fee.feeGHS).riderGHS,
               deliverySlot: input.deliverySlot,
               buyerNote: input.paymentMethod === "direct_momo" ? "Payment sent — awaiting confirmation" : undefined,
               history: [{ status: initialStatus, label: initialLabel, timestamp: nowLabel() }],

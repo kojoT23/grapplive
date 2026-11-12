@@ -9,6 +9,7 @@ import { useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
+import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { availableToCashOut, keptFromCash, totalEarned } from "@/lib/delivery/earnings";
 
 const item = { productId: "p1", itemName: "Dress", priceGHS: 100, quantity: 2 }; // GHS 200 of items
@@ -93,8 +94,9 @@ describe("delivery fees on orders, deliveries and earnings", () => {
 
     const rider = riderOnline();
     const d = deliverFirstOrder(rider);
-    expect(d.feeGHS).toBe(g.deliveryFeeGHS); // the rider's pay is the delivery fee
-    expect(availableToCashOut(store().deliveries, [], rider)).toBe(g.deliveryFeeGHS);
+    expect(d.feeGHS).toBe(g.deliveryFeeGHS); // the trip costs the full fee
+    expect(d.riderPayGHS).toBe(g.riderPayGHS); // the rider is paid their share of it
+    expect(availableToCashOut(store().deliveries, [], rider)).toBe(g.riderPayGHS);
   });
 
   it("an order from before delivery fees existed still works (nothing charged)", () => {
@@ -124,7 +126,9 @@ describe("delivery fees on orders, deliveries and earnings", () => {
     const rider = riderOnline();
     deliverFirstOrder(rider);
 
-    expect(totalEarned(store().deliveries, rider)).toBe(g.deliveryFeeGHS);
+    // The rider earns their share but physically kept the whole fee from the
+    // cash, so nothing is paid out and GRAPPlive's share is owed back.
+    expect(totalEarned(store().deliveries, rider)).toBe(g.riderPayGHS);
     expect(keptFromCash(store().deliveries, rider)).toBe(g.deliveryFeeGHS);
     expect(availableToCashOut(store().deliveries, [], rider)).toBe(0);
   });
@@ -141,6 +145,45 @@ describe("delivery fees on orders, deliveries and earnings", () => {
     expect(d.codAmountGHS).toBe(0);
     expect(d.feePaidInCash).toBeFalsy();
     expect(ledger().entries).toHaveLength(0);
-    expect(availableToCashOut(store().deliveries, [], rider)).toBe(g.deliveryFeeGHS);
+    expect(availableToCashOut(store().deliveries, [], rider)).toBe(g.riderPayGHS);
+  });
+
+  it("is fixed on the order when it is placed: the fee minus GRAPPlive's 15%", () => {
+    useOrdersStore.getState().placeOrder([input("direct_momo")]);
+    const g = useOrdersStore.getState().orders[0].groups[0];
+    const fee = g.deliveryFeeGHS!;
+    expect(g.riderPayGHS).toBe(Math.round((fee - Math.round(fee * 0.15 * 100) / 100) * 100) / 100);
+    expect(g.riderPayGHS!).toBeLessThan(fee);
+  });
+
+  it("an older delivery with no stored share pays the full fee", () => {
+    expect(riderPayFor({ feeGHS: 15 })).toBe(15);
+    expect(riderPayFor({ feeGHS: 15, riderPayGHS: 12.75 })).toBe(12.75);
+  });
+
+  it("GRAPPlive's share of a cash-kept fee comes off the next cash-out and carries over", () => {
+    // First a cash delivery where the rider keeps the whole fee from the cash...
+    useOrdersStore.getState().placeOrder([input("cash_on_delivery")]);
+    const cash = useOrdersStore.getState().orders[0].groups[0];
+    const rider = riderOnline();
+    deliverFirstOrder(rider);
+    const share = cash.deliveryFeeGHS! - cash.riderPayGHS!;
+    expect(share).toBeGreaterThan(0);
+
+    // ...then a prepaid one: its pay first covers what the rider owes.
+    useOrdersStore.getState().placeOrder([input("instant_confirm")]);
+    const prepaid = useOrdersStore.getState().orders[0].groups[0];
+    useOrdersStore.setState({
+      orders: [{ ...useOrdersStore.getState().orders[0], groups: [{ ...prepaid, status: "ready_to_pack" }] }],
+    });
+    requestDeliveryForGroup(prepaid.id);
+    const second = store().deliveries.find((d) => d.orderGroupId === prepaid.id)!;
+    store().acceptOffer(second.id, rider);
+    store().advance(second.id, rider);
+    store().advance(second.id, rider);
+    store().advance(second.id, rider);
+    store().completeDelivery(second.id, rider, second.otp);
+    const expected = Math.round((prepaid.riderPayGHS! - share) * 100) / 100;
+    expect(availableToCashOut(store().deliveries, [], rider)).toBe(Math.max(0, expected));
   });
 });
