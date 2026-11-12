@@ -73,6 +73,12 @@ export type OrderGroup = {
   // The rider's part of deliveryFeeGHS (the rest is GRAPPlive's share), fixed
   // when the order is placed so a later pricing change doesn't rewrite it.
   riderPayGHS?: number;
+  // Stamped when the order is delivered (ROADMAP.md §15 step 3): when, and the
+  // commission GRAPPlive takes from the seller on it, fixed at that moment from
+  // the pricing settings then in force. Absent on orders delivered before this
+  // existed, which carry no commission.
+  deliveredAt?: number;
+  commissionGHS?: number;
   // Present when the buyer picked a delivery day (scheduled delivery); absent
   // for ordinary same-day (on-demand) delivery.
   deliverySlot?: DeliverySlot;

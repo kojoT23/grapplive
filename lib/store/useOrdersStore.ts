@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import {
   groupPayable,
+  groupTotal,
   initialOrders,
   type Order,
   type OrderGroup,
@@ -17,7 +18,8 @@ import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
 import { currentPricing } from "@/lib/store/usePricingStore";
-import { splitDeliveryFee } from "@/lib/pricing/rules";
+import { splitDeliveryFee, commissionFor } from "@/lib/pricing/rules";
+import { getSellerJoinedAtSync } from "@/lib/store/useSellerIdentityStore";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -95,6 +97,18 @@ function initialStatusAndLabel(paymentMethod: PaymentMethod): { status: OrderSta
     case "cash_on_delivery":
       return { status: "ready_to_pack", label: "Order confirmed — you'll pay cash on delivery" };
   }
+}
+
+// What a group is stamped with when it is delivered: the time, and the
+// commission fixed from the pricing in force right now. GrappStore orders are
+// GRAPPlive's own sales (no seller to charge), so they carry none.
+function deliveredStamp(g: OrderGroup): { deliveredAt: number; commissionGHS: number } {
+  const deliveredAt = Date.now();
+  const commissionGHS =
+    g.paymentMethod === "grapplive_fulfilled" || g.sellerId === "grapplive-official"
+      ? 0
+      : commissionFor(currentPricing(), groupTotal(g), getSellerJoinedAtSync(g.sellerId), deliveredAt);
+  return { deliveredAt, commissionGHS };
 }
 
 function updateGroup(
@@ -241,6 +255,7 @@ export const useOrdersStore = create<OrdersState>()(
         set((state) => ({
           orders: updateGroup(state.orders, groupId, (g) => ({
             ...g,
+            ...(update.status === "delivered" && g.deliveredAt === undefined ? deliveredStamp(g) : {}),
             status: update.status,
             riderName: update.riderName === undefined ? g.riderName : update.riderName ?? undefined,
             etaMinutes: update.etaMinutes === undefined ? g.etaMinutes : update.etaMinutes ?? undefined,
@@ -252,6 +267,7 @@ export const useOrdersStore = create<OrdersState>()(
         set((state) => ({
           orders: updateGroup(state.orders, groupId, (g) => ({
             ...g,
+            ...(g.deliveredAt === undefined ? deliveredStamp(g) : {}),
             status: "delivered",
             history: [...g.history, { status: "delivered", label: "Delivered", timestamp: nowLabel() }],
           })),

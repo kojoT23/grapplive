@@ -821,9 +821,25 @@ by the rider and comes off their next cash-out; it carries over until earnings
 cover it. Cash-out balances are rounded to the pesewa. *Open product decision:*
 whether riders should instead hand GRAPPlive's share over in cash (a second
 ledger entry) rather than have it netted off earnings.
-*Not built yet:* seller statements and payouts using commission and the free
-period, and a staff revenue view. The rules for those already exist and are
-tested.
+**Built (step 3):** seller statements and payouts. When an order is delivered
+it is stamped with `deliveredAt` and `commissionGHS` (the rate then in force, 0
+inside a new seller's commission-free period — `joinedAt` is now recorded on the
+seller identity — and 0 for GrappStore sales), so a later settings change never
+rewrites it. The payouts page shows a statement (one line per delivered order)
+and the balance is derived (`lib/pricing/statements.ts`): the carried balance
+(the demo seller's fixture 341, zero for a new seller) plus the statement. Who
+holds the buyer's money decides the direction: **Instant Confirm** — GRAPPlive
+took the payment, so items minus commission is added to the seller's balance;
+**Direct MoMo and cash on delivery** — the seller already has the money, so the
+commission is owed to GRAPPlive and comes off the balance, carrying over (the
+page says "You owe GRAPPlive…") until earnings cover it. An order with a refund
+earns no commission and moves nothing. Orders delivered before this existed have
+no stamp and don't appear. Requesting a payout takes everything available and
+the statement keeps counting from zero. No real money moves yet.
+*Open product decision:* whether a seller who owes commission should instead be
+billed or asked to pay it in (rather than only netted off future payouts).
+*Not built yet:* a staff revenue view (commission, delivery-fee share, Instant
+Confirm charges).
 
 ---
 

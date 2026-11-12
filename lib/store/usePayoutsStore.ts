@@ -17,6 +17,10 @@ import { DEMO_SELLER_ID } from "@/lib/store/useSellerIdentityStore";
 // Components don't read this store directly: use useCurrentPayouts()
 // (lib/hooks), which resolves to whichever seller is signed in.
 export type SellerPayouts = {
+  // The CARRIED balance: what the seller had before orders were counted
+  // (the demo seller's fixture 341; zero for a new seller), moved by each payout
+  // requested. What they can withdraw is this plus their statement
+  // (lib/pricing/statements.ts availableToWithdraw), which the hook resolves.
   balanceGHS: number;
   momoDetails: MomoDetails;
   history: PayoutRecord[];
@@ -44,7 +48,10 @@ type PayoutsState = {
   payoutsBySeller: Record<string, SellerPayouts>;
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
-  requestPayout: (sellerId: string) => void;
+  // `statementNetGHS` is what the seller's statement currently adds to their
+  // balance (statementTotals().netEffectGHS); the amount requested is the
+  // carried balance plus that.
+  requestPayout: (sellerId: string, statementNetGHS?: number) => void;
   updateMomoNumber: (sellerId: string, maskedNumber: string) => void;
 };
 
@@ -104,18 +111,21 @@ export const usePayoutsStore = create<PayoutsState>()(
       // No real bank rail exists — this logs a payout request into the
       // seller's history and zeroes their visible balance. It does not move
       // real money, and it only ever touches the seller it's called for.
-      requestPayout: (sellerId) => {
+      requestPayout: (sellerId, statementNetGHS = 0) => {
         const current = get().payoutsBySeller[sellerId] ?? seedPayoutsFor(sellerId);
-        if (current.balanceGHS <= 0) return;
+        const available = Math.round((current.balanceGHS + statementNetGHS) * 100) / 100;
+        if (available <= 0) return;
         const record: PayoutRecord = {
           id: nextPayoutId(),
-          amountGHS: current.balanceGHS,
+          amountGHS: available,
           detail: `Requested · ${formatShortDate(new Date())}`,
           status: "pending_release",
         };
         set((state) =>
           patchPayouts(state, sellerId, {
-            balanceGHS: 0,
+            // The statement keeps counting from the orders, so what's carried
+            // becomes the negative of it: available is now exactly zero.
+            balanceGHS: Math.round(-statementNetGHS * 100) / 100 + 0, // + 0 turns -0 into 0
             history: [record, ...current.history],
           })
         );

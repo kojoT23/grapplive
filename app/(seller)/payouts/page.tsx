@@ -7,6 +7,8 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { sellerTabs } from "@/lib/nav/seller-tabs";
 import { useCurrentPayouts } from "@/lib/hooks/useCurrentPayouts";
 import { type PayoutRecord } from "@/lib/mock-data/payouts";
+import { paymentMethodLabel } from "@/lib/mock-data/orders";
+import type { StatementLine } from "@/lib/pricing/statements";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH", { minimumFractionDigits: 2 })}`;
@@ -20,6 +22,36 @@ function maskMomoNumber(raw: string) {
   const first3 = digits.slice(0, 3);
   const last4 = digits.slice(-4);
   return `${first3} XXX ${last4}`;
+}
+
+function formatDay(ms: number) {
+  return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+function StatementRow({ line }: { line: StatementLine }) {
+  const effect = line.balanceEffectGHS;
+  return (
+    <div className="flex items-center justify-between py-2 border-b border-gl-bg-muted last:border-b-0">
+      <div>
+        <div className="text-[11px] text-gl-text">
+          Order {line.orderId} · {formatGHS(line.itemsGHS)}
+        </div>
+        <div className="text-[9px] text-gl-text-secondary">
+          {formatDay(line.deliveredAt)} · {paymentMethodLabel(line.paymentMethod)} ·{" "}
+          {line.refunded
+            ? "refunded — no commission"
+            : line.commissionGHS > 0
+              ? `commission ${formatGHS(line.commissionGHS)}`
+              : "no commission"}
+        </div>
+      </div>
+      <span
+        className={`text-[10px] font-semibold ${effect > 0 ? "text-gl-green" : effect < 0 ? "text-gl-amber" : "text-gl-text-muted"}`}
+      >
+        {effect === 0 ? "—" : `${effect > 0 ? "+" : "−"}${formatGHS(Math.abs(effect))}`}
+      </span>
+    </div>
+  );
 }
 
 function PayoutRow({ record }: { record: PayoutRecord }) {
@@ -45,8 +77,18 @@ function PayoutRow({ record }: { record: PayoutRecord }) {
 export default function PayoutsPage() {
   const { isChecking } = useRequireAuth("sell");
 
-  const { balanceGHS, momoDetails, history, hasHydrated, requestPayout, updateMomoNumber } =
-    useCurrentPayouts();
+  const {
+    balanceGHS,
+    momoDetails,
+    history,
+    statementLines,
+    statementTotals,
+    commissionRate,
+    commissionFreeUntil,
+    hasHydrated,
+    requestPayout,
+    updateMomoNumber,
+  } = useCurrentPayouts();
 
   const [showConfirmPayout, setShowConfirmPayout] = useState(false);
   const [isEditingMomo, setIsEditingMomo] = useState(false);
@@ -87,7 +129,7 @@ export default function PayoutsPage() {
       <div className="mx-3 md:mx-5 mb-2.5 bg-gl-text rounded-lg p-3.5">
         <div className="text-[9px] text-white/60 mb-0.5">Available balance</div>
         <div className="text-[22px] font-semibold text-white mb-2.5">
-          {hasHydrated ? formatGHS(balanceGHS) : <span className="inline-block w-20 h-[22px] bg-white/10 rounded gl-shimmer" />}
+          {hasHydrated ? formatGHS(Math.max(0, balanceGHS)) : <span className="inline-block w-20 h-[22px] bg-white/10 rounded gl-shimmer" />}
         </div>
         <button
           onClick={() => setShowConfirmPayout(true)}
@@ -96,6 +138,12 @@ export default function PayoutsPage() {
         >
           Request payout
         </button>
+        {hasHydrated && balanceGHS < 0 && (
+          <p className="text-[9px] text-white/70 mt-2">
+            You owe GRAPPlive {formatGHS(-balanceGHS)} in commission on orders you were paid for directly. It comes
+            off your next payouts.
+          </p>
+        )}
       </div>
 
       <div className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5">
@@ -169,6 +217,34 @@ export default function PayoutsPage() {
           <p className="text-[10px] text-gl-text-secondary py-2">No payouts yet.</p>
         ) : (
           history.map((record) => <PayoutRow key={record.id} record={record} />)
+        )}
+      </div>
+
+      <h2 className="px-3 md:px-5 pt-4 pb-1 text-[11px] font-semibold text-gl-text">Statement</h2>
+      <p className="px-3 md:px-5 pb-2 text-[9px] text-gl-text-secondary">
+        {commissionFreeUntil !== null
+          ? `No commission until ${formatDay(commissionFreeUntil)} — your new-seller period. After that, ${(commissionRate * 100).toFixed(0)}% on delivered orders.`
+          : `GRAPPlive takes ${(commissionRate * 100).toFixed(0)}% commission on each delivered order — never on cancelled, failed or refunded ones.`}
+      </p>
+      <div className="mx-3 md:mx-5 mb-2 grid grid-cols-3 gap-2">
+        <div className="border border-gl-border rounded-lg px-3 py-2">
+          <div className="text-[9px] text-gl-text-secondary mb-0.5">Delivered</div>
+          <div className="text-[12px] font-semibold text-gl-text">{statementTotals.ordersDelivered}</div>
+        </div>
+        <div className="border border-gl-border rounded-lg px-3 py-2">
+          <div className="text-[9px] text-gl-text-secondary mb-0.5">Sales</div>
+          <div className="text-[12px] font-semibold text-gl-text">{formatGHS(statementTotals.salesGHS)}</div>
+        </div>
+        <div className="border border-gl-border rounded-lg px-3 py-2">
+          <div className="text-[9px] text-gl-text-secondary mb-0.5">Commission</div>
+          <div className="text-[12px] font-semibold text-gl-text">{formatGHS(statementTotals.commissionGHS)}</div>
+        </div>
+      </div>
+      <div className="px-3 md:px-5">
+        {statementLines.length === 0 ? (
+          <p className="text-[10px] text-gl-text-secondary py-2">No delivered orders yet.</p>
+        ) : (
+          statementLines.map((line) => <StatementRow key={line.groupId} line={line} />)
         )}
       </div>
 

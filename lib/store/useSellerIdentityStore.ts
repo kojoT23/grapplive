@@ -28,6 +28,9 @@ export type SellerIdentity = {
   name: string;
   ordersCompleted: number;
   replyTime: string;
+  // When they signed up (ms): the start of their commission-free period.
+  // Absent on identities saved before this existed; those count as past it.
+  joinedAt?: number;
 };
 
 type SellerIdentityState = {
@@ -65,6 +68,7 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
               name: demoSeller.name,
               ordersCompleted: demoSeller.ordersCompleted,
               replyTime: demoSeller.replyTime,
+              joinedAt: Date.now(),
             }
           : {
               id: `s${Date.now()}`,
@@ -72,6 +76,7 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
               name: name.trim() || "My Store",
               ordersCompleted: 0,
               replyTime: "Usually within a day",
+              joinedAt: Date.now(),
             };
 
         set((state) => ({
@@ -100,4 +105,12 @@ export function getCurrentSellerIdSync(): string {
   const phone = useAppStore.getState().phone;
   const identity = phone ? useSellerIdentityStore.getState().identitiesByPhone[phone] : undefined;
   return identity?.id ?? DEMO_SELLER_ID;
+}
+
+// When a seller signed up, for their commission-free period. Undefined when it
+// isn't known (an identity saved before join dates were recorded, or a fixture
+// seller nobody has signed in as), which the pricing rules treat as past it.
+export function getSellerJoinedAtSync(sellerId: string): number | undefined {
+  return Object.values(useSellerIdentityStore.getState().identitiesByPhone).find((i) => i.id === sellerId)
+    ?.joinedAt;
 }
