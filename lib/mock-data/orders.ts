@@ -99,6 +99,11 @@ export type Order = {
   // Who to deliver to and how to find them (name, digital address,
   // landmark), collected at checkout.
   deliveryDetails?: DeliveryDetails;
+  // When it was placed, and the Instant Confirm service charge the buyer paid
+  // (once per checkout; 0 for any other payment method), fixed at that moment so
+  // a later pricing change doesn't rewrite it. Absent on older orders.
+  placedAt?: number;
+  instantConfirmChargeGHS?: number;
 };
 
 export const initialOrders: Order[] = [

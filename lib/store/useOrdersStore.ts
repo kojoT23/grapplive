@@ -183,7 +183,18 @@ export const useOrdersStore = create<OrdersState>()(
             };
           });
 
-          const newOrder: Order = { id: orderId, groups, buyerPhone, deliveryArea, deliveryDetails };
+          const instantConfirmChargeGHS = groups.some((g) => g.paymentMethod === "instant_confirm")
+            ? currentPricing().instantConfirmFeeGHS
+            : 0;
+          const newOrder: Order = {
+            id: orderId,
+            groups,
+            buyerPhone,
+            deliveryArea,
+            deliveryDetails,
+            placedAt: Date.now(),
+            instantConfirmChargeGHS,
+          };
           return { orders: [newOrder, ...state.orders] };
         }),
 

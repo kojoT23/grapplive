@@ -838,8 +838,22 @@ no stamp and don't appear. Requesting a payout takes everything available and
 the statement keeps counting from zero. No real money moves yet.
 *Open product decision:* whether a seller who owes commission should instead be
 billed or asked to pay it in (rather than only netted off future payouts).
-*Not built yet:* a staff revenue view (commission, delivery-fee share, Instant
-Confirm charges).
+**Built (step 4):** a Revenue tab on the staff Ops page (7 days / 30 days /
+all time), from `lib/pricing/revenue.ts`. It adds seller commission, GRAPPlive's
+share of delivery fees the buyer paid for (fee minus the rider's pay), and the
+Instant Confirm service charge, and subtracts the rider pay on deliveries
+GRAPPlive covered (Instant Confirm over the minimum — the buyer pays nothing but
+the rider is still paid). Only delivered orders count; refunded ones, GrappStore
+sales and orders delivered before the stamps existed are left out. To make that
+possible an order now records `placedAt` and the Instant Confirm charge the buyer
+paid (once per checkout) when it is placed, so a later settings change never
+rewrites past figures. The Instant Confirm charge is counted once per order that
+has a delivered, unrefunded part, dated by its first delivery.
+*Open product decision:* whether the Instant Confirm charge should be refunded
+when an order is cancelled or refunded (today the refund covers the items and any
+delivery fee the buyer was charged, not the service charge).
+**§15 is now complete** in the prototype. The real payments, a backend and MoMo
+rails are what turns these records into money moving.
 
 ---
 
