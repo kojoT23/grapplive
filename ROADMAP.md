@@ -857,6 +857,85 @@ rails are what turns these records into money moving.
 
 ---
 
+## 16. Roadmap before the backend (temporary)
+
+The order of work from here until the backend starts. It is deliberately
+ordered: fix what could mislead a buyer about money first, settle anything that
+shapes the database design early, and add no new packages. One patch per phase.
+None of this is built yet; this section is the plan.
+
+**Phase 1 — Buyer trust fixes at checkout**
+- The order confirmation page's total matches checkout (it shows items only today).
+- Finish the Direct MoMo path: tell the buyer who to pay and let them confirm.
+- Check delivery coverage before payment (the location store knows
+  `outside_coverage`; checkout doesn't use it).
+- Scroll to the first error (errors show at the top, the pay button is at the bottom).
+- Add a Track order button and next steps per payment method on confirmation.
+- Notices for removed items, missing stock and changed prices instead of
+  silently dropping or repricing them.
+- Say what protection each payment option gives; compare the costs side by side;
+  add the "add GHS X more for free delivery" nudge.
+
+**Phase 2 — Accessibility and home page**
+- Re-enable pinch zoom (`app/layout.tsx` disables it); 12px minimum text and 16px
+  form inputs (iPhone Safari zooms into smaller fields once zoom is back).
+- Fix contrast (muted grey on white is about 2.1:1; white on the orange buttons about
+  3.45:1); focus styles, reduced motion, labels, and selected states for the payment options.
+- Home page: a payment-protection line, an active-order shortcut, fewer banners.
+  The empty live tiles and placeholder images stay until there is real content.
+
+**Phase 3 — The never-delete rule for orders**
+- Orders, requests and sales entries are cancelled, voided or marked not
+  fulfilled, never deleted; a mistake is fixed with a correcting entry.
+- Each change records who did it, when (a real timestamp) and why (order history
+  only keeps display labels like "Cancelled by the buyer" today).
+- Only staff can void a completed order. Done before the payout work because it
+  shapes the database design and reconciliation.
+
+**Phase 4 — Payout hold and reviews**
+- A 3-day hold on seller payouts after delivery (a staff-editable pricing
+  setting), with Pending and Available shown separately on the payouts page.
+- After delivery the buyer is asked if they are happy; a yes releases the payout early.
+- Reviews only from delivered orders.
+
+**Phase 5 — Seller onboarding and trust**
+- Commission note at signup, the light "what best describes you?" question,
+  a get-started checklist, and the MoMo number asked for before the first payout.
+- Seller performance score; verification tiers (phone, ID, optional business
+  registration) with a review queue for staff; low-stock alerts, holiday mode, simple discounts.
+
+**Phase 6 — Seller tools for sales outside the app**
+- A sales book with stock that follows sales, offline entry, and a daily close.
+- A shop handle field on the seller record, link previews, and source tags for sample sellers.
+
+**Phase 7 — Riders and Ops**
+- Waze and Apple Maps links next to Google Maps; rider ID photo upload with staff
+  review; status and ETA text only (no live map yet).
+
+**Phase 8 — Backend readiness**
+- The database design, written from the existing types: money as whole pesewas,
+  product-or-service, seller handle and type, audit fields, payout hold dates.
+- A list of everything that waits for the backend.
+
+**In parallel, no code:** a hand-run pilot of neighbourhood shops (10 to 15 shops
+in one or two dense areas, orders by WhatsApp); check the FDA, alcohol-age and
+data-protection (voice recordings) questions.
+
+**Waits for the backend:** voice and in-app request threads, real shop links,
+doorstep scan-to-pay and payment links, rider tracking, ID checks, SMS and MoMo
+payouts, partner couriers, and food and services (pre-order food from
+FDA-permitted vendors only, later).
+
+**Decisions needed before the backend starts**
+1. Register GRAPPlive as a business and pick a licensed payment provider.
+2. Pick the hosted stack.
+3. Should a seller who owes commission be billed, or only have it netted off payouts?
+4. Should the Instant Confirm service charge be refunded on a cancelled or refunded order?
+5. Should riders hand GRAPPlive's delivery share back in cash, or have it netted off earnings?
+6. What commission, if any, applies to neighbourhood shops?
+
+---
+
 ## 10. Test coverage
 
 ### 10.1 ✅ Resolved — zero automated tests existed until this pass
