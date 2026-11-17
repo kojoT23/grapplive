@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { IconCircleCheck } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { orderTotals, paymentNextSteps } from "@/lib/checkout/rules";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -51,7 +52,13 @@ export default function CheckoutConfirmationPage() {
   // someone reaches this page a different way later.
   const isGrappStoreOrder = latestOrder.groups.every((g) => g.sellerId === "grapplive-official");
   const allItems = latestOrder.groups.flatMap((g) => g.items);
-  const total = allItems.reduce((sum, item) => sum + item.priceGHS * item.quantity, 0);
+  // The same total the buyer saw at checkout: items, any delivery fee they pay,
+  // and the Instant Confirm charge (this used to add up the items only).
+  const totals = orderTotals(latestOrder);
+  const nextSteps = isGrappStoreOrder ? [] : paymentNextSteps(latestOrder);
+  // One part of the order goes straight to it; several go to the orders list.
+  const trackHref =
+    latestOrder.groups.length === 1 ? `/account/orders/${latestOrder.groups[0].id}` : "/account/orders";
 
   const heading = isGrappStoreOrder ? "Order confirmed" : "Order placed";
   const body = isGrappStoreOrder
@@ -61,6 +68,7 @@ export default function CheckoutConfirmationPage() {
     : "The seller has been notified. You'll get updates as your order moves along.";
   const buttonLabel = isGrappStoreOrder ? "Back to GrappStore" : "Back to Home";
   const buttonHref = isGrappStoreOrder ? "/grappstore" : "/home";
+  const hasDeliveryOrFee = totals.deliveryGHS > 0 || totals.instantConfirmGHS > 0;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
@@ -82,18 +90,59 @@ export default function CheckoutConfirmationPage() {
             <span className="shrink-0 text-gl-text">{formatGHS(item.priceGHS * item.quantity)}</span>
           </div>
         ))}
-        <div className="flex justify-between text-[12px] font-semibold text-gl-text pt-2 mt-1 border-t border-gl-bg-muted">
+        {hasDeliveryOrFee && (
+          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary pt-2 mt-1 border-t border-gl-bg-muted">
+            <span>Items</span>
+            <span className="text-gl-text">{formatGHS(totals.itemsGHS)}</span>
+          </div>
+        )}
+        {totals.deliveryGHS > 0 && (
+          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary py-1">
+            <span>Delivery</span>
+            <span className="text-gl-text">{formatGHS(totals.deliveryGHS)}</span>
+          </div>
+        )}
+        {totals.instantConfirmGHS > 0 && (
+          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary py-1">
+            <span>Instant Confirm fee</span>
+            <span className="text-gl-text">{formatGHS(totals.instantConfirmGHS)}</span>
+          </div>
+        )}
+        <div
+          className={`flex justify-between text-[12px] font-semibold text-gl-text pt-2 mt-1 ${
+            hasDeliveryOrFee ? "" : "border-t border-gl-bg-muted"
+          }`}
+        >
           <span>Total</span>
-          <span>{formatGHS(total)}</span>
+          <span>{formatGHS(totals.totalGHS)}</span>
         </div>
       </div>
 
-      <button
-        onClick={() => router.push(buttonHref)}
-        className="bg-gl-brand text-white text-[12px] font-semibold px-6 py-2.5 rounded-lg active:opacity-80 transition-opacity"
-      >
-        {buttonLabel}
-      </button>
+      {nextSteps.length > 0 && (
+        <div className="w-full max-w-xs bg-gl-brand-soft-bg rounded-lg p-3 mb-6 text-left">
+          <h2 className="text-[11px] font-semibold text-gl-brand-soft-text mb-1">What happens next</h2>
+          {nextSteps.map((step) => (
+            <p key={step} className="text-[11px] text-gl-text py-0.5">
+              {step}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-col items-center gap-2.5">
+        <button
+          onClick={() => router.push(trackHref)}
+          className="bg-gl-brand text-white text-[12px] font-semibold px-6 py-2.5 rounded-lg active:opacity-80 transition-opacity"
+        >
+          Track your order
+        </button>
+        <button
+          onClick={() => router.push(buttonHref)}
+          className="text-gl-text-secondary text-[11px] font-semibold px-6 py-1.5 active:opacity-60 transition-opacity"
+        >
+          {buttonLabel}
+        </button>
+      </div>
     </div>
   );
 }

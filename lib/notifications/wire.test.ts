@@ -156,6 +156,15 @@ describe("notifications", () => {
       expect(inbox(buyerRecipient(BUYER))[0].href).toBe(`/account/orders/${G}`);
     });
 
+    it("tells the seller when a Direct MoMo buyer says they've paid", () => {
+      useOrdersStore.setState({
+        orders: [{ ...order(), groups: [{ ...order().groups[0], status: "awaiting_confirmation" }] }],
+      });
+      useOrdersStore.getState().markBuyerPaid(G);
+      expect(titles(sellerRecipient("s1"))).toEqual(["Buyer says they've paid"]);
+      expect(inbox(sellerRecipient("s1"))[0].body).toContain("GHS 265"); // items + the delivery fee they pay
+    });
+
     it("tells the seller when a buyer cancels", () => {
       useOrdersStore.setState({ orders: [order("cash_on_delivery")] });
       useOrdersStore.getState().cancelByBuyer(G, BUYER);

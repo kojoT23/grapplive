@@ -6,7 +6,7 @@ import { useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 import { notifyBuyer, notifyRider, notifySeller, notifyStaff } from "@/lib/store/useNotificationsStore";
 import { failureReasonLabels, riderPayFor, type Delivery, type DeliveryHistoryEntry, type DeliveryStatus } from "@/lib/mock-data/deliveries";
 import { slotLabel } from "@/lib/mock-data/deliverySlots";
-import { paymentMethodLabel, type Order, type OrderGroup, type OrderStatus } from "@/lib/mock-data/orders";
+import { groupPayable, paymentMethodLabel, type Order, type OrderGroup, type OrderStatus } from "@/lib/mock-data/orders";
 import { CASH_HOLD_LIMIT_GHS, type CashEntry } from "@/lib/mock-data/cash";
 import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useDisputesStore } from "@/lib/store/useDisputesStore";
@@ -258,6 +258,13 @@ function onOrders(next: { orders: Order[]; hasHydrated: boolean }, prev: { order
     for (const g of order.groups) {
       const wasGroup = was.groups.find((x) => x.id === g.id);
       if (wasGroup && wasGroup.status !== g.status) onOrderStatusChange(order, g, wasGroup.status, g.status);
+      if (wasGroup && wasGroup.buyerMarkedPaidAt === undefined && g.buyerMarkedPaidAt !== undefined) {
+        notifySeller(g.sellerId, {
+          kind: "order",
+          title: "Buyer says they've paid",
+          body: `${summarize(g.items)} · ${ghs(groupPayable(g))} — check your MoMo and confirm the payment.`,
+        });
+      }
     }
   }
 }

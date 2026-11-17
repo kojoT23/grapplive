@@ -864,7 +864,7 @@ ordered: fix what could mislead a buyer about money first, settle anything that
 shapes the database design early, and add no new packages. One patch per phase.
 None of this is built yet; this section is the plan.
 
-**Phase 1 — Buyer trust fixes at checkout**
+**Phase 1 — Buyer trust fixes at checkout** *(built; see the notes at the end of this phase)*
 - The order confirmation page's total matches checkout (it shows items only today).
 - Finish the Direct MoMo path: tell the buyer who to pay and let them confirm.
 - Check delivery coverage before payment (the location store knows
@@ -875,6 +875,24 @@ None of this is built yet; this section is the plan.
   silently dropping or repricing them.
 - Say what protection each payment option gives; compare the costs side by side;
   add the "add GHS X more for free delivery" nudge.
+
+*Phase 1 notes.* Built: the checkout is now titled "Checkout" and ordered items →
+delivery → payment → totals → pay; the confirmation page shows the same total as
+checkout (items, delivery, Instant Confirm fee), a "What happens next" box per
+payment method and a Track your order button; checkout is blocked, with a notice,
+until the buyer has a covered delivery area (use my location / choose an area) and
+fixes any item that is gone, paused, out of stock or short of stock (Remove /
+Change to N); a failed tap scrolls to the first thing to fix; each payment option
+says what protects the buyer and what they would pay in total; "add GHS X more
+for free delivery" shows per seller; the payment options are radios for screen
+readers. Direct MoMo: the buyer's order page now says how much to pay and to whom,
+has an "Ask for their number" WhatsApp button and an "I've paid" button; the seller
+is notified and sees "Buyer says they've paid" before confirming. Pure rules are
+in `lib/checkout/rules.ts`. *Not done:* a changed-price notice (the cart stores
+no price to compare, so it needs a price snapshot in the cart first); the seller's
+actual MoMo number is not shown (the prototype keeps it on the seller's own
+device — it needs the backend); an automatic cancel when a Direct MoMo seller
+never confirms.
 
 **Phase 2 — Accessibility and home page**
 - Re-enable pinch zoom (`app/layout.tsx` disables it); 12px minimum text and 16px

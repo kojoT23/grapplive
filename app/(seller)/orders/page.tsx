@@ -73,13 +73,18 @@ function OrderCard({
       <div className={`mx-3 md:mx-5 mb-2 border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg ${flashClass}`}>
         <div className="flex justify-between mb-1">
           <span className="text-[10px] font-semibold text-gl-brand-soft-text">
-            AWAITING YOUR CONFIRMATION
+            {group.buyerMarkedPaidAt ? "BUYER SAYS THEY'VE PAID" : "AWAITING YOUR CONFIRMATION"}
           </span>
           <span className="text-[9px] text-gl-brand-soft-text">Direct MoMo</span>
         </div>
         <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
         <div className="text-[10px] text-gl-text-secondary mb-2">
           {formatGHS(total)} · {group.buyerNote}
+        </div>
+        <div className="text-[10px] text-gl-text-secondary mb-2">
+          {group.buyerMarkedPaidAt
+            ? "Check your MoMo for the payment, then confirm it below."
+            : "The buyer hasn't said they've paid yet."}
         </div>
         <button
           onClick={() => onConfirmPayment(group.id)}

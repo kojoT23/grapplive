@@ -79,6 +79,9 @@ export type OrderGroup = {
   // existed, which carry no commission.
   deliveredAt?: number;
   commissionGHS?: number;
+  // Direct MoMo: when the buyer said they had sent the money (the seller still
+  // has to confirm they received it). Absent until they do.
+  buyerMarkedPaidAt?: number;
   // Present when the buyer picked a delivery day (scheduled delivery); absent
   // for ordinary same-day (on-demand) delivery.
   deliverySlot?: DeliverySlot;

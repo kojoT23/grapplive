@@ -49,6 +49,9 @@ type OrdersState = {
   setHasHydrated: (value: boolean) => void;
   placeOrder: (groups: NewOrderGroupInput[], deliveryDetails?: DeliveryDetails) => void;
   confirmPayment: (groupId: string) => void;
+  // Direct MoMo: the buyer says they have sent the money. The seller is told and
+  // still confirms it themselves (confirmPayment) once they see it.
+  markBuyerPaid: (groupId: string) => void;
   // Seller asks for a rider: the order waits as ready_for_pickup. The
   // matching delivery offer is created by requestDeliveryForGroup
   // (lib/delivery/dispatch.ts), which is what callers should use.
@@ -197,6 +200,15 @@ export const useOrdersStore = create<OrdersState>()(
           };
           return { orders: [newOrder, ...state.orders] };
         }),
+
+      markBuyerPaid: (groupId) =>
+        set((state) => ({
+          orders: updateGroup(state.orders, groupId, (g) =>
+            g.paymentMethod === "direct_momo" && g.status === "awaiting_confirmation" && g.buyerMarkedPaidAt === undefined
+              ? { ...g, buyerMarkedPaidAt: Date.now() }
+              : g
+          ),
+        })),
 
       confirmPayment: (groupId) =>
         set((state) => ({

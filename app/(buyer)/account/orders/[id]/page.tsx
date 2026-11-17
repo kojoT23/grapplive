@@ -26,6 +26,7 @@ import {
   type DisputeReason,
 } from "@/lib/mock-data/disputes";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { DirectMomoPayCard } from "@/components/orders/DirectMomoPayCard";
 
 const ALL_STEPS: { status: OrderStatus; fallbackLabel: string }[] = [
   { status: "awaiting_confirmation", fallbackLabel: "Order placed" },
@@ -316,6 +317,10 @@ export default function BuyerOrderDetailPage() {
         </Link>
         <h1 className="text-[14px] font-semibold text-gl-text">Order details</h1>
       </div>
+
+      {group.paymentMethod === "direct_momo" && group.status === "awaiting_confirmation" && (
+        <DirectMomoPayCard group={group} />
+      )}
 
       <div className="px-3 md:px-5">
         <div className="pb-3 border-b border-gl-bg-muted mb-3">
