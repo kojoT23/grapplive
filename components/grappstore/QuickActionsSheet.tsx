@@ -41,7 +41,7 @@ export function QuickActionsSheet({
           </div>
           <div>
             <div className="text-[13px] font-semibold text-gl-text">Photo search</div>
-            <div className="text-[11px] text-gl-text-secondary">Snap or upload a photo to find it</div>
+            <div className="text-xs text-gl-text-secondary">Snap or upload a photo to find it</div>
           </div>
         </button>
 
@@ -51,21 +51,21 @@ export function QuickActionsSheet({
             className="flex flex-col items-center gap-1.5 py-3.5 px-1.5 rounded-2xl bg-gl-bg-muted active:bg-gl-border transition-colors"
           >
             <IconScan size={20} className="text-gl-text-secondary" />
-            <span className="text-[10px] text-gl-text text-center">Scan &amp; shop</span>
+            <span className="text-xs text-gl-text text-center">Scan &amp; shop</span>
           </button>
           <button
             onClick={() => go("/grappstore/orders")}
             className="flex flex-col items-center gap-1.5 py-3.5 px-1.5 rounded-2xl bg-gl-bg-muted active:bg-gl-border transition-colors"
           >
             <IconPackage size={20} className="text-gl-text-secondary" />
-            <span className="text-[10px] text-gl-text text-center">Track order</span>
+            <span className="text-xs text-gl-text text-center">Track order</span>
           </button>
           <button
             onClick={() => go("/grappstore/request-item")}
             className="flex flex-col items-center gap-1.5 py-3.5 px-1.5 rounded-2xl bg-gl-bg-muted active:bg-gl-border transition-colors"
           >
             <IconMessage2 size={20} className="text-gl-text-secondary" />
-            <span className="text-[10px] text-gl-text text-center">Request item</span>
+            <span className="text-xs text-gl-text text-center">Request item</span>
           </button>
         </div>
       </div>

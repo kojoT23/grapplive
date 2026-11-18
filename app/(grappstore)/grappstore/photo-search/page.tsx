@@ -102,7 +102,7 @@ export default function PhotoSearchPage() {
           {isSearching && (
             <div className="flex flex-col items-center py-8">
               <div className="w-8 h-8 border-2 border-gl-brand border-t-transparent rounded-full animate-spin mb-3" />
-              <p className="text-[11px] text-gl-text-secondary">Searching for similar items…</p>
+              <p className="text-xs text-gl-text-secondary">Searching for similar items…</p>
             </div>
           )}
 

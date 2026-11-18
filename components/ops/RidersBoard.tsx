@@ -34,27 +34,27 @@ function RiderCard({ rider }: { rider: RiderIdentity }) {
     <div className={`mx-3 md:mx-5 mb-2 border rounded-lg p-3 ${suspended ? "border-gl-red" : "border-gl-border"}`}>
       <div className="flex justify-between items-start gap-2">
         <div className="text-[12px] font-semibold text-gl-text">{rider.name}</div>
-        <span className={`text-[10px] font-semibold ${suspended ? "text-gl-red" : online ? "text-gl-green" : "text-gl-text-secondary"}`}>
+        <span className={`text-xs font-semibold ${suspended ? "text-gl-red" : online ? "text-gl-green" : "text-gl-text-secondary"}`}>
           {suspended ? "Suspended" : online ? "Online" : "Offline"}
         </span>
       </div>
-      <div className="text-[10px] text-gl-text-secondary mt-0.5">
+      <div className="text-xs text-gl-text-secondary mt-0.5">
         {rider.phone} · {vehicle} · {rider.area} · {rider.tripsCompleted} trips ·{" "}
         {rider.rating === null ? "no rating yet" : `★ ${rider.rating.toFixed(1)}`}
       </div>
-      <div className="text-[10px] text-gl-text-secondary">
+      <div className="text-xs text-gl-text-secondary">
         {held > 0 ? `Holding GHS ${held.toLocaleString("en-GH")} cash` : "No cash held"}
         {active ? ` · on a delivery (${active.sellerName} → ${active.dropoffArea})` : ""}
       </div>
       <button
         onClick={toggle}
-        className={`mt-2 rounded-lg px-3 py-1.5 text-[11px] font-semibold ${
+        className={`mt-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
           suspended ? "bg-gl-brand text-white active:opacity-90" : "border border-gl-border-strong text-gl-red active:bg-gl-bg-muted"
         }`}
       >
         {suspended ? "Reinstate rider" : confirming ? "Tap again to suspend" : "Suspend rider"}
       </button>
-      {message && <span className="text-[10px] text-gl-text-secondary ml-2">{message}</span>}
+      {message && <span className="text-xs text-gl-text-secondary ml-2">{message}</span>}
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function RidersBoard() {
   const riders = Object.values(identities).sort((a, b) => a.name.localeCompare(b.name));
 
   return riders.length === 0 ? (
-    <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-[11px] text-gl-text-secondary">
+    <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-xs text-gl-text-secondary">
       No riders have signed up yet.
     </div>
   ) : (

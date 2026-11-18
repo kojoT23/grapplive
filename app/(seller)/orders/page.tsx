@@ -72,23 +72,23 @@ function OrderCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-brand-soft-text">
+          <span className="text-xs font-semibold text-gl-brand-soft-text">
             {group.buyerMarkedPaidAt ? "BUYER SAYS THEY'VE PAID" : "AWAITING YOUR CONFIRMATION"}
           </span>
-          <span className="text-[9px] text-gl-brand-soft-text">Direct MoMo</span>
+          <span className="text-xs text-gl-brand-soft-text">Direct MoMo</span>
         </div>
-        <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">
+        <div className="text-xs text-gl-text mb-0.5">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">
           {formatGHS(total)} · {group.buyerNote}
         </div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">
+        <div className="text-xs text-gl-text-secondary mb-2">
           {group.buyerMarkedPaidAt
             ? "Check your MoMo for the payment, then confirm it below."
             : "The buyer hasn't said they've paid yet."}
         </div>
         <button
           onClick={() => onConfirmPayment(group.id)}
-          className="w-full bg-gl-brand text-white rounded-md py-2 text-[10px] font-semibold transition-transform active:scale-[0.98] active:opacity-90"
+          className="w-full bg-gl-brand text-white rounded-md py-2 text-xs font-semibold transition-transform active:scale-[0.98] active:opacity-90"
         >
           Confirm payment received
         </button>
@@ -100,11 +100,11 @@ function OrderCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-green">PAID · READY TO PACK</span>
-          <span className="text-[9px] text-gl-text-secondary">Instant Confirm</span>
+          <span className="text-xs font-semibold text-gl-green">PAID · READY TO PACK</span>
+          <span className="text-xs text-gl-text-secondary">Instant Confirm</span>
         </div>
-        <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">
+        <div className="text-xs text-gl-text mb-0.5">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">
           {formatGHS(total)}
           {group.isResellerOrder && group.resellerMarkupGHS
             ? ` · Reseller order · GHS ${group.resellerMarkupGHS} markup`
@@ -112,7 +112,7 @@ function OrderCard({
         </div>
         <button
           onClick={() => onRequestDelivery(group.id)}
-          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-[10px] font-semibold transition-colors active:bg-gl-bg-muted"
+          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-xs font-semibold transition-colors active:bg-gl-bg-muted"
         >
           Request delivery
         </button>
@@ -124,18 +124,18 @@ function OrderCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-amber">PREPARING</span>
-          <span className="text-[9px] text-gl-text-secondary">
+          <span className="text-xs font-semibold text-gl-amber">PREPARING</span>
+          <span className="text-xs text-gl-text-secondary">
             {paymentMethodLabel(group.paymentMethod)}
           </span>
         </div>
-        <div className="text-[11px] text-gl-text">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary">
+        <div className="text-xs text-gl-text">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary">
           {formatGHS(total)} · Ready for a rider
         </div>
         <button
           onClick={() => onRequestDelivery(group.id)}
-          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-[11px] font-semibold active:opacity-90"
+          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-xs font-semibold active:opacity-90"
         >
           Request delivery
         </button>
@@ -147,20 +147,20 @@ function OrderCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-text-secondary">OUT FOR DELIVERY</span>
-          <span className="text-[9px] text-gl-text-secondary">
+          <span className="text-xs font-semibold text-gl-text-secondary">OUT FOR DELIVERY</span>
+          <span className="text-xs text-gl-text-secondary">
             {paymentMethodLabel(group.paymentMethod)}
           </span>
         </div>
-        <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">
+        <div className="text-xs text-gl-text mb-0.5">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">
           {formatGHS(total)}
           {group.riderName ? ` · Rider: ${group.riderName}` : ""}
           {group.etaMinutes ? ` · ETA ${group.etaMinutes} min` : ""}
         </div>
         <button
           onClick={() => onMarkDelivered(group.id)}
-          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-[10px] font-semibold transition-colors active:bg-gl-bg-muted"
+          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-xs font-semibold transition-colors active:bg-gl-bg-muted"
         >
           Mark as delivered
         </button>
@@ -171,13 +171,13 @@ function OrderCard({
   return (
     <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 opacity-70 ${flashClass}`}>
       <div className="flex justify-between mb-1">
-        <span className="text-[10px] font-semibold text-gl-text-secondary">DELIVERED</span>
-        <span className="text-[9px] text-gl-text-secondary">
+        <span className="text-xs font-semibold text-gl-text-secondary">DELIVERED</span>
+        <span className="text-xs text-gl-text-secondary">
           {paymentMethodLabel(group.paymentMethod)}
         </span>
       </div>
-      <div className="text-[11px] text-gl-text">{itemsSummary(group)}</div>
-      <div className="text-[10px] text-gl-text-secondary">{formatGHS(total)}</div>
+      <div className="text-xs text-gl-text">{itemsSummary(group)}</div>
+      <div className="text-xs text-gl-text-secondary">{formatGHS(total)}</div>
     </div>
   );
 }
@@ -240,7 +240,7 @@ export default function OrdersPage() {
           <button
             key={tab.key}
             onClick={() => setActiveFilter(tab.key)}
-            className={`text-[9px] font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            className={`text-xs font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
               activeFilter === tab.key
                 ? "bg-gl-brand text-white"
                 : "bg-gl-bg-muted text-gl-text-secondary active:bg-gl-border"
@@ -252,14 +252,14 @@ export default function OrdersPage() {
       </div>
 
       {filteredGroups.length === 0 ? (
-        <div className="px-3 md:px-5 py-8 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-8 text-center text-xs text-gl-text-secondary">
           Nothing here right now.
         </div>
       ) : (
         filteredGroups.map((group) => (
           <div key={group.id}>
             {group.deliverySlot && group.status !== "delivered" && group.status !== "cancelled" && (
-              <div className="mx-3 md:mx-5 mb-1 text-[10px] font-semibold text-gl-brand">
+              <div className="mx-3 md:mx-5 mb-1 text-xs font-semibold text-gl-brand">
                 📅 Deliver {slotLabel(group.deliverySlot)}
               </div>
             )}

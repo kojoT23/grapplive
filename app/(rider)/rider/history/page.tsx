@@ -40,7 +40,7 @@ export default function RiderHistoryPage() {
       {history.length === 0 ? (
         <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center">
           <div className="text-[12px] font-semibold text-gl-text mb-1">No deliveries yet</div>
-          <div className="text-[10px] text-gl-text-secondary">Finished, failed and cancelled deliveries show up here.</div>
+          <div className="text-xs text-gl-text-secondary">Finished, failed and cancelled deliveries show up here.</div>
         </div>
       ) : (
         history.map((d) => {
@@ -57,11 +57,11 @@ export default function RiderHistoryPage() {
                 <span className="text-[12px] font-semibold text-gl-text">
                   {d.sellerName} → {d.dropoffArea}
                 </span>
-                <span className={`text-[11px] font-semibold ${delivered ? "text-gl-green" : "text-gl-amber"}`}>
+                <span className={`text-xs font-semibold ${delivered ? "text-gl-green" : "text-gl-amber"}`}>
                   {delivered ? `+GHS ${riderPayFor(d)}` : earned > 0 ? `+GHS ${earned}` : outcome}
                 </span>
               </div>
-              <div className="text-[10px] text-gl-text-secondary">
+              <div className="text-xs text-gl-text-secondary">
                 {formatWhen(doneAt)}
                 {!delivered && d.failureReason ? ` · ${failureReasonLabels[d.failureReason]}` : ""}
                 {d.status === "cancelled" ? " · Cancelled by the seller" : ""}

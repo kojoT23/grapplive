@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#D6127A",
+  // Pinch-to-zoom stays ON: people with weak eyesight need to enlarge text, and
+  // blocking it fails accessibility guidance (ROADMAP.md §16 phase 2).
+  themeColor: "#D23F1B", // the brand orange (it was a leftover pink)
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

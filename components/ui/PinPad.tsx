@@ -43,7 +43,7 @@ export function PinPad({
         ))}
       </div>
       <div className="h-4 text-center mb-4">
-        {error && <span className="text-[10px] text-gl-red">{error}</span>}
+        {error && <span className="text-xs text-gl-red">{error}</span>}
       </div>
 
       <div className="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">

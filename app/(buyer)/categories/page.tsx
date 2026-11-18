@@ -20,7 +20,7 @@ export default function CategoriesPage() {
             className="bg-gl-bg-muted rounded-lg p-4 text-center transition-transform active:scale-95"
           >
             <div className="w-10 h-10 rounded-full mx-auto mb-2 overflow-hidden gl-shimmer" />
-            <div className="text-[11px] font-semibold text-gl-text">{cat}</div>
+            <div className="text-xs font-semibold text-gl-text">{cat}</div>
           </Link>
         ))}
       </div>

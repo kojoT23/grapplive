@@ -28,7 +28,7 @@ export default function Error({
     <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
       <IconAlertTriangle size={40} className="text-gl-text-muted mb-3" />
       <h1 className="text-[16px] font-semibold text-gl-text mb-1.5">Something went wrong</h1>
-      <p className="text-[11px] text-gl-text-secondary mb-6 max-w-[240px]">
+      <p className="text-xs text-gl-text-secondary mb-6 max-w-[240px]">
         That&apos;s on us, not you. Try again — if it keeps happening, restarting the app usually helps.
       </p>
       <button

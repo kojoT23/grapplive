@@ -57,7 +57,7 @@ function PricingRow({ row }: { row: Row }) {
   return (
     <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
       <div className="text-[12px] font-semibold text-gl-text mb-0.5">{row.label}</div>
-      <p className="text-[10px] text-gl-text-secondary mb-2">{row.hint}</p>
+      <p className="text-xs text-gl-text-secondary mb-2">{row.hint}</p>
       <div className="flex items-center gap-2">
         <input
           inputMode="decimal"
@@ -69,16 +69,16 @@ function PricingRow({ row }: { row: Row }) {
           aria-label={row.label}
           className="w-24 border border-gl-border-strong rounded-lg px-2 py-1.5 text-[12px] text-gl-text bg-transparent"
         />
-        <span className="text-[11px] text-gl-text-secondary flex-1">{row.unit}</span>
+        <span className="text-xs text-gl-text-secondary flex-1">{row.unit}</span>
         <button
           onClick={save}
           disabled={!dirty}
-          className="bg-gl-brand text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40 active:opacity-80"
+          className="bg-gl-brand text-white text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40 active:opacity-80"
         >
           Save
         </button>
       </div>
-      {message && <div className="text-[10px] text-gl-text-secondary mt-1.5">{message}</div>}
+      {message && <div className="text-xs text-gl-text-secondary mt-1.5">{message}</div>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function PricingBoard() {
         <PricingRow key={row.field} row={row} />
       ))}
       <div className="mx-3 md:mx-5 mt-3 flex items-center gap-2">
-        <div className="text-[10px] text-gl-text-secondary flex-1">
+        <div className="text-xs text-gl-text-secondary flex-1">
           {updatedAt ? `Last changed ${new Date(updatedAt).toLocaleString("en-GB")}` : "Using the default rates."}
         </div>
         <button
@@ -109,7 +109,7 @@ export function PricingBoard() {
             resetPricing();
             setConfirming(false);
           }}
-          className="text-[11px] font-semibold text-gl-red active:opacity-60"
+          className="text-xs font-semibold text-gl-red active:opacity-60"
         >
           {confirming ? "Tap again to reset all" : "Reset to defaults"}
         </button>

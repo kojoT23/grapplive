@@ -30,14 +30,14 @@ export default function RewardsPage() {
         <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10" />
         <div className="relative flex items-center gap-2 mb-1">
           <IconGift size={18} className="text-white" />
-          <span className="text-[11px] font-semibold text-white/85">Your points</span>
+          <span className="text-xs font-semibold text-white/85">Your points</span>
         </div>
         <div className="relative text-[24px] font-bold text-white mb-2">{CURRENT_POINTS}</div>
         <div className="relative">
           <div className="h-1.5 bg-white/25 rounded-full overflow-hidden mb-1">
             <div className="h-full bg-white rounded-full" style={{ width: `${progressPercent}%` }} />
           </div>
-          <div className="text-[9px] text-white/75">
+          <div className="text-xs text-white/75">
             {NEXT_TIER_POINTS - CURRENT_POINTS} points to your next reward
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function RewardsPage() {
 
       <div className="mx-3 md:mx-5 mb-5 p-3 border border-gl-border rounded-lg flex items-start gap-2">
         <IconInfoCircle size={16} className="text-gl-text-muted shrink-0 mt-0.5" />
-        <p className="text-[9px] text-gl-text-secondary leading-relaxed">
+        <p className="text-xs text-gl-text-secondary leading-relaxed">
           Earn points on every completed order. Redeeming points for discounts is coming soon —
           for now, watch your balance grow here.
         </p>
@@ -59,10 +59,10 @@ export default function RewardsPage() {
             className="flex items-center justify-between py-2.5 border-b border-gl-bg-muted last:border-b-0"
           >
             <div>
-              <div className="text-[11px] text-gl-text">{entry.label}</div>
-              <div className="text-[9px] text-gl-text-secondary">{entry.date}</div>
+              <div className="text-xs text-gl-text">{entry.label}</div>
+              <div className="text-xs text-gl-text-secondary">{entry.date}</div>
             </div>
-            <div className="text-[11px] font-semibold text-gl-green">+{entry.points}</div>
+            <div className="text-xs font-semibold text-gl-green">+{entry.points}</div>
           </div>
         ))}
       </div>

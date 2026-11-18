@@ -55,13 +55,13 @@ function Slot({
         <button
           type="button"
           onClick={onRemove}
-          className="w-full flex items-center justify-center gap-0.5 text-[9px] text-gl-text-secondary mt-1 active:opacity-60 transition-opacity"
+          className="w-full flex items-center justify-center gap-0.5 text-xs text-gl-text-secondary mt-1 active:opacity-60 transition-opacity"
         >
           <IconTrash size={10} />
           Remove
         </button>
       )}
-      {error && <p className="text-[8px] text-gl-red mt-0.5 leading-tight">{error}</p>}
+      {error && <p className="text-xs text-gl-red mt-0.5 leading-tight">{error}</p>}
       <input ref={inputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
     </div>
   );
@@ -93,7 +93,7 @@ export function ProductImageUploader({
 
   return (
     <div className="mb-3">
-      <span className="text-[10px] font-semibold text-gl-text-secondary mb-1.5 flex items-center gap-1.5 block">
+      <span className="text-xs font-semibold text-gl-text-secondary mb-1.5 flex items-center gap-1.5 block">
         <IconPhoto size={12} />
         Photos ({images.length}/{MAX_PHOTOS})
       </span>

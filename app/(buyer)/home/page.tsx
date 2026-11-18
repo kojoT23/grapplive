@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconSearch, IconChevronRight } from "@tabler/icons-react";
+import { IconSearch, IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
@@ -7,6 +7,7 @@ import { spotlightSellers, liveSessions, categories } from "@/lib/mock-data/home
 import { catalogProducts } from "@/lib/mock-data/catalog";
 import { HomeLocationButton } from "./HomeLocationButton";
 import { HomeNotificationBell } from "./HomeNotificationBell";
+import { HomeActiveOrder } from "./HomeActiveOrder";
 
 export default function HomePage() {
   return (
@@ -27,6 +28,15 @@ export default function HomePage() {
         Welcome back — here&apos;s what&apos;s happening
       </p>
 
+      {/* What protects a buyer, said once near the top: only Instant Confirm has
+          GRAPPlive holding the money, so that is all this claims. */}
+      <p className="px-3 md:px-5 pb-1.5 flex items-center gap-1 text-xs text-gl-text-secondary">
+        <IconShieldCheck size={13} className="text-gl-green shrink-0" aria-hidden="true" />
+        With Instant Confirm, GRAPPlive holds your payment until your order is delivered.
+      </p>
+
+      <HomeActiveOrder />
+
       <div className="h-px bg-gl-border mx-3 md:mx-5 my-2.5" />
 
       <h3 className="px-3 md:px-5 pb-1 text-[13px] font-semibold text-gl-text">Live now</h3>
@@ -37,7 +47,7 @@ export default function HomePage() {
             href={`/live/${session.id}`}
             className="w-20 h-[100px] md:w-28 md:h-[140px] rounded-lg relative shrink-0 transition-transform active:scale-95 gl-shimmer overflow-hidden"
           >
-            <span className="absolute top-1.5 left-1.5 bg-gl-red text-white text-[9px] font-semibold px-1.5 py-0.5 rounded gl-live-pulse">
+            <span className="absolute top-1.5 left-1.5 bg-gl-red text-white text-xs font-semibold px-1.5 py-0.5 rounded gl-live-pulse">
               LIVE
             </span>
           </Link>
@@ -55,7 +65,7 @@ export default function HomePage() {
             className="text-center shrink-0 w-[52px] md:w-16 transition-transform active:scale-95"
           >
             <div className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 border-[1.5px] border-gl-brand overflow-hidden gl-shimmer" />
-            <div className="text-[9px] text-gl-text-secondary">{seller.name}</div>
+            <div className="text-xs text-gl-text-secondary">{seller.name}</div>
           </Link>
         ))}
       </div>
@@ -65,9 +75,9 @@ export default function HomePage() {
       <div className="mx-3 md:mx-5 mb-2.5 bg-gl-brand-soft-bg rounded-lg px-3 py-2.5 flex items-center justify-between">
         <div>
           <div className="text-[12px] font-semibold text-gl-text">Today&apos;s Market</div>
-          <div className="text-[10px] text-gl-text-secondary">Up to 40% off electronics</div>
+          <div className="text-xs text-gl-text-secondary">Up to 40% off electronics</div>
         </div>
-        <div className="bg-gl-brand text-white text-[10px] font-semibold px-2 py-1 rounded">
+        <div className="bg-gl-brand text-white text-xs font-semibold px-2 py-1 rounded">
           02:14:09
         </div>
       </div>
@@ -80,36 +90,39 @@ export default function HomePage() {
           below — one is GRAPPlive's own first-party store, the other is
           a seller-trust badge tier; AGENTS.md is explicit these must
           never be conflated. */}
-      <Link
-        href="/grappstore"
-        className="mx-3 md:mx-5 mb-2.5 bg-gl-brand rounded-lg px-3 py-2.5 flex items-center justify-between relative overflow-hidden transition-transform active:scale-[0.98]"
-      >
-        <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/15" />
-        <div className="relative">
-          <div className="text-[12px] font-medium text-white">GrappStore</div>
-          <div className="text-[9px] text-white/80">GRAPPlive&apos;s own official store — genuine, guaranteed</div>
-        </div>
-        <IconChevronRight size={16} className="relative text-white/90" />
-      </Link>
 
-      <Link
-        href="/verified"
-        className="mx-3 md:mx-5 mb-2.5 bg-gl-text rounded-lg px-3 py-2.5 flex items-center justify-between relative overflow-hidden transition-transform active:scale-[0.98]"
-      >
-        <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-gl-brand/25" />
-        <div className="relative">
-          <div className="text-[12px] font-medium text-white">GRAPP Verified</div>
-          <div className="text-[9px] text-white/70">Verified producers · trusted imports · top sellers</div>
-        </div>
-        <IconChevronRight size={16} className="relative text-white/80" />
-      </Link>
+      <div className="mx-3 md:mx-5 mb-2.5 grid grid-cols-2 gap-2">
+        <Link
+          href="/grappstore"
+          className="bg-gl-brand rounded-lg px-3 py-2.5 flex items-center justify-between gap-1 relative overflow-hidden transition-transform active:scale-[0.98]"
+        >
+          <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/15" />
+          <div className="relative">
+            <div className="text-[12px] font-medium text-white">GrappStore</div>
+            <div className="text-xs text-white/90">Our own official store</div>
+          </div>
+          <IconChevronRight size={16} className="relative text-white/90 shrink-0" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/verified"
+          className="bg-gl-text rounded-lg px-3 py-2.5 flex items-center justify-between gap-1 relative overflow-hidden transition-transform active:scale-[0.98]"
+        >
+          <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-gl-brand/25" />
+          <div className="relative">
+            <div className="text-[12px] font-medium text-white">GRAPP Verified</div>
+            <div className="text-xs text-white/80">Trusted sellers</div>
+          </div>
+          <IconChevronRight size={16} className="relative text-white/80 shrink-0" aria-hidden="true" />
+        </Link>
+      </div>
 
       <div className="flex gap-3.5 md:gap-5 px-3 md:px-5 pb-2.5 overflow-x-auto">
         {categories.map((cat) => (
           <Link
             key={cat}
             href={`/category/${cat.toLowerCase()}`}
-            className="text-center text-[9px] text-gl-text-secondary shrink-0 transition-transform active:scale-90"
+            className="text-center text-xs text-gl-text-secondary shrink-0 transition-transform active:scale-90"
           >
             <div className="w-[38px] h-[38px] md:w-12 md:h-12 rounded-full mx-auto mb-1 overflow-hidden gl-shimmer" />
             {cat}

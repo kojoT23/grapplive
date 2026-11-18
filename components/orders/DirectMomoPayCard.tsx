@@ -30,17 +30,17 @@ export function DirectMomoPayCard({ group }: { group: FlatOrderGroup }) {
       </h2>
 
       {group.buyerMarkedPaidAt ? (
-        <p className="text-[11px] text-gl-text">
+        <p className="text-xs text-gl-text">
           You told {group.sellerName} at {timeLabel(group.buyerMarkedPaidAt)} that you&apos;ve paid GHS {amount}. They&apos;ll
           confirm once they see it, and then start preparing your order.
         </p>
       ) : (
         <>
-          <p className="text-[11px] text-gl-text mb-1">
+          <p className="text-xs text-gl-text mb-1">
             Send <span className="font-semibold">GHS {amount}</span> to {group.sellerName}&apos;s MoMo number, then tap
             &ldquo;I&apos;ve paid&rdquo; so they know to look for it.
           </p>
-          <p className="text-[10px] text-gl-text-secondary mb-2.5">
+          <p className="text-xs text-gl-text-secondary mb-2.5">
             Only tap it after you&apos;ve sent the money. If you cancel before it&apos;s on its way, the seller refunds you.
           </p>
           <div className="flex gap-2">
@@ -49,14 +49,14 @@ export function DirectMomoPayCard({ group }: { group: FlatOrderGroup }) {
                 href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 bg-white border border-gl-border-strong rounded-md py-2 text-[11px] font-semibold text-gl-text active:bg-gl-bg-muted"
+                className="flex-1 flex items-center justify-center gap-1.5 bg-white border border-gl-border-strong rounded-md py-2 text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
               >
                 <IconBrandWhatsapp size={14} /> Ask for their number
               </a>
             )}
             <button
               onClick={() => markBuyerPaid(group.id)}
-              className="flex-1 bg-gl-brand text-white rounded-md py-2 text-[11px] font-semibold active:opacity-80 transition-opacity"
+              className="flex-1 bg-gl-brand text-white rounded-md py-2 text-xs font-semibold active:opacity-80 transition-opacity"
             >
               I&apos;ve paid
             </button>

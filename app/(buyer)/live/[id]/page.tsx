@@ -83,13 +83,13 @@ export default function LiveHandoffPage() {
           <div className="text-[14px] font-semibold text-white mb-1.5">
             {seller.name} isn&apos;t live right now
           </div>
-          <p className="text-[11px] text-white/60 px-6">
+          <p className="text-xs text-white/60 px-6">
             No live session is scheduled at the moment. Check back later, or follow their
             storefront to see it as soon as one is announced.
           </p>
           <Link
             href={`/seller/${seller.id}`}
-            className="mt-5 text-[11px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+            className="mt-5 text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
           >
             View {seller.name}&apos;s storefront
           </Link>
@@ -117,7 +117,7 @@ export default function LiveHandoffPage() {
               <div className="text-[15px] font-semibold text-white mb-1">
                 {isUpcoming ? `${seller.name} is going live on ${info.label}` : `${seller.name} went live on ${info.label}`}
               </div>
-              <p className="text-[11px] text-white/60 px-6 mb-5">
+              <p className="text-xs text-white/60 px-6 mb-5">
                 GRAPPlive doesn&apos;t host video here — this opens {seller.name}&apos;s real{" "}
                 {info.label} profile, where the broadcast actually happens.
               </p>
@@ -125,7 +125,7 @@ export default function LiveHandoffPage() {
               <div className="w-full bg-white/5 rounded-lg p-3 mb-4 text-left">
                 <div className="flex items-center gap-2 mb-2">
                   <IconCalendarEvent size={13} className="text-white/50" />
-                  <span className="text-[11px] text-white/80">
+                  <span className="text-xs text-white/80">
                     {dateTime.toLocaleDateString(undefined, {
                       weekday: "long",
                       month: "long",
@@ -135,7 +135,7 @@ export default function LiveHandoffPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <IconClock size={13} className="text-white/50" />
-                  <span className="text-[11px] text-white/80">
+                  <span className="text-xs text-white/80">
                     {dateTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
                   </span>
                 </div>
@@ -148,8 +148,8 @@ export default function LiveHandoffPage() {
                 >
                   <div className="w-[38px] h-[38px] rounded-md shrink-0 overflow-hidden gl-shimmer" />
                   <div className="flex-1 text-left">
-                    <div className="text-[10px] text-gl-text-secondary">Featured product</div>
-                    <div className="text-[11px] font-semibold text-gl-text">
+                    <div className="text-xs text-gl-text-secondary">Featured product</div>
+                    <div className="text-xs font-semibold text-gl-text">
                       {pinnedCatalogProduct?.name ?? session.productName}
                     </div>
                   </div>
@@ -167,7 +167,7 @@ export default function LiveHandoffPage() {
                   <IconExternalLink size={14} />
                 </Link>
               ) : (
-                <p className="text-[10px] text-white/40">
+                <p className="text-xs text-white/40">
                   {seller.name} hasn&apos;t linked a {info.label} profile.
                 </p>
               )}

@@ -44,7 +44,7 @@ function ImageUploadRow({
 
   return (
     <div className="mb-4">
-      <label className="block text-[10px] font-semibold text-gl-text-secondary mb-1.5">{label}</label>
+      <label className="block text-xs font-semibold text-gl-text-secondary mb-1.5">{label}</label>
       <div
         className={`w-full ${aspectClass} rounded-lg border border-dashed border-gl-border-strong relative overflow-hidden ${
           preview ? "" : "bg-gl-bg-muted"
@@ -62,21 +62,21 @@ function ImageUploadRow({
       <div className="flex items-center gap-2 mt-1.5">
         <button
           onClick={() => inputRef.current?.click()}
-          className="text-[10px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+          className="text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
         >
           {preview ? "Replace" : "Upload"}
         </button>
         {preview && (
           <button
             onClick={onRemove}
-            className="flex items-center gap-1 text-[10px] font-semibold text-gl-text-secondary active:opacity-70 transition-opacity"
+            className="flex items-center gap-1 text-xs font-semibold text-gl-text-secondary active:opacity-70 transition-opacity"
           >
             <IconTrash size={11} />
             Remove
           </button>
         )}
       </div>
-      {error && <p className="text-[9px] text-gl-red mt-1">{error}</p>}
+      {error && <p className="text-xs text-gl-red mt-1">{error}</p>}
       <input ref={inputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
     </div>
   );
@@ -182,7 +182,7 @@ export function EditStorefrontSheet({
           onRemove={() => setBannerPreview(null)}
         />
 
-        <label className="block text-[10px] font-semibold text-gl-text-secondary mb-1.5">
+        <label className="block text-xs font-semibold text-gl-text-secondary mb-1.5">
           Store description
         </label>
         <textarea
@@ -193,7 +193,7 @@ export function EditStorefrontSheet({
           className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[12px] text-gl-text outline-none focus:border-gl-brand mb-4 resize-none"
         />
 
-        <div className="text-[10px] font-semibold text-gl-text-secondary mb-2">Socials</div>
+        <div className="text-xs font-semibold text-gl-text-secondary mb-2">Socials</div>
         <div className="flex flex-col gap-2 mb-5">
           <div className="flex items-center gap-2 border border-gl-border-strong rounded-lg px-3 py-2">
             <IconBrandWhatsapp size={15} className="text-gl-green shrink-0" />

@@ -36,11 +36,11 @@ function CustomerRow({
     <>
       <div className="w-8 h-8 rounded-full bg-gl-bg-placeholder shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] text-gl-text flex items-center gap-1">
+        <div className="text-xs text-gl-text flex items-center gap-1">
           {segmentDot(customer.segment)}
           {customer.name}
         </div>
-        <div className="text-[9px] text-gl-text-secondary">
+        <div className="text-xs text-gl-text-secondary">
           {customer.ordersCount} orders
           {customer.segment === "at_risk"
             ? ` · last ${customer.lastOrderDaysAgo} days ago`
@@ -51,7 +51,7 @@ function CustomerRow({
             {customer.tags.map((tag) => (
               <span
                 key={tag}
-                className="bg-gl-bg-muted text-gl-text-secondary text-[8px] px-1.5 py-0.5 rounded"
+                className="bg-gl-bg-muted text-gl-text-secondary text-xs px-1.5 py-0.5 rounded"
               >
                 {tag}
               </span>
@@ -152,7 +152,7 @@ export default function CustomersPage() {
           placeholder="Search name or number"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="bg-transparent text-[10px] text-gl-text placeholder:text-gl-text-secondary outline-none flex-1"
+          className="bg-transparent text-xs text-gl-text placeholder:text-gl-text-secondary outline-none flex-1"
         />
       </div>
 
@@ -161,7 +161,7 @@ export default function CustomersPage() {
           <button
             key={pill.key}
             onClick={() => setFilter(pill.key)}
-            className={`text-[9px] font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            className={`text-xs font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
               filter === pill.key
                 ? "bg-gl-brand text-white"
                 : "bg-gl-bg-muted text-gl-text-secondary active:bg-gl-border"
@@ -173,10 +173,10 @@ export default function CustomersPage() {
       </div>
 
       <div className="flex items-center justify-between px-3 md:px-5 pb-2">
-        <span className="text-[9px] text-gl-text-secondary">Sort: Last order</span>
+        <span className="text-xs text-gl-text-secondary">Sort: Last order</span>
         <button
           onClick={toggleSelectMode}
-          className="text-[9px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+          className="text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
         >
           {isSelectMode ? "Cancel" : "Select"}
         </button>
@@ -184,7 +184,7 @@ export default function CustomersPage() {
 
       <div className="px-3 md:px-5">
         {filtered.length === 0 ? (
-          <div className="py-8 text-center text-[11px] text-gl-text-secondary">
+          <div className="py-8 text-center text-xs text-gl-text-secondary">
             No customers match.
           </div>
         ) : (
@@ -203,10 +203,10 @@ export default function CustomersPage() {
 
       {isSelectMode && selectedIds.size > 0 && !showComposer && (
         <div className="fixed bottom-16 left-0 right-0 max-w-[480px] md:max-w-[720px] mx-auto bg-gl-text text-white px-4 py-2.5 flex items-center justify-between">
-          <span className="text-[11px]">{selectedIds.size} selected</span>
+          <span className="text-xs">{selectedIds.size} selected</span>
           <button
             onClick={() => setShowComposer(true)}
-            className="bg-gl-brand text-white text-[10px] font-semibold px-3 py-1.5 rounded-md active:opacity-80 transition-opacity"
+            className="bg-gl-brand text-white text-xs font-semibold px-3 py-1.5 rounded-md active:opacity-80 transition-opacity"
           >
             Message
           </button>
@@ -215,7 +215,7 @@ export default function CustomersPage() {
 
       {showComposer && (
         <div className="fixed bottom-16 left-0 right-0 max-w-[480px] md:max-w-[720px] mx-auto bg-white border-t border-gl-border px-3 py-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-1.5">
+          <div className="text-xs text-gl-text-secondary mb-1.5">
             To {selectedIds.size} customer{selectedIds.size === 1 ? "" : "s"}
           </div>
           <textarea
@@ -223,18 +223,18 @@ export default function CustomersPage() {
             onChange={(e) => setMessageDraft(e.target.value)}
             placeholder="Type your message…"
             rows={2}
-            className="w-full border border-gl-border-strong rounded-md px-2.5 py-1.5 text-[10px] text-gl-text outline-none mb-1.5 resize-none"
+            className="w-full border border-gl-border-strong rounded-md px-2.5 py-1.5 text-xs text-gl-text outline-none mb-1.5 resize-none"
           />
           <div className="flex gap-2">
             <button
               onClick={() => setShowComposer(false)}
-              className="flex-1 border border-gl-border-strong rounded-md py-1.5 text-[10px] font-semibold text-gl-text active:bg-gl-bg-muted transition-colors"
+              className="flex-1 border border-gl-border-strong rounded-md py-1.5 text-xs font-semibold text-gl-text active:bg-gl-bg-muted transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSend}
-              className="flex-1 bg-gl-brand text-white rounded-md py-1.5 text-[10px] font-semibold active:opacity-80 transition-opacity"
+              className="flex-1 bg-gl-brand text-white rounded-md py-1.5 text-xs font-semibold active:opacity-80 transition-opacity"
             >
               Send
             </button>

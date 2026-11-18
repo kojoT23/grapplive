@@ -90,7 +90,7 @@ export function BuyerRequestSheet({
             <IconX size={18} className="text-gl-text-secondary" />
           </button>
         </div>
-        <p className="text-[11px] text-gl-text-secondary mb-4 truncate">{productName}</p>
+        <p className="text-xs text-gl-text-secondary mb-4 truncate">{productName}</p>
 
         {screen === "choose" && (
           <div className="flex flex-col gap-2.5">
@@ -103,7 +103,7 @@ export function BuyerRequestSheet({
               </div>
               <div>
                 <div className="text-[12px] font-semibold text-gl-text">Send a voice note</div>
-                <div className="text-[10px] text-gl-text-secondary">Ask your question out loud</div>
+                <div className="text-xs text-gl-text-secondary">Ask your question out loud</div>
               </div>
             </button>
             <button
@@ -115,7 +115,7 @@ export function BuyerRequestSheet({
               </div>
               <div>
                 <div className="text-[12px] font-semibold text-gl-text">Request a video call</div>
-                <div className="text-[10px] text-gl-text-secondary">Seller will call you on WhatsApp</div>
+                <div className="text-xs text-gl-text-secondary">Seller will call you on WhatsApp</div>
               </div>
             </button>
           </div>
@@ -168,7 +168,7 @@ export function BuyerRequestSheet({
           <div className="flex flex-col items-center py-6 text-center">
             <IconCircleCheck size={44} className="text-gl-green mb-3" />
             <p className="text-[12px] font-semibold text-gl-text mb-1">Sent to the seller</p>
-            <p className="text-[10px] text-gl-text-secondary mb-4">They&apos;ll get back to you soon.</p>
+            <p className="text-xs text-gl-text-secondary mb-4">They&apos;ll get back to you soon.</p>
             <button
               onClick={handleClose}
               className="bg-gl-brand text-white text-[12px] font-semibold px-6 py-2.5 rounded-lg active:opacity-80 transition-opacity"

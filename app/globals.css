@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-gl-brand: #F2542D;
+  /* Contrast (ROADMAP.md §16 phase 2): the original #F2542D was 3.45:1 against white
+     (white button text, orange link text). This is 4.7:1. */
+  --color-gl-brand: #D23F1B;
   --color-gl-brand-soft-bg: #FDE8E3;
   --color-gl-brand-soft-text: #9C3319;
   --color-gl-green: #0B6E4F;
   --color-gl-green-soft-bg: #EAF3DE;
   --color-gl-green-soft-text: #3B6D11;
-  --color-gl-amber: #BA7517;
+  --color-gl-amber: #9E6010; /* was #BA7517, 3.7:1 as text on white; this is 5.1:1 */
   --color-gl-amber-soft-bg: #FEF6E8;
   --color-gl-amber-soft-text: #7A4E0F;
   --color-gl-red: #C41230;
@@ -17,9 +19,9 @@
   --color-gl-bg-placeholder: #D3D1C7;
   --color-gl-text: #0B0B0B;
   --color-gl-text-secondary: #5F5E5A;
-  --color-gl-text-muted: #B4B2A9;
+  --color-gl-text-muted: #767470; /* was #B4B2A9, 2.1:1 as text on white; this is 4.7:1 */
   --color-gl-border: #E1E0D9;
-  --color-gl-border-strong: #B4B2A9;
+  --color-gl-border-strong: #8D8B83; /* was #B4B2A9; control outlines need 3:1, this is 3.4:1 */
   --color-gl-page-bg: #F4F3F0;
 }
 
@@ -36,6 +38,13 @@ body {
 /* Prevent iOS Safari auto-zoom when focusing text inputs */
 input, select, textarea {
   font-size: 16px;
+}
+
+/* A visible ring for people who navigate with a keyboard (or a switch/screen
+   reader): only shown for keyboard focus, never on a tap. */
+:focus-visible {
+  outline: 2px solid var(--color-gl-brand);
+  outline-offset: 2px;
 }
 
 /* Buttons shouldn't show a text-selection highlight on tap */
@@ -96,4 +105,15 @@ button {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* For people who have asked their phone to reduce motion: stop the shimmers,
+   pulses and flashes, and make transitions instant. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

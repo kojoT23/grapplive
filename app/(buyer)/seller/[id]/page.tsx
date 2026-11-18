@@ -12,7 +12,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
   if (!seller) {
     return (
       <div className="px-3 md:px-5 pt-3.5">
-        <Link href="/home" className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
+        <Link href="/home" className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
           <IconArrowLeft size={14} /> Back
         </Link>
         <div className="text-[12px] text-gl-text-secondary">Seller not found.</div>
@@ -60,7 +60,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
         </div>
         <div className="flex-1 pb-1">
           <div className="text-[15px] font-semibold text-gl-text">{seller.name}</div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             {seller.ordersCompleted} orders completed · replies in {seller.replyTime}
           </div>
         </div>
@@ -75,7 +75,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
             {store.deliveryAreas.map((area) => (
               <span
                 key={area}
-                className="flex items-center gap-1 text-[10px] text-gl-text-secondary bg-gl-bg-muted rounded-full px-2 py-1"
+                className="flex items-center gap-1 text-xs text-gl-text-secondary bg-gl-bg-muted rounded-full px-2 py-1"
               >
                 <IconMapPin size={11} /> {area}
               </span>
@@ -86,19 +86,19 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
               <div className="flex items-center justify-center gap-0.5 text-[12px] font-semibold text-gl-text">
                 <IconStar size={11} className="fill-gl-brand text-gl-brand" /> {store.rating}
               </div>
-              <div className="text-[9px] text-gl-text-secondary">{store.reviewCount} reviews</div>
+              <div className="text-xs text-gl-text-secondary">{store.reviewCount} reviews</div>
             </div>
             <div>
               <div className="text-[12px] font-semibold text-gl-text">{store.followerCount}</div>
-              <div className="text-[9px] text-gl-text-secondary">Followers</div>
+              <div className="text-xs text-gl-text-secondary">Followers</div>
             </div>
             <div>
               <div className="text-[12px] font-semibold text-gl-text">{store.responseRate}</div>
-              <div className="text-[9px] text-gl-text-secondary">Response rate</div>
+              <div className="text-xs text-gl-text-secondary">Response rate</div>
             </div>
             <div>
               <div className="text-[12px] font-semibold text-gl-text">{store.memberSince}</div>
-              <div className="text-[9px] text-gl-text-secondary">Member since</div>
+              <div className="text-xs text-gl-text-secondary">Member since</div>
             </div>
           </div>
         </div>
@@ -113,7 +113,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
             href={`https://wa.me/${whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 flex-1 border border-gl-border rounded-lg text-[11px] font-semibold text-gl-text active:bg-gl-bg-muted transition-colors"
+            className="flex items-center justify-center gap-1.5 flex-1 border border-gl-border rounded-lg text-xs font-semibold text-gl-text active:bg-gl-bg-muted transition-colors"
           >
             <IconBrandWhatsapp size={14} className="text-[#25D366]" />
             Chat

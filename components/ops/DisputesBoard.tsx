@@ -49,26 +49,26 @@ function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
         <div className="text-[12px] font-semibold text-gl-text">
           {dispute.sellerName} · {disputeReasonLabels[dispute.reason]}
         </div>
-        <span className="text-[10px] font-semibold text-gl-text-secondary shrink-0">
+        <span className="text-xs font-semibold text-gl-text-secondary shrink-0">
           {dispute.status === "open" ? "Open" : dispute.status === "refunded" ? "Refunded" : "Rejected"}
         </span>
       </div>
-      <div className="text-[10px] text-gl-text-secondary mt-0.5">
+      <div className="text-xs text-gl-text-secondary mt-0.5">
         Order {dispute.orderGroupId} · {group ? `${paymentMethodLabel(group.paymentMethod)} · buyer paid ${ghs(payable)}` : "order not found"} · opened{" "}
         {formatWhen(dispute.createdAt)}
       </div>
       {reasons.map((r) => (
-        <div key={r} className="text-[10px] font-semibold text-gl-amber mt-1">
+        <div key={r} className="text-xs font-semibold text-gl-amber mt-1">
           ⚠ {r}
         </div>
       ))}
-      {dispute.details && <div className="text-[11px] text-gl-text mt-1.5">Buyer: &ldquo;{dispute.details}&rdquo;</div>}
+      {dispute.details && <div className="text-xs text-gl-text mt-1.5">Buyer: &ldquo;{dispute.details}&rdquo;</div>}
       {dispute.sellerResponse ? (
-        <div className="text-[11px] text-gl-text mt-1">Seller: &ldquo;{dispute.sellerResponse.text}&rdquo;</div>
+        <div className="text-xs text-gl-text mt-1">Seller: &ldquo;{dispute.sellerResponse.text}&rdquo;</div>
       ) : (
-        dispute.status === "open" && <div className="text-[10px] text-gl-text-secondary mt-1">The seller hasn&apos;t responded yet.</div>
+        dispute.status === "open" && <div className="text-xs text-gl-text-secondary mt-1">The seller hasn&apos;t responded yet.</div>
       )}
-      <div className="text-[10px] text-gl-text-secondary mt-1.5">
+      <div className="text-xs text-gl-text-secondary mt-1.5">
         Evidence:{" "}
         {delivery?.riderName && deliveredAt
           ? `delivered by ${delivery.riderName} on ${formatWhen(deliveredAt)} using the customer's delivery code`
@@ -85,7 +85,7 @@ function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
               placeholder={`Refund amount (default ${ghs(payable)})`}
-              className="flex-1 border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-[11px] text-gl-text outline-none focus:border-gl-brand"
+              className="flex-1 border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-xs text-gl-text outline-none focus:border-gl-brand"
             />
           </div>
           <input
@@ -93,26 +93,26 @@ function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Your reasoning (the buyer and seller will see it)"
-            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-[11px] text-gl-text outline-none mb-2 focus:border-gl-brand"
+            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-xs text-gl-text outline-none mb-2 focus:border-gl-brand"
           />
           <div className="flex gap-2">
             <button
               onClick={() => decide("refunded")}
-              className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-[11px] font-semibold active:opacity-90"
+              className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-xs font-semibold active:opacity-90"
             >
               Refund the buyer
             </button>
             <button
               onClick={() => decide("rejected")}
-              className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-[11px] font-semibold active:bg-gl-bg-muted"
+              className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-xs font-semibold active:bg-gl-bg-muted"
             >
               Reject
             </button>
           </div>
-          {message && <p className="text-[10px] text-gl-text-secondary mt-1.5">{message}</p>}
+          {message && <p className="text-xs text-gl-text-secondary mt-1.5">{message}</p>}
         </div>
       ) : (
-        dispute.resolution?.note && <div className="text-[10px] text-gl-text-secondary mt-1.5">Decision: {dispute.resolution.note}</div>
+        dispute.resolution?.note && <div className="text-xs text-gl-text-secondary mt-1.5">Decision: {dispute.resolution.note}</div>
       )}
     </div>
   );
@@ -130,20 +130,20 @@ function RefundCard({ refund, nowMs }: { refund: Refund; nowMs: number }) {
         <div className="text-[12px] font-semibold text-gl-text">
           {ghs(refund.amountGHS)} · {refund.sellerName}
         </div>
-        <span className={`text-[10px] font-semibold shrink-0 ${refund.status === "paid" ? "text-gl-green" : "text-gl-amber"}`}>
+        <span className={`text-xs font-semibold shrink-0 ${refund.status === "paid" ? "text-gl-green" : "text-gl-amber"}`}>
           {refund.status === "paid" ? "Refunded" : `Owed by ${refund.owner === "seller" ? "seller" : "GRAPPlive"}`}
         </span>
       </div>
-      <div className="text-[10px] text-gl-text-secondary mt-0.5">
+      <div className="text-xs text-gl-text-secondary mt-0.5">
         {refundSourceLabels[refund.source]} · order {refund.orderGroupId} · {formatWhen(refund.createdAt)}
       </div>
       {reasons.map((r) => (
-        <div key={r} className="text-[10px] font-semibold text-gl-amber mt-1">
+        <div key={r} className="text-xs font-semibold text-gl-amber mt-1">
           ⚠ {r}
         </div>
       ))}
       {refund.status === "paid" && (
-        <div className="text-[10px] text-gl-text-secondary mt-1">
+        <div className="text-xs text-gl-text-secondary mt-1">
           Sent by {refund.paidBy === "staff" ? "support" : "the seller"}
           {refund.paidAt ? ` · ${formatWhen(refund.paidAt)}` : ""}
           {refund.note ? ` — ${refund.note}` : ""}
@@ -156,17 +156,17 @@ function RefundCard({ refund, nowMs }: { refund: Refund; nowMs: number }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Note (optional) — e.g. confirmed with the seller"
-            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-[11px] text-gl-text outline-none mb-2 focus:border-gl-brand"
+            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-xs text-gl-text outline-none mb-2 focus:border-gl-brand"
           />
           <button
             onClick={() =>
               setMessage(markRefundedByStaff(refund.id, note) === "ok" ? "Marked as refunded." : "Only GRAPPlive staff can do this.")
             }
-            className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-[11px] font-semibold active:opacity-90"
+            className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-xs font-semibold active:opacity-90"
           >
             Mark as refunded
           </button>
-          {message && <span className="text-[10px] text-gl-text-secondary ml-2">{message}</span>}
+          {message && <span className="text-xs text-gl-text-secondary ml-2">{message}</span>}
         </div>
       )}
     </div>
@@ -196,7 +196,7 @@ export function DisputesBoard() {
           <button
             key={f.label}
             onClick={() => setShowAll(f.v)}
-            className={`border rounded-full px-3 py-1 text-[11px] font-semibold ${
+            className={`border rounded-full px-3 py-1 text-xs font-semibold ${
               showAll === f.v ? "border-gl-brand text-gl-brand border-[1.5px]" : "border-gl-border text-gl-text-secondary"
             }`}
           >
@@ -205,18 +205,18 @@ export function DisputesBoard() {
         ))}
       </div>
 
-      <h2 className="px-3 md:px-5 pb-1 text-[11px] font-semibold text-gl-text">Buyer disputes</h2>
+      <h2 className="px-3 md:px-5 pb-1 text-xs font-semibold text-gl-text">Buyer disputes</h2>
       {shownDisputes.length === 0 ? (
-        <div className="mx-3 md:mx-5 mb-3 text-[10px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">
           {showAll ? "No disputes yet." : "No open disputes."}
         </div>
       ) : (
         shownDisputes.map((d) => <DisputeCard key={d.id} dispute={d} nowMs={now} />)
       )}
 
-      <h2 className="px-3 md:px-5 pb-1 pt-2 text-[11px] font-semibold text-gl-text">Refunds</h2>
+      <h2 className="px-3 md:px-5 pb-1 pt-2 text-xs font-semibold text-gl-text">Refunds</h2>
       {shownRefunds.length === 0 ? (
-        <div className="mx-3 md:mx-5 text-[10px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 text-xs text-gl-text-secondary">
           {showAll ? "No refunds yet." : "No refunds waiting."}
         </div>
       ) : (

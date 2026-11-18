@@ -84,7 +84,7 @@ export default function GrappStoreOpsPage() {
           <IconArrowLeft size={18} className="text-gl-text" />
         </Link>
         <h1 className="text-[14px] font-semibold text-gl-text flex-1">Delivery operations</h1>
-        <Link href="/grappstore/fulfillment" className="text-[11px] font-semibold text-gl-brand active:opacity-60">
+        <Link href="/grappstore/fulfillment" className="text-xs font-semibold text-gl-brand active:opacity-60">
           Fulfillment
         </Link>
         <NotificationBell recipient={STAFF_RECIPIENT} href="/grappstore/ops/notifications" />
@@ -93,13 +93,13 @@ export default function GrappStoreOpsPage() {
       <div className="mx-3 md:mx-5 mb-3 grid grid-cols-4 gap-2">
         {tiles.map((t) => (
           <div key={t.label} className={`border rounded-lg px-2 py-2 ${t.warn ? "border-gl-amber" : "border-gl-border"}`}>
-            <div className="text-[8px] text-gl-text-secondary mb-0.5 leading-tight">{t.label}</div>
+            <div className="text-xs text-gl-text-secondary mb-0.5 leading-tight">{t.label}</div>
             <div className="text-[15px] font-semibold text-gl-text">{t.value}</div>
           </div>
         ))}
       </div>
       {(summary.cashDisputes > 0 || summary.cashOwedByRidersGHS > 0) && (
-        <div className="mx-3 md:mx-5 mb-3 text-[10px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">
           {summary.cashDisputes > 0 ? `${summary.cashDisputes} cash dispute${summary.cashDisputes > 1 ? "s" : ""} open. ` : ""}
           {summary.cashOwedByRidersGHS > 0
             ? `Riders owe GHS ${summary.cashOwedByRidersGHS.toLocaleString("en-GH")} in total.`
@@ -118,7 +118,7 @@ export default function GrappStoreOpsPage() {
           >
             {t.label}
             {t.count ? (
-              <span className="ml-1 text-[10px] bg-gl-amber text-white rounded-full px-1.5 py-0.5">{t.count}</span>
+              <span className="ml-1 text-xs bg-gl-amber text-white rounded-full px-1.5 py-0.5">{t.count}</span>
             ) : null}
           </button>
         ))}

@@ -93,7 +93,7 @@ export default function GrappStoreHomePage() {
       <RevealOnScroll>
         <div className="flex items-center justify-between px-3 md:px-5 pb-2">
           <h3 className="text-[13px] font-semibold text-gl-text">Shop by category</h3>
-          <Link href="/grappstore/categories" className="text-[10px] font-semibold text-gl-brand active:opacity-70 transition-opacity">
+          <Link href="/grappstore/categories" className="text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity">
             View all
           </Link>
         </div>
@@ -102,7 +102,7 @@ export default function GrappStoreHomePage() {
             <Link
               key={cat.slug}
               href={`/grappstore/category/${cat.slug}`}
-              className="group text-center text-[9px] text-gl-text-secondary shrink-0 transition-transform active:scale-90"
+              className="group text-center text-xs text-gl-text-secondary shrink-0 transition-transform active:scale-90"
             >
               <div className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 overflow-hidden relative ring-2 ring-transparent transition-all duration-200 ease-out group-hover:ring-gl-brand group-hover:scale-105">
                 <Image src={cat.image} alt={cat.label} fill sizes="56px" className="object-cover" />
@@ -112,7 +112,7 @@ export default function GrappStoreHomePage() {
           ))}
           <Link
             href="/grappstore/categories"
-            className="group text-center text-[9px] text-gl-text-secondary shrink-0 transition-transform active:scale-90"
+            className="group text-center text-xs text-gl-text-secondary shrink-0 transition-transform active:scale-90"
           >
             <div className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 bg-gl-bg-muted flex items-center justify-center transition-all duration-200 ease-out group-hover:scale-105 group-hover:bg-gl-border">
               <IconDots size={18} className="text-gl-text-secondary" />

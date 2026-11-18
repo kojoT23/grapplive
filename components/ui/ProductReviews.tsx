@@ -22,18 +22,18 @@ export function ProductReviews({ productId }: { productId: string }) {
           const pct = totalRated > 0 ? (count / totalRated) * 100 : 0;
           return (
             <div key={star} className="flex items-center gap-2">
-              <span className="text-[9px] text-gl-text-secondary w-6 shrink-0">{star}★</span>
+              <span className="text-xs text-gl-text-secondary w-6 shrink-0">{star}★</span>
               <div className="flex-1 h-1.5 bg-gl-bg-muted rounded-full overflow-hidden">
                 <div className="h-full bg-gl-amber rounded-full" style={{ width: `${pct}%` }} />
               </div>
-              <span className="text-[9px] text-gl-text-muted w-8 shrink-0 text-right">{count}</span>
+              <span className="text-xs text-gl-text-muted w-8 shrink-0 text-right">{count}</span>
             </div>
           );
         })}
       </div>
 
       {productReviews.length === 0 ? (
-        <div className="text-[10px] text-gl-text-secondary">No written reviews yet.</div>
+        <div className="text-xs text-gl-text-secondary">No written reviews yet.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {productReviews.map((review) => (
@@ -47,9 +47,9 @@ export function ProductReviews({ productId }: { productId: string }) {
                   />
                 ))}
               </div>
-              <div className="text-[11px] font-semibold text-gl-text mb-0.5">{review.title}</div>
-              <p className="text-[10px] text-gl-text-secondary leading-relaxed mb-1.5">{review.body}</p>
-              <div className="flex items-center gap-1.5 text-[9px] text-gl-text-muted">
+              <div className="text-xs font-semibold text-gl-text mb-0.5">{review.title}</div>
+              <p className="text-xs text-gl-text-secondary leading-relaxed mb-1.5">{review.body}</p>
+              <div className="flex items-center gap-1.5 text-xs text-gl-text-muted">
                 <span>{review.date}</span>
                 <span>by {review.authorName}</span>
                 {review.verifiedPurchase && (

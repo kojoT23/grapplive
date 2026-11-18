@@ -11,7 +11,7 @@ import { riderVehicles } from "@/lib/store/useRiderIdentityStore";
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between items-center py-2.5 border-b border-gl-bg-muted last:border-b-0">
-      <span className="text-[10px] text-gl-text-secondary">{label}</span>
+      <span className="text-xs text-gl-text-secondary">{label}</span>
       <span className="text-[12px] text-gl-text">{value}</span>
     </div>
   );

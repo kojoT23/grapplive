@@ -6,7 +6,7 @@ export default function NotFound() {
     <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
       <IconMoodSad size={40} className="text-gl-text-muted mb-3" />
       <h1 className="text-[16px] font-semibold text-gl-text mb-1.5">Page not found</h1>
-      <p className="text-[11px] text-gl-text-secondary mb-6 max-w-[240px]">
+      <p className="text-xs text-gl-text-secondary mb-6 max-w-[240px]">
         The page you&apos;re looking for doesn&apos;t exist or may have moved.
       </p>
       <Link

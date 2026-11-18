@@ -43,16 +43,16 @@ export default function SearchPage() {
       </div>
 
       {query.trim().length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
           Search for products or sellers
         </div>
       ) : results.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
           No results for &quot;{query}&quot;
         </div>
       ) : (
         <>
-          <div className="px-3 md:px-5 pb-2 text-[10px] text-gl-text-secondary">
+          <div className="px-3 md:px-5 pb-2 text-xs text-gl-text-secondary">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
           <PagedProductGrid products={results} />

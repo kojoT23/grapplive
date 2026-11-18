@@ -94,13 +94,13 @@ export default function RoleSelectorPage() {
 
   if (showRiderPrompt) {
     const chip = (selected: boolean) =>
-      `flex-1 border rounded-lg py-2 text-[11px] font-semibold transition-colors active:scale-[0.98] ${
+      `flex-1 border rounded-lg py-2 text-xs font-semibold transition-colors active:scale-[0.98] ${
         selected ? "border-gl-brand border-[1.5px] text-gl-brand" : "border-gl-border text-gl-text"
       }`;
     return (
       <div className="px-5 pt-7 pb-5">
         <h2 className="text-[14px] font-semibold text-gl-text mb-1">Set up your rider profile</h2>
-        <p className="text-[10px] text-gl-text-secondary mb-4">
+        <p className="text-xs text-gl-text-secondary mb-4">
           Sellers and buyers will see your name on deliveries.
         </p>
         <input
@@ -114,9 +114,9 @@ export default function RoleSelectorPage() {
           className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
           autoFocus
         />
-        {riderNameError && <p className="text-[10px] text-gl-red mb-2">{riderNameError}</p>}
+        {riderNameError && <p className="text-xs text-gl-red mb-2">{riderNameError}</p>}
 
-        <div className="text-[10px] text-gl-text-secondary mt-3 mb-1.5">Vehicle</div>
+        <div className="text-xs text-gl-text-secondary mt-3 mb-1.5">Vehicle</div>
         <div className="flex gap-2 mb-3">
           {riderVehicles.map((v) => (
             <button key={v.value} onClick={() => setRiderVehicle(v.value)} className={chip(riderVehicle === v.value)}>
@@ -125,7 +125,7 @@ export default function RoleSelectorPage() {
           ))}
         </div>
 
-        <div className="text-[10px] text-gl-text-secondary mb-1.5">Area you deliver in</div>
+        <div className="text-xs text-gl-text-secondary mb-1.5">Area you deliver in</div>
         <div className="grid grid-cols-2 gap-2 mb-5">
           {serviceAreas.map((a) => (
             <button key={a.name} onClick={() => setRiderArea(a.name)} className={chip(riderArea === a.name)}>
@@ -142,7 +142,7 @@ export default function RoleSelectorPage() {
         </button>
         <button
           onClick={() => setShowRiderPrompt(false)}
-          className="w-full text-gl-text-secondary text-[11px] font-medium py-1 active:opacity-60 transition-opacity"
+          className="w-full text-gl-text-secondary text-xs font-medium py-1 active:opacity-60 transition-opacity"
         >
           Back
         </button>
@@ -154,7 +154,7 @@ export default function RoleSelectorPage() {
     return (
       <div className="px-5 pt-7 pb-5">
         <h2 className="text-[14px] font-semibold text-gl-text mb-1">What&apos;s your shop called?</h2>
-        <p className="text-[10px] text-gl-text-secondary mb-4">
+        <p className="text-xs text-gl-text-secondary mb-4">
           This is the name buyers will see on your storefront — you can change it anytime.
         </p>
         <input
@@ -168,7 +168,7 @@ export default function RoleSelectorPage() {
           className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
           autoFocus
         />
-        {shopNameError && <p className="text-[10px] text-gl-red mb-3">{shopNameError}</p>}
+        {shopNameError && <p className="text-xs text-gl-red mb-3">{shopNameError}</p>}
         {!shopNameError && <div className="mb-4" />}
         <button
           onClick={handleCreateShop}
@@ -178,7 +178,7 @@ export default function RoleSelectorPage() {
         </button>
         <button
           onClick={() => setShowShopNamePrompt(false)}
-          className="w-full text-gl-text-secondary text-[11px] font-medium py-1 active:opacity-60 transition-opacity"
+          className="w-full text-gl-text-secondary text-xs font-medium py-1 active:opacity-60 transition-opacity"
         >
           Back
         </button>
@@ -191,7 +191,7 @@ export default function RoleSelectorPage() {
       <h2 className="text-[14px] font-semibold text-gl-text mb-1">
         How do you want to use GRAPPlive?
       </h2>
-      <p className="text-[10px] text-gl-text-secondary mb-4">
+      <p className="text-xs text-gl-text-secondary mb-4">
         You can add another role anytime from your profile
       </p>
 
@@ -206,7 +206,7 @@ export default function RoleSelectorPage() {
         </div>
         <div className="flex-1 text-left">
           <div className="text-[12px] font-semibold text-gl-text">Shop</div>
-          <div className="text-[10px] text-gl-text-secondary">Browse, watch live sessions, buy</div>
+          <div className="text-xs text-gl-text-secondary">Browse, watch live sessions, buy</div>
         </div>
         {activeRole === "shop" ? (
           <IconCircleCheck size={18} className="text-gl-brand" />
@@ -226,7 +226,7 @@ export default function RoleSelectorPage() {
         </div>
         <div className="flex-1 text-left">
           <div className="text-[12px] font-semibold text-gl-text">Sell</div>
-          <div className="text-[10px] text-gl-text-secondary">List products, go live, get a dashboard</div>
+          <div className="text-xs text-gl-text-secondary">List products, go live, get a dashboard</div>
         </div>
         {activeRole === "sell" ? (
           <IconCircleCheck size={18} className="text-gl-brand" />
@@ -246,7 +246,7 @@ export default function RoleSelectorPage() {
         </div>
         <div className="flex-1 text-left">
           <div className="text-[12px] font-semibold text-gl-text">Deliver</div>
-          <div className="text-[10px] text-gl-text-secondary">Accept delivery jobs, track your earnings</div>
+          <div className="text-xs text-gl-text-secondary">Accept delivery jobs, track your earnings</div>
         </div>
         {activeRole === "deliver" ? (
           <IconCircleCheck size={18} className="text-gl-brand" />

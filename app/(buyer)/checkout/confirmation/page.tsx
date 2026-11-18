@@ -32,7 +32,7 @@ export default function CheckoutConfirmationPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
         <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">No recent order found</h1>
-        <p className="text-[11px] text-gl-text-secondary mb-6">
+        <p className="text-xs text-gl-text-secondary mb-6">
           We couldn&apos;t find an order to confirm.
         </p>
         <button
@@ -74,14 +74,14 @@ export default function CheckoutConfirmationPage() {
     <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
       <IconCircleCheck size={48} className="text-gl-green mb-4" />
       <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">{heading}</h1>
-      <p className="text-[11px] text-gl-text-secondary mb-1">Order #{latestOrder.id}</p>
-      <p className="text-[11px] text-gl-text-secondary mb-5">{body}</p>
+      <p className="text-xs text-gl-text-secondary mb-1">Order #{latestOrder.id}</p>
+      <p className="text-xs text-gl-text-secondary mb-5">{body}</p>
 
       <div className="w-full max-w-xs border border-gl-border rounded-lg p-3 mb-6 text-left">
         {allItems.map((item, i) => (
           <div
             key={`${item.productId}-${i}`}
-            className="flex justify-between gap-2 text-[11px] text-gl-text-secondary py-1"
+            className="flex justify-between gap-2 text-xs text-gl-text-secondary py-1"
           >
             <span className="truncate">
               {item.itemName}
@@ -91,19 +91,19 @@ export default function CheckoutConfirmationPage() {
           </div>
         ))}
         {hasDeliveryOrFee && (
-          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary pt-2 mt-1 border-t border-gl-bg-muted">
+          <div className="flex justify-between gap-2 text-xs text-gl-text-secondary pt-2 mt-1 border-t border-gl-bg-muted">
             <span>Items</span>
             <span className="text-gl-text">{formatGHS(totals.itemsGHS)}</span>
           </div>
         )}
         {totals.deliveryGHS > 0 && (
-          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary py-1">
+          <div className="flex justify-between gap-2 text-xs text-gl-text-secondary py-1">
             <span>Delivery</span>
             <span className="text-gl-text">{formatGHS(totals.deliveryGHS)}</span>
           </div>
         )}
         {totals.instantConfirmGHS > 0 && (
-          <div className="flex justify-between gap-2 text-[11px] text-gl-text-secondary py-1">
+          <div className="flex justify-between gap-2 text-xs text-gl-text-secondary py-1">
             <span>Instant Confirm fee</span>
             <span className="text-gl-text">{formatGHS(totals.instantConfirmGHS)}</span>
           </div>
@@ -120,9 +120,9 @@ export default function CheckoutConfirmationPage() {
 
       {nextSteps.length > 0 && (
         <div className="w-full max-w-xs bg-gl-brand-soft-bg rounded-lg p-3 mb-6 text-left">
-          <h2 className="text-[11px] font-semibold text-gl-brand-soft-text mb-1">What happens next</h2>
+          <h2 className="text-xs font-semibold text-gl-brand-soft-text mb-1">What happens next</h2>
           {nextSteps.map((step) => (
-            <p key={step} className="text-[11px] text-gl-text py-0.5">
+            <p key={step} className="text-xs text-gl-text py-0.5">
               {step}
             </p>
           ))}
@@ -138,7 +138,7 @@ export default function CheckoutConfirmationPage() {
         </button>
         <button
           onClick={() => router.push(buttonHref)}
-          className="text-gl-text-secondary text-[11px] font-semibold px-6 py-1.5 active:opacity-60 transition-opacity"
+          className="text-gl-text-secondary text-xs font-semibold px-6 py-1.5 active:opacity-60 transition-opacity"
         >
           {buttonLabel}
         </button>

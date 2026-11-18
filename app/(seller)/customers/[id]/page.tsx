@@ -58,7 +58,7 @@ export default function CustomerProfilePage() {
       <div className="px-3 md:px-5 pt-3.5">
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
+          className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
         >
           <IconArrowLeft size={14} /> Back
         </button>
@@ -84,7 +84,7 @@ export default function CustomerProfilePage() {
       <div className="px-3 md:px-5 pt-3.5 pb-2">
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-3 active:opacity-60 transition-opacity"
+          className="flex items-center gap-1 text-xs text-gl-text-secondary mb-3 active:opacity-60 transition-opacity"
         >
           <IconArrowLeft size={14} /> Back
         </button>
@@ -98,7 +98,7 @@ export default function CustomerProfilePage() {
               )}
               {customer.name}
             </div>
-            <div className="text-[10px] text-gl-text-secondary">
+            <div className="text-xs text-gl-text-secondary">
               {customer.ordersCount} orders · {formatGHS(customer.lifetimeSpendGHS)} lifetime
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function CustomerProfilePage() {
           {customer.tags.map((tag) => (
             <span
               key={tag}
-              className="bg-gl-bg-muted text-gl-text-secondary text-[9px] px-2 py-1 rounded-full"
+              className="bg-gl-bg-muted text-gl-text-secondary text-xs px-2 py-1 rounded-full"
             >
               {tag}
             </span>
@@ -122,20 +122,21 @@ export default function CustomerProfilePage() {
             onChange={(e) => setNewTag(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
             placeholder="Add a tag…"
-            className="flex-1 border border-gl-border-strong rounded-md px-2.5 py-1.5 text-[10px] text-gl-text outline-none"
+            className="flex-1 border border-gl-border-strong rounded-md px-2.5 py-1.5 text-xs text-gl-text outline-none"
           />
           <button
             onClick={handleAddTag}
+            aria-label="Add tag"
             className="bg-gl-bg-muted rounded-md px-2.5 flex items-center justify-center active:bg-gl-border transition-colors"
           >
             <IconPlus size={14} className="text-gl-text-secondary" />
           </button>
         </div>
 
-        <h2 className="text-[11px] font-semibold text-gl-text mb-1.5">Order history</h2>
+        <h2 className="text-xs font-semibold text-gl-text mb-1.5">Order history</h2>
         <div className="mb-5">
           {customer.orderHistory.length === 0 ? (
-            <div className="text-[10px] text-gl-text-secondary py-2">No orders yet.</div>
+            <div className="text-xs text-gl-text-secondary py-2">No orders yet.</div>
           ) : (
             customer.orderHistory.map((order) => (
               <div
@@ -143,10 +144,10 @@ export default function CustomerProfilePage() {
                 className="flex justify-between py-2 border-b border-gl-bg-muted last:border-b-0"
               >
                 <div>
-                  <div className="text-[10px] text-gl-text">{order.itemName}</div>
-                  <div className="text-[9px] text-gl-text-secondary">{order.date}</div>
+                  <div className="text-xs text-gl-text">{order.itemName}</div>
+                  <div className="text-xs text-gl-text-secondary">{order.date}</div>
                 </div>
-                <div className="text-[10px] text-gl-text font-semibold">
+                <div className="text-xs text-gl-text font-semibold">
                   {formatGHS(order.amountGHS)}
                 </div>
               </div>
@@ -154,17 +155,17 @@ export default function CustomerProfilePage() {
           )}
         </div>
 
-        <h2 className="text-[11px] font-semibold text-gl-text mb-1.5">Notes</h2>
+        <h2 className="text-xs font-semibold text-gl-text mb-1.5">Notes</h2>
         <textarea
           value={notesDraft}
           onChange={(e) => setNotesDraft(e.target.value)}
           placeholder="Private notes about this customer…"
           rows={3}
-          className="w-full border border-gl-border-strong rounded-md px-2.5 py-2 text-[10px] text-gl-text outline-none resize-none mb-2"
+          className="w-full border border-gl-border-strong rounded-md px-2.5 py-2 text-xs text-gl-text outline-none resize-none mb-2"
         />
         <button
           onClick={handleSaveNotes}
-          className="w-full bg-gl-bg-muted text-gl-text rounded-md py-2 text-[10px] font-semibold active:bg-gl-border transition-colors"
+          className="w-full bg-gl-bg-muted text-gl-text rounded-md py-2 text-xs font-semibold active:bg-gl-border transition-colors"
         >
           {notesSaved ? "Saved ✓" : "Save notes"}
         </button>

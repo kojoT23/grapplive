@@ -39,15 +39,15 @@ function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
         </div>
         <span className="text-[12px] font-semibold text-gl-text shrink-0">GHS {entry.amountGHS.toLocaleString("en-GH")}</span>
       </div>
-      <div className="text-[10px] text-gl-text-secondary mt-0.5">
+      <div className="text-xs text-gl-text-secondary mt-0.5">
         {statusLabels[entry.status]} · collected {formatWhen(entry.collectedAt)} · order {entry.orderGroupId}
       </div>
       {reasons.map((r) => (
-        <div key={r} className="text-[10px] font-semibold text-gl-amber mt-1">
+        <div key={r} className="text-xs font-semibold text-gl-amber mt-1">
           ⚠ {r}
         </div>
       ))}
-      {entry.staffNote && <div className="text-[10px] text-gl-text-secondary mt-1">Support note: {entry.staffNote}</div>}
+      {entry.staffNote && <div className="text-xs text-gl-text-secondary mt-1">Support note: {entry.staffNote}</div>}
 
       {actionable && (
         <div className="mt-2.5">
@@ -56,20 +56,20 @@ function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="What you found (optional, kept on the record)"
-            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-[11px] text-gl-text outline-none mb-2 focus:border-gl-brand"
+            className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-xs text-gl-text outline-none mb-2 focus:border-gl-brand"
           />
           <div className="flex flex-wrap gap-2">
             {entry.status === "disputed" && (
               <>
                 <button
                   onClick={() => run(staffResolveDispute(entry.id, "settled", note))}
-                  className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-[11px] font-semibold active:opacity-90"
+                  className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-xs font-semibold active:opacity-90"
                 >
                   Cash was received
                 </button>
                 <button
                   onClick={() => run(staffResolveDispute(entry.id, "rider_liable", note))}
-                  className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-[11px] font-semibold active:bg-gl-bg-muted"
+                  className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-xs font-semibold active:bg-gl-bg-muted"
                 >
                   Hold rider responsible
                 </button>
@@ -78,13 +78,13 @@ function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
             {entry.status === "rider_liable" && (
               <button
                 onClick={() => run(staffMarkRepaid(entry.id, note))}
-                className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-[11px] font-semibold active:opacity-90"
+                className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-xs font-semibold active:opacity-90"
               >
                 Rider has repaid
               </button>
             )}
           </div>
-          {message && <p className="text-[10px] text-gl-text-secondary mt-1.5">{message}</p>}
+          {message && <p className="text-xs text-gl-text-secondary mt-1.5">{message}</p>}
         </div>
       )}
     </div>
@@ -110,7 +110,7 @@ export function CashBoard() {
           <button
             key={f.label}
             onClick={() => setShowAll(f.v)}
-            className={`border rounded-full px-3 py-1 text-[11px] font-semibold ${
+            className={`border rounded-full px-3 py-1 text-xs font-semibold ${
               showAll === f.v ? "border-gl-brand text-gl-brand border-[1.5px]" : "border-gl-border text-gl-text-secondary"
             }`}
           >
@@ -119,7 +119,7 @@ export function CashBoard() {
         ))}
       </div>
       {shown.length === 0 ? (
-        <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-[11px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-xs text-gl-text-secondary">
           {showAll ? "No cash collected yet." : "No cash needs attention."}
         </div>
       ) : (

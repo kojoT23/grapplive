@@ -48,7 +48,7 @@ export function ShopTheLook({ look }: { look: GrappStoreLook }) {
         })}
       </div>
       <div className="text-[14px] font-semibold text-gl-text mb-0.5">{look.title}</div>
-      <div className="text-[11px] text-gl-text-secondary mb-3">
+      <div className="text-xs text-gl-text-secondary mb-3">
         {look.blurb} — {products.length} pieces
       </div>
       <div className="flex items-center justify-between">
@@ -56,7 +56,7 @@ export function ShopTheLook({ look }: { look: GrappStoreLook }) {
         <button
           onClick={handleShopSet}
           disabled={isAdding}
-          className="flex items-center gap-1.5 bg-gl-brand-soft-bg text-gl-brand-soft-text text-[11px] font-semibold px-3 py-1.5 rounded-md transition-transform duration-150 ease-out active:scale-95 disabled:opacity-60"
+          className="flex items-center gap-1.5 bg-gl-brand-soft-bg text-gl-brand-soft-text text-xs font-semibold px-3 py-1.5 rounded-md transition-transform duration-150 ease-out active:scale-95 disabled:opacity-60"
         >
           <IconShoppingBag size={13} />
           {isAdding ? "Added ✓" : "Shop set"}

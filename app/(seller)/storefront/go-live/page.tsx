@@ -154,7 +154,7 @@ export default function GoLivePage() {
       <div className="px-4 pt-4 pb-8">
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-6 active:opacity-60 transition-opacity"
+          className="flex items-center gap-1 text-xs text-gl-text-secondary mb-6 active:opacity-60 transition-opacity"
         >
           <IconArrowLeft size={14} /> Back
         </button>
@@ -164,7 +164,7 @@ export default function GoLivePage() {
             <IconCheck size={26} className="text-gl-green" />
           </div>
           <div className="text-[15px] font-semibold text-gl-text mb-1">Live session scheduled</div>
-          <div className="text-[11px] text-gl-text-secondary px-4">
+          <div className="text-xs text-gl-text-secondary px-4">
             GRAPPlive doesn&apos;t host video — when it&apos;s time, start the broadcast
             yourself on {platformInfo.label}. This is just your reminder and pinned product.
           </div>
@@ -196,13 +196,13 @@ export default function GoLivePage() {
           </div>
           {product && (
             <div className="flex items-center justify-between border-t border-gl-border pt-2 mt-2">
-              <span className="text-[11px] text-gl-text-secondary">Pinned product</span>
+              <span className="text-xs text-gl-text-secondary">Pinned product</span>
               <span className="text-[12px] font-semibold text-gl-text">{product.name}</span>
             </div>
           )}
         </div>
 
-        <p className="text-[9px] text-gl-text-muted mb-4">
+        <p className="text-xs text-gl-text-muted mb-4">
           This is stored on your device only — it won&apos;t show up if you open GRAPPlive on a
           different device, since there&apos;s no real backend yet. On this device, buyers who
           visit your live page will see this schedule.
@@ -222,7 +222,7 @@ export default function GoLivePage() {
     <div className="px-4 pt-4 pb-8">
       <button
         onClick={() => router.back()}
-        className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
+        className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
       >
         <IconArrowLeft size={14} /> Back
       </button>
@@ -231,13 +231,13 @@ export default function GoLivePage() {
         <IconBroadcast size={18} className="text-gl-brand" />
         <h1 className="text-[15px] font-semibold text-gl-text">Schedule a live session</h1>
       </div>
-      <p className="text-[11px] text-gl-text-secondary mb-5">
+      <p className="text-xs text-gl-text-secondary mb-5">
         Set a date and time, and pin one product buyers will see featured when the session
         starts.
       </p>
 
       <div className="mb-3">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">Date</label>
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">Date</label>
         <div className="flex items-center gap-2 border border-gl-border rounded-lg px-3 py-2.5">
           <IconCalendarEvent size={14} className="text-gl-text-secondary shrink-0" />
           <select
@@ -291,7 +291,7 @@ export default function GoLivePage() {
       </div>
 
       <div className="mb-3">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">Time</label>
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">Time</label>
         <div className="flex items-center gap-2 border border-gl-border rounded-lg px-3 py-2.5">
           <IconClock size={14} className="text-gl-text-secondary shrink-0" />
           <select
@@ -340,7 +340,7 @@ export default function GoLivePage() {
       </div>
 
       <div className="mb-3">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">
           Pinned product
         </label>
         <button
@@ -357,21 +357,21 @@ export default function GoLivePage() {
       </div>
 
       <div className="mb-3">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">
           Going live on
         </label>
 
         {!socialsHasHydrated ? (
-          <div className="text-[11px] text-gl-text-secondary py-2">Loading your socials…</div>
+          <div className="text-xs text-gl-text-secondary py-2">Loading your socials…</div>
         ) : availablePlatforms.length === 0 ? (
           <div className="border border-dashed border-gl-border rounded-lg p-3">
-            <p className="text-[11px] text-gl-text-secondary mb-2">
+            <p className="text-xs text-gl-text-secondary mb-2">
               Add a TikTok, Instagram or Facebook link to your storefront first — GRAPPlive
               hands buyers off to wherever you actually go live.
             </p>
             <button
               onClick={() => router.push("/storefront")}
-              className="flex items-center gap-1 text-[11px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+              className="flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
             >
               Go to storefront <IconExternalLink size={12} />
             </button>
@@ -397,7 +397,7 @@ export default function GoLivePage() {
         )}
       </div>
 
-      {error && <div className="text-[10px] text-gl-red mb-3">{error}</div>}
+      {error && <div className="text-xs text-gl-red mb-3">{error}</div>}
 
       <button
         onClick={handleSchedule}
@@ -413,18 +413,18 @@ export default function GoLivePage() {
               <h2 className="text-[14px] font-semibold text-gl-text">Choose a product</h2>
               <button
                 onClick={() => setShowProductPicker(false)}
-                className="text-[11px] text-gl-text-secondary active:opacity-60 transition-opacity"
+                className="text-xs text-gl-text-secondary active:opacity-60 transition-opacity"
               >
                 Close
               </button>
             </div>
 
             {!productsHasHydrated ? (
-              <div className="text-[11px] text-gl-text-secondary py-4 text-center">
+              <div className="text-xs text-gl-text-secondary py-4 text-center">
                 Loading your products…
               </div>
             ) : pinnableProducts.length === 0 ? (
-              <div className="text-[11px] text-gl-text-secondary py-4 text-center">
+              <div className="text-xs text-gl-text-secondary py-4 text-center">
                 You don&apos;t have any live products to pin yet. Publish a product first.
               </div>
             ) : (
@@ -443,7 +443,7 @@ export default function GoLivePage() {
                   >
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">{p.name}</div>
-                      <div className="text-[9px] text-gl-text-secondary">
+                      <div className="text-xs text-gl-text-secondary">
                         GHS {p.priceGHS} · {p.stockCount ?? 0} in stock
                       </div>
                     </div>
@@ -463,7 +463,7 @@ export default function GoLivePage() {
               <h2 className="text-[14px] font-semibold text-gl-text">Choose a platform</h2>
               <button
                 onClick={() => setShowPlatformPicker(false)}
-                className="text-[11px] text-gl-text-secondary active:opacity-60 transition-opacity"
+                className="text-xs text-gl-text-secondary active:opacity-60 transition-opacity"
               >
                 Close
               </button>
@@ -489,7 +489,7 @@ export default function GoLivePage() {
                       <PlatformIcon size={18} className={info.iconClass} />
                       <div>
                         <div className="text-[12px] font-semibold text-gl-text">{info.label}</div>
-                        {handle && <div className="text-[9px] text-gl-text-secondary">@{handle}</div>}
+                        {handle && <div className="text-xs text-gl-text-secondary">@{handle}</div>}
                       </div>
                     </div>
                     {key === platform && <IconCheck size={16} className="text-gl-brand" />}

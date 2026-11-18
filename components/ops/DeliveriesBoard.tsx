@@ -54,14 +54,14 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
           <div className="text-[12px] font-semibold text-gl-text">
             {delivery.sellerName} → {delivery.dropoffArea}
           </div>
-          <span className="text-[10px] font-semibold text-gl-brand shrink-0">{opsStatusLabels[delivery.status]}</span>
+          <span className="text-xs font-semibold text-gl-brand shrink-0">{opsStatusLabels[delivery.status]}</span>
         </div>
-        <div className="text-[10px] text-gl-text-secondary mt-0.5">
+        <div className="text-xs text-gl-text-secondary mt-0.5">
           #{delivery.id} · {delivery.riderName ?? "no rider yet"} · started {formatWhen(delivery.createdAt)}
           {delivery.slot ? ` · 📅 ${slotLabel(delivery.slot)}` : ""}
         </div>
         {reasons.map((r) => (
-          <div key={r} className="text-[10px] font-semibold text-gl-amber mt-1">
+          <div key={r} className="text-xs font-semibold text-gl-amber mt-1">
             ⚠ {r}
           </div>
         ))}
@@ -69,9 +69,9 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
 
       {expanded && (
         <div className="mt-2.5 pt-2.5 border-t border-gl-bg-muted">
-          <div className="text-[10px] font-semibold text-gl-text mb-1.5">Timeline</div>
+          <div className="text-xs font-semibold text-gl-text mb-1.5">Timeline</div>
           {deliveryTimeline(delivery).map((e, i) => (
-            <div key={i} className="text-[10px] text-gl-text-secondary mb-1">
+            <div key={i} className="text-xs text-gl-text-secondary mb-1">
               <span className="text-gl-text">{formatWhen(e.at)}</span> · {actorLabels[e.by]} ·{" "}
               {e.from ? `${opsStatusLabels[e.from]} → ` : ""}
               <span className="font-semibold text-gl-text">{opsStatusLabels[e.to]}</span>
@@ -86,13 +86,13 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Reason (optional, kept in the timeline)"
-                className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-[11px] text-gl-text outline-none mb-2 focus:border-gl-brand"
+                className="w-full border border-gl-border-strong rounded-lg px-2.5 py-1.5 text-xs text-gl-text outline-none mb-2 focus:border-gl-brand"
               />
               <div className="flex flex-wrap gap-2">
                 {canIntervene && (
                   <button
                     onClick={() => run(staffReassign(delivery.id, note.trim() || undefined))}
-                    className="border border-gl-brand text-gl-brand rounded-lg px-3 py-1.5 text-[11px] font-semibold active:bg-gl-brand-soft-bg"
+                    className="border border-gl-brand text-gl-brand rounded-lg px-3 py-1.5 text-xs font-semibold active:bg-gl-brand-soft-bg"
                   >
                     {delivery.status === "offered" ? "Send out again" : "Reassign to another rider"}
                   </button>
@@ -103,7 +103,7 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
                       if (!confirmingCancel) setConfirmingCancel(true);
                       else run(staffCancel(delivery.id, note.trim() || undefined));
                     }}
-                    className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-[11px] font-semibold active:bg-gl-bg-muted"
+                    className="border border-gl-border-strong text-gl-red rounded-lg px-3 py-1.5 text-xs font-semibold active:bg-gl-bg-muted"
                   >
                     {confirmingCancel ? "Tap again to cancel" : "Cancel delivery"}
                   </button>
@@ -111,13 +111,13 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
                 {needsReturnConfirm && (
                   <button
                     onClick={() => run(staffConfirmParcelReceived(delivery.id, note.trim() || undefined))}
-                    className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-[11px] font-semibold active:opacity-90"
+                    className="bg-gl-brand text-white rounded-lg px-3 py-1.5 text-xs font-semibold active:opacity-90"
                   >
                     Confirm parcel received
                   </button>
                 )}
               </div>
-              {message && <p className="text-[10px] text-gl-text-secondary mt-1.5">{message}</p>}
+              {message && <p className="text-xs text-gl-text-secondary mt-1.5">{message}</p>}
             </div>
           )}
         </div>
@@ -154,7 +154,7 @@ export function DeliveriesBoard() {
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`shrink-0 border rounded-full px-3 py-1 text-[11px] font-semibold ${
+            className={`shrink-0 border rounded-full px-3 py-1 text-xs font-semibold ${
               filter === f.value ? "border-gl-brand text-gl-brand border-[1.5px]" : "border-gl-border text-gl-text-secondary"
             }`}
           >
@@ -163,7 +163,7 @@ export function DeliveriesBoard() {
         ))}
       </div>
       {shown.length === 0 ? (
-        <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-[11px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center text-xs text-gl-text-secondary">
           {filter === "attention" ? "Nothing needs attention right now." : "No deliveries here."}
         </div>
       ) : (

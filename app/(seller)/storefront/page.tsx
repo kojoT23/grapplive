@@ -104,11 +104,11 @@ function SectionHeader({
       </div>
       {action &&
         (actionHref ? (
-          <Link href={actionHref} className="text-[10px] font-semibold text-gl-brand shrink-0">
+          <Link href={actionHref} className="text-xs font-semibold text-gl-brand shrink-0">
             {action}
           </Link>
         ) : (
-          <span className="text-[10px] font-semibold text-gl-brand shrink-0">{action}</span>
+          <span className="text-xs font-semibold text-gl-brand shrink-0">{action}</span>
         ))}
     </div>
   );
@@ -121,24 +121,24 @@ function ProductCard({ product }: { product: CatalogProduct }) {
     <Link href={`/products/${product.id}`} className="w-[118px] shrink-0">
       <div className="w-full h-[90px] rounded-lg gl-shimmer relative overflow-hidden mb-1.5">
         {product.verifiedTier === "top_seller" && (
-          <span className="absolute top-1 left-1 bg-white text-gl-text text-[8px] font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5">
+          <span className="absolute top-1 left-1 bg-white text-gl-text text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-0.5">
             <IconStarFilled size={7} className="text-gl-amber" />
             Top seller
           </span>
         )}
       </div>
-      <div className="text-[10px] text-gl-text leading-snug line-clamp-2 mb-0.5">{product.name}</div>
+      <div className="text-xs text-gl-text leading-snug line-clamp-2 mb-0.5">{product.name}</div>
       <div className="flex items-baseline gap-1 mb-0.5">
-        <span className="text-[10px] font-semibold text-gl-brand">GHS {product.priceGHS}</span>
+        <span className="text-xs font-semibold text-gl-brand">GHS {product.priceGHS}</span>
         {product.originalPriceGHS && (
-          <span className="text-[8px] text-gl-text-muted line-through">GHS {product.originalPriceGHS}</span>
+          <span className="text-xs text-gl-text-muted line-through">GHS {product.originalPriceGHS}</span>
         )}
       </div>
       {isLowStock && (
-        <div className="text-[8px] font-semibold text-gl-amber mb-0.5">Only {product.stockCount} left</div>
+        <div className="text-xs font-semibold text-gl-amber mb-0.5">Only {product.stockCount} left</div>
       )}
       {typeof product.rating === "number" && (
-        <span className="flex items-center gap-0.5 text-[8px] text-gl-text-secondary">
+        <span className="flex items-center gap-0.5 text-xs text-gl-text-secondary">
           <IconStarFilled size={8} className="text-gl-amber" />
           {product.rating} ({fmt(product.reviewCount ?? 0)})
         </span>
@@ -164,7 +164,7 @@ function ProductRow({
     <>
       <SectionHeader icon={icon} title={title} action="View all" actionHref="/products" accentClass={accentClass} />
       {products.length === 0 ? (
-        <div className="px-3 md:px-5 pb-4 text-[11px] text-gl-text-secondary">{emptyLabel}</div>
+        <div className="px-3 md:px-5 pb-4 text-xs text-gl-text-secondary">{emptyLabel}</div>
       ) : (
         <div className="flex gap-2.5 px-3 md:px-5 pb-4 overflow-x-auto">
           {products.map((product) => (
@@ -188,8 +188,8 @@ function SetupChecklist({ items }: { items: ChecklistItem[] }) {
   return (
     <div className="bg-white rounded-lg p-3 mb-3">
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[11px] font-semibold text-gl-text">Store setup</span>
-        <span className="text-[10px] font-semibold text-gl-brand">{percent}% complete</span>
+        <span className="text-xs font-semibold text-gl-text">Store setup</span>
+        <span className="text-xs font-semibold text-gl-brand">{percent}% complete</span>
       </div>
       <div className="h-1.5 bg-gl-bg-muted rounded-full overflow-hidden mb-3">
         <div className="h-full bg-gl-brand rounded-full transition-all" style={{ width: `${percent}%` }} />
@@ -354,14 +354,14 @@ export default function SellerStorefrontPage() {
         </button>
         <div className="flex-1 flex items-center gap-1.5">
           <h1 className="text-[14px] font-semibold text-gl-text">My storefront</h1>
-          <span className="flex items-center gap-1 bg-gl-bg-muted text-gl-text-secondary text-[8px] font-semibold px-1.5 py-0.5 rounded-full">
+          <span className="flex items-center gap-1 bg-gl-bg-muted text-gl-text-secondary text-xs font-semibold px-1.5 py-0.5 rounded-full">
             <IconEyeOff size={9} />
             Seller view
           </span>
         </div>
         <Link
           href={`/seller/${currentSellerId}`}
-          className="text-[11px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+          className="text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
         >
           View store
         </Link>
@@ -412,29 +412,29 @@ export default function SellerStorefrontPage() {
                 <span className="text-[15px] font-semibold text-white truncate">{storeName}</span>
                 <IconCircleCheck size={14} className="text-white shrink-0" />
               </div>
-              {displayAbout && <div className="text-[10px] text-white/80 line-clamp-1">{displayAbout}</div>}
+              {displayAbout && <div className="text-xs text-white/80 line-clamp-1">{displayAbout}</div>}
             </div>
           </div>
           <div className="relative flex flex-wrap gap-1.5 mb-3">
             {visibleAreas.map((area) => (
-              <span key={area} className="flex items-center gap-1 bg-white/15 text-white text-[9px] px-2 py-1 rounded-full">
+              <span key={area} className="flex items-center gap-1 bg-white/15 text-white text-xs px-2 py-1 rounded-full">
                 <IconMapPin size={10} />
                 {area}
               </span>
             ))}
             {extraAreaCount > 0 && (
-              <span className="flex items-center bg-white/15 text-white text-[9px] px-2 py-1 rounded-full">
+              <span className="flex items-center bg-white/15 text-white text-xs px-2 py-1 rounded-full">
                 +{extraAreaCount} more
               </span>
             )}
             {store?.memberSince && (
-              <span className="flex items-center gap-1 bg-white/15 text-white text-[9px] px-2 py-1 rounded-full">
+              <span className="flex items-center gap-1 bg-white/15 text-white text-xs px-2 py-1 rounded-full">
                 <IconCalendar size={10} />
                 Member since {store.memberSince}
               </span>
             )}
             {typeof store?.rating === "number" && (
-              <span className="flex items-center gap-1 bg-white/15 text-white text-[9px] px-2 py-1 rounded-full">
+              <span className="flex items-center gap-1 bg-white/15 text-white text-xs px-2 py-1 rounded-full">
                 <IconStarFilled size={10} />
                 {store.rating} ({fmt(store.reviewCount)})
               </span>
@@ -443,13 +443,14 @@ export default function SellerStorefrontPage() {
           <div className="relative flex gap-2">
             <button
               onClick={() => setShowEditSheet(true)}
-              className="flex-1 bg-white text-gl-brand text-[11px] font-semibold py-2 rounded-lg flex items-center justify-center gap-1.5 active:opacity-80 transition-opacity"
+              className="flex-1 bg-white text-gl-brand text-xs font-semibold py-2 rounded-lg flex items-center justify-center gap-1.5 active:opacity-80 transition-opacity"
             >
               <IconPencil size={13} />
               Edit storefront
             </button>
             <button
               onClick={handleShare}
+              aria-label="Share my shop link"
               className="w-10 h-9 bg-white/15 rounded-lg flex items-center justify-center active:bg-white/25 transition-colors relative"
             >
               {shareCopied ? (
@@ -458,7 +459,7 @@ export default function SellerStorefrontPage() {
                 <IconShare size={14} className="text-white" />
               )}
               {shareCopied && (
-                <span className="absolute -bottom-6 right-0 bg-gl-text text-white text-[9px] px-2 py-1 rounded-md whitespace-nowrap">
+                <span className="absolute -bottom-6 right-0 bg-gl-text text-white text-xs px-2 py-1 rounded-md whitespace-nowrap">
                   Link copied!
                 </span>
               )}
@@ -470,14 +471,14 @@ export default function SellerStorefrontPage() {
       <div className="mx-3 md:mx-5 mb-4 bg-gl-bg-muted rounded-xl p-3">
         <div className="flex items-center gap-1.5 mb-2.5 px-0.5">
           <IconEyeOff size={11} className="text-gl-text-muted" />
-          <span className="text-[9px] font-semibold text-gl-text-muted uppercase tracking-wide">
+          <span className="text-xs font-semibold text-gl-text-muted uppercase tracking-wide">
             Seller tools — not visible to buyers
           </span>
         </div>
 
         <Link
           href="/storefront/go-live"
-          className="flex items-center justify-center gap-1.5 w-full bg-gl-brand text-white text-[11px] font-semibold py-2.5 rounded-lg mb-3 active:opacity-80 transition-opacity"
+          className="flex items-center justify-center gap-1.5 w-full bg-gl-brand text-white text-xs font-semibold py-2.5 rounded-lg mb-3 active:opacity-80 transition-opacity"
         >
           <IconBroadcast size={14} />
           Schedule a live session
@@ -486,15 +487,15 @@ export default function SellerStorefrontPage() {
         <div className="grid grid-cols-3 gap-2 mb-3">
           <div className="bg-white rounded-lg py-2.5 text-center">
             <div className="text-[14px] font-semibold text-gl-text">{sellerProducts.length}</div>
-            <div className="text-[8px] text-gl-text-secondary">Live products</div>
+            <div className="text-xs text-gl-text-secondary">Live products</div>
           </div>
           <div className="bg-white rounded-lg py-2.5 text-center">
             <div className="text-[14px] font-semibold text-gl-text">{fmt(totalReviews)}</div>
-            <div className="text-[8px] text-gl-text-secondary">Total reviews</div>
+            <div className="text-xs text-gl-text-secondary">Total reviews</div>
           </div>
           <div className="bg-white rounded-lg py-2.5 text-center">
             <div className="text-[14px] font-semibold text-gl-text">{requests.length}</div>
-            <div className="text-[8px] text-gl-text-secondary">Buyer requests</div>
+            <div className="text-xs text-gl-text-secondary">Buyer requests</div>
           </div>
         </div>
 
@@ -506,7 +507,7 @@ export default function SellerStorefrontPage() {
           </span>
           <h3 className="text-[12px] font-semibold text-gl-text">Buyer requests</h3>
         </div>
-        <p className="px-0.5 pb-2 text-[10px] text-gl-text-secondary">
+        <p className="px-0.5 pb-2 text-xs text-gl-text-secondary">
           Customers can send a voice message or request a video call about any product.
         </p>
 
@@ -535,16 +536,16 @@ export default function SellerStorefrontPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
-                        <span className="text-[11px] font-semibold text-gl-text truncate">
+                        <span className="text-xs font-semibold text-gl-text truncate">
                           Buyer {maskedPhone(req.buyerPhone)}
                         </span>
                         <span
-                          className={`text-[9px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${status.bgClass} ${status.textClass}`}
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${status.bgClass} ${status.textClass}`}
                         >
                           {status.label}
                         </span>
                       </div>
-                      <p className="text-[10px] text-gl-text-secondary truncate">Re: {req.productName}</p>
+                      <p className="text-xs text-gl-text-secondary truncate">Re: {req.productName}</p>
                     </div>
                   </div>
 
@@ -554,7 +555,7 @@ export default function SellerStorefrontPage() {
                       <audio src={req.audioUrl} controls className="w-full h-8 mb-2" />
                       <button
                         onClick={() => setReplyTarget(req)}
-                        className="flex items-center gap-1.5 text-[10px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
                       >
                         <IconMicrophone size={12} />
                         Reply with voice
@@ -566,7 +567,7 @@ export default function SellerStorefrontPage() {
                     <div className="ml-[42px]">
                       <button
                         onClick={() => handleCallOnWhatsApp(req)}
-                        className="flex items-center gap-1.5 bg-gl-green text-white text-[10px] font-semibold px-3 py-1.5 rounded-lg active:opacity-80 transition-opacity"
+                        className="flex items-center gap-1.5 bg-gl-green text-white text-xs font-semibold px-3 py-1.5 rounded-lg active:opacity-80 transition-opacity"
                       >
                         <IconBrandWhatsapp size={13} />
                         Call on WhatsApp
@@ -585,7 +586,7 @@ export default function SellerStorefrontPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`pb-2.5 pt-1 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
+            className={`pb-2.5 pt-1 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
               activeTab === tab
                 ? "border-gl-brand text-gl-brand"
                 : "border-transparent text-gl-text-secondary active:text-gl-text"
@@ -608,7 +609,7 @@ export default function SellerStorefrontPage() {
             {featuredVideos.map((video) => (
               <div key={video.id} className="w-[130px] shrink-0">
                 <div className="w-full h-[100px] rounded-lg gl-shimmer relative overflow-hidden mb-1.5">
-                  <span className="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[8px] font-semibold px-1.5 py-0.5 rounded">
+                  <span className="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-xs font-semibold px-1.5 py-0.5 rounded">
                     {video.durationLabel}
                   </span>
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -617,8 +618,8 @@ export default function SellerStorefrontPage() {
                     </div>
                   </div>
                 </div>
-                <div className="text-[10px] text-gl-text leading-snug line-clamp-2 mb-0.5">{video.title}</div>
-                <div className="text-[10px] font-semibold text-gl-brand">GHS {video.priceGHS}</div>
+                <div className="text-xs text-gl-text leading-snug line-clamp-2 mb-0.5">{video.title}</div>
+                <div className="text-xs font-semibold text-gl-brand">GHS {video.priceGHS}</div>
               </div>
             ))}
           </div>
@@ -629,14 +630,14 @@ export default function SellerStorefrontPage() {
             accentClass="bg-gl-amber-soft-bg text-gl-amber-soft-text"
           />
           {categoryCounts.length === 0 ? (
-            <div className="px-3 md:px-5 pb-4 text-[11px] text-gl-text-secondary">No products yet.</div>
+            <div className="px-3 md:px-5 pb-4 text-xs text-gl-text-secondary">No products yet.</div>
           ) : (
             <div className="flex gap-3.5 px-3 md:px-5 pb-4 overflow-x-auto">
               {categoryCounts.map((cat) => (
                 <button
                   key={cat.category}
                   onClick={() => setActiveTab("Collections")}
-                  className="text-center text-[9px] text-gl-text-secondary shrink-0 active:opacity-70 transition-opacity"
+                  className="text-center text-xs text-gl-text-secondary shrink-0 active:opacity-70 transition-opacity"
                 >
                   <div className="w-[46px] h-[46px] rounded-full mx-auto mb-1 gl-shimmer" />
                   <div>{cat.category.charAt(0).toUpperCase() + cat.category.slice(1)}</div>
@@ -666,7 +667,7 @@ export default function SellerStorefrontPage() {
       {activeTab === "Products" && (
         <div className="px-3 md:px-5 pt-3 pb-4">
           {sellerProducts.length === 0 ? (
-            <p className="text-[11px] text-gl-text-secondary">No products yet.</p>
+            <p className="text-xs text-gl-text-secondary">No products yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2.5">
               {sellerProducts.map((product) => (
@@ -690,7 +691,7 @@ export default function SellerStorefrontPage() {
 
             if (categories.length === 0) {
               return (
-                <p className="px-3 md:px-5 text-[11px] text-gl-text-secondary">
+                <p className="px-3 md:px-5 text-xs text-gl-text-secondary">
                   No products yet, so there&apos;s nothing to group into collections.
                 </p>
               );
@@ -722,7 +723,7 @@ export default function SellerStorefrontPage() {
             );
             if (dealsProducts.length === 0) {
               return (
-                <p className="text-[11px] text-gl-text-secondary">
+                <p className="text-xs text-gl-text-secondary">
                   No deals right now — discounted products will show up here automatically.
                 </p>
               );
@@ -746,13 +747,13 @@ export default function SellerStorefrontPage() {
                 <span className="text-[20px] font-bold text-gl-text">{store.rating}</span>
                 <div>
                   <StarRow rating={Math.round(store.rating)} />
-                  <div className="text-[9px] text-gl-text-secondary">{fmt(store.reviewCount)} total reviews</div>
+                  <div className="text-xs text-gl-text-secondary">{fmt(store.reviewCount)} total reviews</div>
                 </div>
               </>
             )}
           </div>
           {sellerReviews.length === 0 ? (
-            <p className="text-[11px] text-gl-text-secondary">No reviews yet.</p>
+            <p className="text-xs text-gl-text-secondary">No reviews yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {sellerReviews.map((review) => {
@@ -760,11 +761,11 @@ export default function SellerStorefrontPage() {
                 return (
                   <div key={review.id} className="border-b border-gl-bg-muted pb-3 last:border-b-0">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-semibold text-gl-text">{review.reviewerName}</span>
-                      <span className="text-[9px] text-gl-text-muted">{review.timeAgo}</span>
+                      <span className="text-xs font-semibold text-gl-text">{review.reviewerName}</span>
+                      <span className="text-xs text-gl-text-muted">{review.timeAgo}</span>
                     </div>
                     <StarRow rating={review.rating} />
-                    {product && <p className="text-[9px] text-gl-text-muted mt-1">On: {product.name}</p>}
+                    {product && <p className="text-xs text-gl-text-muted mt-1">On: {product.name}</p>}
                     <p className="text-[10.5px] text-gl-text-secondary leading-relaxed mt-1.5">{review.comment}</p>
                   </div>
                 );
@@ -780,15 +781,15 @@ export default function SellerStorefrontPage() {
             {displayAbout || "No store description yet."}
           </p>
 
-          <h4 className="text-[10px] font-semibold text-gl-text-secondary uppercase tracking-wide mb-1.5">
+          <h4 className="text-xs font-semibold text-gl-text-secondary uppercase tracking-wide mb-1.5">
             Delivery areas
           </h4>
           <div className="flex flex-wrap gap-1.5 mb-4">
             {deliveryAreas.length === 0 ? (
-              <span className="text-[10px] text-gl-text-muted">Not set</span>
+              <span className="text-xs text-gl-text-muted">Not set</span>
             ) : (
               deliveryAreas.map((area) => (
-                <span key={area} className="flex items-center gap-1 bg-gl-bg-muted text-gl-text-secondary text-[9px] px-2 py-1 rounded-full">
+                <span key={area} className="flex items-center gap-1 bg-gl-bg-muted text-gl-text-secondary text-xs px-2 py-1 rounded-full">
                   <IconMapPin size={10} />
                   {area}
                 </span>
@@ -796,29 +797,29 @@ export default function SellerStorefrontPage() {
             )}
           </div>
 
-          <h4 className="text-[10px] font-semibold text-gl-text-secondary uppercase tracking-wide mb-1.5">Socials</h4>
+          <h4 className="text-xs font-semibold text-gl-text-secondary uppercase tracking-wide mb-1.5">Socials</h4>
           {!hasAnySocial ? (
-            <span className="text-[10px] text-gl-text-muted">Not set</span>
+            <span className="text-xs text-gl-text-muted">Not set</span>
           ) : (
             <div className="flex flex-col gap-1.5">
               {displaySocials.whatsappNumber && (
-                <div className="flex items-center gap-2 text-[11px] text-gl-text">
+                <div className="flex items-center gap-2 text-xs text-gl-text">
                   <IconBrandWhatsapp size={14} className="text-gl-green" />
                   {displaySocials.whatsappNumber}
                 </div>
               )}
               {displaySocials.instagramHandle && (
-                <div className="flex items-center gap-2 text-[11px] text-gl-text">
+                <div className="flex items-center gap-2 text-xs text-gl-text">
                   <IconBrandInstagram size={14} className="text-gl-brand" />@{displaySocials.instagramHandle}
                 </div>
               )}
               {displaySocials.tiktokHandle && (
-                <div className="flex items-center gap-2 text-[11px] text-gl-text">
+                <div className="flex items-center gap-2 text-xs text-gl-text">
                   <IconBrandTiktok size={14} className="text-gl-text" />@{displaySocials.tiktokHandle}
                 </div>
               )}
               {displaySocials.facebookHandle && (
-                <div className="flex items-center gap-2 text-[11px] text-gl-text">
+                <div className="flex items-center gap-2 text-xs text-gl-text">
                   <IconBrandFacebook size={14} className="text-gl-navy" />
                   {displaySocials.facebookHandle}
                 </div>
@@ -831,7 +832,7 @@ export default function SellerStorefrontPage() {
       {activeTab === "Home" && (
         <div className="mx-3 md:mx-5 mt-2 border border-dashed border-gl-border rounded-lg p-3 flex items-start gap-2">
           <IconMicrophone size={14} className="text-gl-text-muted shrink-0 mt-0.5" />
-          <p className="text-[10px] text-gl-text-secondary">
+          <p className="text-xs text-gl-text-secondary">
             The grapplive_staff redirect bug is next. Logo/banner uploads are now real and
             persisted (capped at 2MB, stored as base64).
           </p>

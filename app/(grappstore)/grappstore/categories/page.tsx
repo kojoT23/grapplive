@@ -45,7 +45,7 @@ export default function GrappStoreCategoriesPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#2A1420]/70 via-[#2A1420]/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 px-3 py-2.5">
               <div className="text-[13px] font-semibold text-white">{cat.label}</div>
-              <div className="text-[9px] text-white/85">{cat.productCount.toLocaleString()} products</div>
+              <div className="text-xs text-white/85">{cat.productCount.toLocaleString()} products</div>
             </div>
           </Link>
         ))}

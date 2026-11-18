@@ -47,7 +47,7 @@ export function VideoChannel() {
               {!isPlaying && (
                 <>
                   <span
-                    className="absolute top-3 left-3 text-white text-[10px] font-semibold px-2 py-1 rounded-md pointer-events-none"
+                    className="absolute top-3 left-3 text-white text-xs font-semibold px-2 py-1 rounded-md pointer-events-none"
                     style={{ background: cat.bg }}
                   >
                     {cat.label}

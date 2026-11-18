@@ -63,7 +63,7 @@ export default function GrappStoreNewProductPage() {
       <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
         <IconCircleCheck size={44} className="text-gl-green mb-4" />
         <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">Product saved</h1>
-        <p className="text-[11px] text-gl-text-secondary mb-4 max-w-[260px]">
+        <p className="text-xs text-gl-text-secondary mb-4 max-w-[260px]">
           This form is a mockup — GrappStore&apos;s catalog isn&apos;t backed by a real store yet,
           so this product won&apos;t appear on Home, Categories, or search.
         </p>
@@ -96,13 +96,13 @@ export default function GrappStoreNewProductPage() {
 
       <div className="flex items-start gap-2 bg-gl-amber-soft-bg border border-gl-amber/30 rounded-lg px-3 py-2.5 mb-4">
         <IconAlertTriangle size={14} className="text-gl-amber-soft-text shrink-0 mt-0.5" />
-        <p className="text-[10px] text-gl-amber-soft-text leading-relaxed">
+        <p className="text-xs text-gl-amber-soft-text leading-relaxed">
           Prototype only — products added here don&apos;t appear in the live catalog yet.
         </p>
       </div>
 
       <label className="block mb-3">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Product name</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Product name</span>
         <input
           type="text"
           value={name}
@@ -114,7 +114,7 @@ export default function GrappStoreNewProductPage() {
 
       <div className="flex gap-2.5 mb-3">
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
           <input
             type="number"
             value={priceGHS}
@@ -124,7 +124,7 @@ export default function GrappStoreNewProductPage() {
           />
         </label>
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Stock</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Stock</span>
           <input
             type="number"
             value={stock}
@@ -136,7 +136,7 @@ export default function GrappStoreNewProductPage() {
       </div>
 
       <label className="block mb-3">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Category</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Category</span>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as (typeof categoryOptions)[number])}
@@ -151,13 +151,13 @@ export default function GrappStoreNewProductPage() {
       </label>
 
       <div className="mb-6">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
         <div className="flex gap-2">
           {statusOptions.map((opt) => (
             <button
               key={opt.value}
               onClick={() => setStatus(opt.value)}
-              className={`flex-1 text-[11px] font-semibold py-2 rounded-lg border transition-colors ${
+              className={`flex-1 text-xs font-semibold py-2 rounded-lg border transition-colors ${
                 status === opt.value
                   ? "bg-gl-brand text-white border-gl-brand"
                   : "bg-white text-gl-text-secondary border-gl-border-strong"

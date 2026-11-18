@@ -113,13 +113,13 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
         </svg>
       )}
       {badge && BadgeIcon ? (
-        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-[8px] font-semibold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-xs font-semibold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
           <BadgeIcon size={9} className={badge.iconClass} />
           {badge.label}
         </span>
       ) : null}
       {soldToday ? (
-        <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[8px] font-medium px-1.5 py-0.5 rounded-md">
+        <span className="absolute bottom-2 left-2 bg-black/70 text-white text-xs font-medium px-1.5 py-0.5 rounded-md">
           {soldToday} sold today
         </span>
       ) : null}
@@ -145,7 +145,7 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
       {product.rating != null ? (
         <div className="flex items-center gap-1 mb-1.5">
           <IconStarFilled size={10} className="text-gl-amber" />
-          <span className="text-[9px] text-gl-text-secondary">
+          <span className="text-xs text-gl-text-secondary">
             {product.rating.toFixed(1)}
             {product.reviewCount ? ` (${product.reviewCount})` : ""}
           </span>
@@ -157,11 +157,11 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
           <div className="text-[15px] font-bold text-gl-text tracking-tight">GHS {product.priceGHS}</div>
           {product.originalPriceGHS ? (
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-gl-text-muted line-through">
+              <span className="text-xs text-gl-text-muted line-through">
                 GHS {product.originalPriceGHS}
               </span>
               {product.discountPercent ? (
-                <span className="text-[9px] font-semibold text-gl-green">
+                <span className="text-xs font-semibold text-gl-green">
                   Save {product.discountPercent}%
                 </span>
               ) : null}
@@ -198,7 +198,7 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
               {product.rating != null ? (
                 <div className="flex items-center gap-1 mb-1.5">
                   <IconStarFilled size={10} className="text-white" />
-                  <span className="text-[9px] text-white/85">
+                  <span className="text-xs text-white/85">
                     {product.rating.toFixed(1)}
                     {product.reviewCount ? ` (${product.reviewCount})` : ""}
                   </span>
@@ -206,14 +206,14 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
               ) : null}
               <div className="text-[15px] font-bold text-white">GHS {product.priceGHS}</div>
               {product.originalPriceGHS ? (
-                <div className="text-[10px] text-white/70 line-through">
+                <div className="text-xs text-white/70 line-through">
                   GHS {product.originalPriceGHS}
                 </div>
               ) : null}
             </div>
             <button
               onClick={handleQuickAdd}
-              className="w-full bg-white text-gl-brand text-[11px] font-semibold py-2 rounded-md transition-transform duration-150 ease-out active:scale-95 flex items-center justify-center gap-1.5"
+              className="w-full bg-white text-gl-brand text-xs font-semibold py-2 rounded-md transition-transform duration-150 ease-out active:scale-95 flex items-center justify-center gap-1.5"
             >
               <IconShoppingCartPlus size={13} />
               Add to cart

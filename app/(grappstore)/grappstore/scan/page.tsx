@@ -69,7 +69,7 @@ export default function ScanPage() {
         </div>
       ) : (
         <div className="bg-white min-h-dvh px-3 md:px-5 pt-4 rounded-t-2xl -mt-2 relative z-10">
-          <p className="text-[11px] text-gl-green font-semibold mb-3">Match found</p>
+          <p className="text-xs text-gl-green font-semibold mb-3">Match found</p>
           <div className="border border-gl-border rounded-lg p-3 flex items-center gap-3 mb-4">
             <div className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-white">
               {scannedIllustration ? (

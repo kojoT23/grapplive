@@ -20,7 +20,7 @@ export function SellerFollowButton({ sellerId }: { sellerId: string }) {
   return (
     <button
       onClick={handleClick}
-      className={`w-full rounded-lg py-2 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors active:opacity-80 ${
+      className={`w-full rounded-lg py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors active:opacity-80 ${
         isFollowing
           ? "bg-gl-bg-muted text-gl-text-secondary"
           : "bg-gl-brand text-white"

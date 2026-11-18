@@ -58,8 +58,8 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
   return (
     <div className="mx-3 md:mx-5 border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg">
       <div className="flex justify-between items-center mb-2">
-        <span className="text-[10px] font-semibold text-gl-brand-soft-text">NEW DELIVERY REQUEST</span>
-        <span className="text-[11px] font-semibold text-gl-text">{shown}s</span>
+        <span className="text-xs font-semibold text-gl-brand-soft-text">NEW DELIVERY REQUEST</span>
+        <span className="text-xs font-semibold text-gl-text">{shown}s</span>
       </div>
       <div className="h-1 rounded-full bg-gl-border mb-3 overflow-hidden">
         <div
@@ -70,24 +70,24 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
 
       <div className="flex justify-between items-start mb-3">
         <div>
-          <div className="text-[9px] text-gl-text-secondary">Pickup · {delivery.pickupKm} km away</div>
+          <div className="text-xs text-gl-text-secondary">Pickup · {delivery.pickupKm} km away</div>
           <div className="text-[12px] font-semibold text-gl-text">{delivery.sellerName}</div>
-          <div className="text-[10px] text-gl-text-secondary mb-2">{delivery.pickupArea}</div>
-          <div className="text-[9px] text-gl-text-secondary">Drop-off · {delivery.dropoffKm} km trip</div>
+          <div className="text-xs text-gl-text-secondary mb-2">{delivery.pickupArea}</div>
+          <div className="text-xs text-gl-text-secondary">Drop-off · {delivery.dropoffKm} km trip</div>
           <div className="text-[12px] font-semibold text-gl-text">{delivery.dropoffArea}</div>
         </div>
         <div className="text-right">
-          <div className="text-[9px] text-gl-text-secondary">You earn</div>
+          <div className="text-xs text-gl-text-secondary">You earn</div>
           <div className="text-[16px] font-bold text-gl-text">GHS {riderPayFor(delivery)}</div>
           {delivery.codAmountGHS > 0 && (
-            <div className="mt-1 inline-flex items-center gap-1 text-[9px] font-semibold text-gl-amber">
+            <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gl-amber">
               <IconCash size={12} /> Collect GHS {delivery.codAmountGHS}
             </div>
           )}
         </div>
       </div>
 
-      {message && <p className="text-[10px] text-gl-red mb-2">{message}</p>}
+      {message && <p className="text-xs text-gl-red mb-2">{message}</p>}
 
       <div className="flex gap-2">
         <button
@@ -135,7 +135,7 @@ export default function RiderJobsPage() {
     return (
       <div className="px-5 pt-8">
         <h1 className="text-[14px] font-semibold text-gl-text mb-1">Finish setting up</h1>
-        <p className="text-[11px] text-gl-text-secondary mb-4">
+        <p className="text-xs text-gl-text-secondary mb-4">
           Add your name, vehicle and area to start delivering.
         </p>
         <Link
@@ -175,7 +175,7 @@ export default function RiderJobsPage() {
           <div className="text-[12px] font-semibold text-gl-text">
             {online ? "You're online" : "You're offline"}
           </div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             {active
               ? "Finish your delivery to change this"
               : online
@@ -187,7 +187,7 @@ export default function RiderJobsPage() {
           onClick={() => setOnline(rider.id, !online)}
           disabled={Boolean(active) || suspended}
           aria-pressed={online}
-          className={`text-[11px] font-semibold px-3.5 py-1.5 rounded-full transition-colors disabled:opacity-40 ${
+          className={`text-xs font-semibold px-3.5 py-1.5 rounded-full transition-colors disabled:opacity-40 ${
             online ? "bg-gl-green text-white" : "bg-gl-bg-muted text-gl-text active:bg-gl-border"
           }`}
         >
@@ -197,8 +197,8 @@ export default function RiderJobsPage() {
 
       {suspended && (
         <div className="mx-3 md:mx-5 mb-3 border border-gl-red rounded-lg px-3 py-2.5">
-          <div className="text-[11px] font-semibold text-gl-red">Your account is suspended</div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs font-semibold text-gl-red">Your account is suspended</div>
+          <div className="text-xs text-gl-text-secondary">
             You can&apos;t go online or take new jobs. Contact GRAPPlive support to find out why and how to get back.
           </div>
         </div>
@@ -211,10 +211,10 @@ export default function RiderJobsPage() {
             heldCash >= CASH_HOLD_LIMIT_GHS ? "border-gl-amber bg-gl-bg-muted" : "border-gl-border"
           }`}
         >
-          <div className="text-[10px] font-semibold text-gl-text">
+          <div className="text-xs font-semibold text-gl-text">
             You&apos;re holding GHS {heldCash.toLocaleString("en-GH")} in cash
           </div>
-          <div className="text-[9px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             {heldCash >= CASH_HOLD_LIMIT_GHS
               ? "At the limit — hand it over to take new jobs"
               : "Hand it to the seller and mark it on the Earnings tab"}
@@ -224,17 +224,17 @@ export default function RiderJobsPage() {
 
       <div className="mx-3 md:mx-5 mb-3 grid grid-cols-3 gap-2">
         <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Trips</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Trips</div>
           <div className="text-[14px] font-semibold text-gl-text">{rider.tripsCompleted}</div>
         </div>
         <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Rating</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Rating</div>
           <div className="text-[14px] font-semibold text-gl-text">
             {rider.rating === null ? "—" : rider.rating.toFixed(1)}
           </div>
         </div>
         <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Area</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Area</div>
           <div className="text-[14px] font-semibold text-gl-text">{rider.area}</div>
         </div>
       </div>
@@ -244,7 +244,7 @@ export default function RiderJobsPage() {
           href="/rider/active"
           className="block mx-3 md:mx-5 border-[1.5px] border-gl-brand rounded-lg px-4 py-3 bg-gl-brand-soft-bg active:opacity-90"
         >
-          <div className="text-[10px] font-semibold text-gl-brand-soft-text mb-0.5">DELIVERY IN PROGRESS</div>
+          <div className="text-xs font-semibold text-gl-brand-soft-text mb-0.5">DELIVERY IN PROGRESS</div>
           <div className="text-[12px] text-gl-text">
             {active.sellerName} → {active.dropoffArea}
           </div>
@@ -256,13 +256,13 @@ export default function RiderJobsPage() {
           <div className="text-[12px] font-semibold text-gl-text mb-1">
             {online ? "Waiting for requests" : "You're offline"}
           </div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             {online
               ? "New delivery requests near you will pop up here."
               : "Go online and requests will show up here."}
           </div>
           {online && (
-            <div className="mt-3 pt-3 border-t border-gl-bg-muted text-left text-[10px] text-gl-text-secondary">
+            <div className="mt-3 pt-3 border-t border-gl-bg-muted text-left text-xs text-gl-text-secondary">
               {allOpen.length === 0 && (
                 <p>
                   No requests have been sent yet. A request is created when a seller opens the order and

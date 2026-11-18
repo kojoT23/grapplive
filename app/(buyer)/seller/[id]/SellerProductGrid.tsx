@@ -32,7 +32,7 @@ export function SellerProductGrid({
 
   if (products.length === 0) {
     return (
-      <p className="px-3 md:px-5 text-[11px] text-gl-text-secondary">
+      <p className="px-3 md:px-5 text-xs text-gl-text-secondary">
         No products live yet.
       </p>
     );

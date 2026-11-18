@@ -24,7 +24,7 @@ export default function OtpPage() {
       <h2 className="text-[13px] font-semibold text-gl-text mb-1">
         Enter the code
       </h2>
-      <p className="text-[10px] text-gl-text-secondary mb-4">
+      <p className="text-xs text-gl-text-secondary mb-4">
         Sent to {phone || "your number"} · any code works in this prototype
       </p>
 
@@ -37,7 +37,7 @@ export default function OtpPage() {
         onChange={(e) => setCode(e.target.value)}
         className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[16px] tracking-[6px] text-center text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
       />
-      {error && <p className="text-[10px] text-gl-red mb-3">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-3">{error}</p>}
       {!error && <div className="mb-4" />}
 
       <button

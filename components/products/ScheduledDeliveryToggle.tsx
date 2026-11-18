@@ -14,7 +14,7 @@ export function ScheduledDeliveryToggle({
     <div className="border border-gl-border rounded-lg p-3 mb-6 flex items-start justify-between gap-3">
       <div>
         <div className="text-[12px] font-semibold text-gl-text mb-0.5">Deliver on a day the buyer picks</div>
-        <p className="text-[10px] text-gl-text-secondary">
+        <p className="text-xs text-gl-text-secondary">
           For large or bulky items. The buyer chooses a delivery day and time window instead of getting a
           same-day rider, giving you time to prepare.
         </p>

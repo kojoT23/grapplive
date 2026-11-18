@@ -37,7 +37,7 @@ export function SellerCancelOrder({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mx-3 md:mx-5 mb-3 -mt-1 text-[10px] font-semibold text-gl-red active:opacity-60"
+        className="mx-3 md:mx-5 mb-3 -mt-1 text-xs font-semibold text-gl-red active:opacity-60"
       >
         Cancel this order
       </button>
@@ -46,13 +46,13 @@ export function SellerCancelOrder({
 
   return (
     <div className="mx-3 md:mx-5 mb-3 -mt-1 border border-gl-border rounded-lg p-3">
-      <div className="text-[11px] font-semibold text-gl-text mb-1.5">Why are you cancelling?</div>
+      <div className="text-xs font-semibold text-gl-text mb-1.5">Why are you cancelling?</div>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {reasons.map((r) => (
           <button
             key={r}
             onClick={() => setReason(r)}
-            className={`border rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+            className={`border rounded-full px-2.5 py-1 text-xs font-semibold ${
               reason === r ? "border-gl-brand text-gl-brand border-[1.5px]" : "border-gl-border text-gl-text-secondary"
             }`}
           >
@@ -60,22 +60,22 @@ export function SellerCancelOrder({
           </button>
         ))}
       </div>
-      <p className="text-[9px] text-gl-text-secondary mb-2">
+      <p className="text-xs text-gl-text-secondary mb-2">
         {paid
           ? "The buyer has paid, so they'll be owed a refund."
           : "The buyer hasn't paid (cash on delivery), so nothing needs refunding."}
       </p>
-      {error && <p className="text-[10px] text-gl-red mb-1.5">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-1.5">{error}</p>}
       <div className="flex gap-2">
         <button
           onClick={handleConfirm}
-          className="flex-1 bg-gl-red text-white rounded-lg py-2 text-[11px] font-semibold active:opacity-90"
+          className="flex-1 bg-gl-red text-white rounded-lg py-2 text-xs font-semibold active:opacity-90"
         >
           Cancel the order
         </button>
         <button
           onClick={() => setOpen(false)}
-          className="flex-1 border border-gl-border-strong text-gl-text rounded-lg py-2 text-[11px] font-semibold active:bg-gl-bg-muted"
+          className="flex-1 border border-gl-border-strong text-gl-text rounded-lg py-2 text-xs font-semibold active:bg-gl-bg-muted"
         >
           Keep it
         </button>

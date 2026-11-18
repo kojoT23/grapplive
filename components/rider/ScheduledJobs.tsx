@@ -70,12 +70,12 @@ export function ScheduledJobs({
     <div className="mt-4">
       {claimed.length > 0 && (
         <>
-          <h2 className="px-3 md:px-5 pb-1 text-[11px] font-semibold text-gl-text">Your scheduled deliveries</h2>
+          <h2 className="px-3 md:px-5 pb-1 text-xs font-semibold text-gl-text">Your scheduled deliveries</h2>
           {claimed.map((d) => {
             const today = isSlotToday(d.slot!, nowMs);
             return (
               <div key={d.id} className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
-                <div className={`text-[10px] font-semibold mb-0.5 ${today ? "text-gl-brand" : "text-gl-text-secondary"}`}>
+                <div className={`text-xs font-semibold mb-0.5 ${today ? "text-gl-brand" : "text-gl-text-secondary"}`}>
                   {today ? "TODAY · " : ""}
                   {slotLabel(d.slot!)}
                 </div>
@@ -84,10 +84,10 @@ export function ScheduledJobs({
                     <div className="text-[12px] font-semibold text-gl-text">
                       {d.sellerName} → {d.dropoffArea}
                     </div>
-                    <div className="text-[10px] text-gl-text-secondary">You earn GHS {riderPayFor(d)}</div>
+                    <div className="text-xs text-gl-text-secondary">You earn GHS {riderPayFor(d)}</div>
                   </div>
                   {d.codAmountGHS > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-gl-amber">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-gl-amber">
                       <IconCash size={12} /> Collect GHS {d.codAmountGHS}
                     </span>
                   )}
@@ -101,14 +101,14 @@ export function ScheduledJobs({
                     {hasActive ? "Finish your current delivery first" : "Start this stop"}
                   </button>
                 ) : (
-                  <div className="text-[10px] text-gl-text-secondary">
+                  <div className="text-xs text-gl-text-secondary">
                     You can start this on {formatDateKey(d.slot!.date)}.
                   </div>
                 )}
-                {message[d.id] && <p className="text-[10px] text-gl-red mt-1.5">{message[d.id]}</p>}
+                {message[d.id] && <p className="text-xs text-gl-red mt-1.5">{message[d.id]}</p>}
                 <button
                   onClick={() => handleHandBack(d.id)}
-                  className="w-full text-gl-text-secondary text-[10px] font-semibold pt-2 active:opacity-60"
+                  className="w-full text-gl-text-secondary text-xs font-semibold pt-2 active:opacity-60"
                 >
                   {confirmingHandBack === d.id ? "Tap again to hand this job back" : "Hand this job back"}
                 </button>
@@ -120,23 +120,23 @@ export function ScheduledJobs({
 
       {open.length > 0 && (
         <>
-          <h2 className="px-3 md:px-5 pb-1 pt-1 text-[11px] font-semibold text-gl-text">Scheduled jobs you can claim</h2>
+          <h2 className="px-3 md:px-5 pb-1 pt-1 text-xs font-semibold text-gl-text">Scheduled jobs you can claim</h2>
           {open.map((d) => (
             <div key={d.id} className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
-              <div className="text-[10px] font-semibold text-gl-text-secondary mb-0.5">{slotLabel(d.slot!)}</div>
+              <div className="text-xs font-semibold text-gl-text-secondary mb-0.5">{slotLabel(d.slot!)}</div>
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <div className="text-[12px] font-semibold text-gl-text">{d.sellerName}</div>
-                  <div className="text-[10px] text-gl-text-secondary">
+                  <div className="text-xs text-gl-text-secondary">
                     Pickup {d.pickupArea} · Drop-off {d.dropoffArea}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9px] text-gl-text-secondary">You earn</div>
+                  <div className="text-xs text-gl-text-secondary">You earn</div>
                   <div className="text-[14px] font-bold text-gl-text">GHS {riderPayFor(d)}</div>
                 </div>
               </div>
-              {message[d.id] && <p className="text-[10px] text-gl-red mb-1.5">{message[d.id]}</p>}
+              {message[d.id] && <p className="text-xs text-gl-red mb-1.5">{message[d.id]}</p>}
               <button
                 onClick={() => handleClaim(d.id)}
                 className="w-full border border-gl-brand text-gl-brand rounded-lg py-2 text-[12px] font-semibold active:bg-gl-brand-soft-bg transition-colors"

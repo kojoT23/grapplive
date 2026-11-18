@@ -27,14 +27,14 @@ export function DeliveryDayPicker({
 }) {
   const days = slotDateOptions(nowMs);
   const chip = (selected: boolean) =>
-    `border rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors active:scale-[0.98] ${
+    `border rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors active:scale-[0.98] ${
       selected ? "border-gl-brand border-[1.5px] text-gl-brand" : "border-gl-border text-gl-text"
     }`;
 
   return (
     <div className={`border rounded-lg p-3 mb-4 ${error ? "border-gl-red" : "border-gl-border"}`}>
-      <h2 className="text-[11px] font-semibold text-gl-text mb-0.5">Choose your delivery day</h2>
-      <p className="text-[9px] text-gl-text-secondary mb-2.5">
+      <h2 className="text-xs font-semibold text-gl-text mb-0.5">Choose your delivery day</h2>
+      <p className="text-xs text-gl-text-secondary mb-2.5">
         {sellerName} delivers these items on a day you pick, so there&apos;s time to prepare them.
       </p>
       <div className="flex flex-wrap gap-1.5 mb-2.5">
@@ -52,11 +52,11 @@ export function DeliveryDayPicker({
             className={`${chip(value.window === w.value)} text-center`}
           >
             <div>{w.label}</div>
-            <div className="text-[9px] font-normal text-gl-text-secondary">{w.hours}</div>
+            <div className="text-xs font-normal text-gl-text-secondary">{w.hours}</div>
           </button>
         ))}
       </div>
-      {error && <p className="text-[10px] text-gl-red mt-2">Pick a day and a time window.</p>}
+      {error && <p className="text-xs text-gl-red mt-2">Pick a day and a time window.</p>}
     </div>
   );
 }

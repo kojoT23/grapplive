@@ -53,7 +53,7 @@ export default function GrappStoreProductPage() {
   if (!product) {
     return (
       <div className="px-3 md:px-5 pt-3.5">
-        <Link href="/grappstore" className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
+        <Link href="/grappstore" className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
           <IconArrowLeft size={14} /> Back
         </Link>
         <div className="text-[12px] text-gl-text-secondary">Product not found.</div>
@@ -149,21 +149,21 @@ export default function GrappStoreProductPage() {
       )}
 
       <div className="px-3 md:px-5 pt-3">
-        <div className="text-[10px] font-semibold text-gl-navy mb-1">Sold by GrappStore</div>
+        <div className="text-xs font-semibold text-gl-navy mb-1">Sold by GrappStore</div>
         <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">{product.name}</h1>
 
         <div className="flex items-center gap-3 mb-2">
           {product.rating != null && (
             <div className="flex items-center gap-1">
               <IconStarFilled size={12} className="text-gl-amber" />
-              <span className="text-[11px] text-gl-text-secondary">
+              <span className="text-xs text-gl-text-secondary">
                 {product.rating.toFixed(1)}
                 {product.reviewCount ? ` (${product.reviewCount} reviews)` : ""}
               </span>
             </div>
           )}
           {product.stockCount != null && (
-            <span className="text-[10px] text-gl-amber font-medium">
+            <span className="text-xs text-gl-amber font-medium">
               Only {product.stockCount} left
             </span>
           )}
@@ -172,12 +172,12 @@ export default function GrappStoreProductPage() {
         <div className="flex items-center gap-2 mb-3">
           <span className="text-[22px] font-bold text-gl-text">{formatGHS(product.priceGHS)}</span>
           {product.originalPriceGHS && (
-            <span className="text-[11px] text-gl-text-muted line-through">
+            <span className="text-xs text-gl-text-muted line-through">
               {formatGHS(product.originalPriceGHS)}
             </span>
           )}
           {product.discountPercent && (
-            <span className="text-[9px] font-semibold text-gl-red bg-gl-red/10 px-1.5 py-0.5 rounded">
+            <span className="text-xs font-semibold text-gl-red bg-gl-red/10 px-1.5 py-0.5 rounded">
               -{product.discountPercent}%
             </span>
           )}
@@ -185,7 +185,7 @@ export default function GrappStoreProductPage() {
 
         {product.colorVariants && product.colorVariants.length > 0 && (
           <div className="mb-4">
-            <div className="text-[11px] text-gl-text-secondary mb-1.5">
+            <div className="text-xs text-gl-text-secondary mb-1.5">
               Color: <span className="text-gl-text font-semibold">{selectedColor?.label}</span>
             </div>
             <div className="flex gap-2">
@@ -219,8 +219,8 @@ export default function GrappStoreProductPage() {
           <div className="flex items-center gap-2.5 px-3 py-2.5">
             <IconTruckDelivery size={16} className="text-gl-green shrink-0" />
             <div>
-              <div className="text-[10px] font-semibold text-gl-text">Delivery</div>
-              <div className="text-[10px] text-gl-text-secondary">
+              <div className="text-xs font-semibold text-gl-text">Delivery</div>
+              <div className="text-xs text-gl-text-secondary">
                 {product.deliveryEstimate ?? "3–5 days"}
               </div>
             </div>
@@ -228,8 +228,8 @@ export default function GrappStoreProductPage() {
           <div className="flex items-center gap-2.5 px-3 py-2.5">
             <IconRotateClockwise size={16} className="text-gl-brand shrink-0" />
             <div>
-              <div className="text-[10px] font-semibold text-gl-text">Returns</div>
-              <div className="text-[10px] text-gl-text-secondary">
+              <div className="text-xs font-semibold text-gl-text">Returns</div>
+              <div className="text-xs text-gl-text-secondary">
                 {product.returnPolicyDays
                   ? `Free return within ${product.returnPolicyDays} days`
                   : "Contact support for return eligibility"}
@@ -240,8 +240,8 @@ export default function GrappStoreProductPage() {
             <div className="flex items-center gap-2.5 px-3 py-2.5">
               <IconShieldCheck size={16} className="text-gl-navy shrink-0" />
               <div>
-                <div className="text-[10px] font-semibold text-gl-text">Warranty</div>
-                <div className="text-[10px] text-gl-text-secondary">{product.warranty}</div>
+                <div className="text-xs font-semibold text-gl-text">Warranty</div>
+                <div className="text-xs text-gl-text-secondary">{product.warranty}</div>
               </div>
             </div>
           )}
@@ -251,7 +251,7 @@ export default function GrappStoreProductPage() {
           <div className="mb-4">
             <h2 className="text-[12px] font-semibold text-gl-text mb-1.5">Product description</h2>
             <p
-              className={`text-[11px] text-gl-text-secondary leading-relaxed whitespace-pre-line ${
+              className={`text-xs text-gl-text-secondary leading-relaxed whitespace-pre-line ${
                 !descriptionExpanded && hasLongDescription ? "line-clamp-2" : ""
               }`}
             >
@@ -260,7 +260,7 @@ export default function GrappStoreProductPage() {
             {hasLongDescription && (
               <button
                 onClick={() => setDescriptionExpanded((v) => !v)}
-                className="flex items-center gap-0.5 text-[10px] font-semibold text-gl-brand mt-1 active:opacity-70 transition-opacity"
+                className="flex items-center gap-0.5 text-xs font-semibold text-gl-brand mt-1 active:opacity-70 transition-opacity"
               >
                 {descriptionExpanded ? "Show less" : "See all"}
                 <IconChevronDown
@@ -278,8 +278,8 @@ export default function GrappStoreProductPage() {
             <div className="border border-gl-border rounded-lg overflow-hidden divide-y divide-gl-bg-muted">
               {product.specs.map((spec) => (
                 <div key={spec.label} className="flex px-3 py-2">
-                  <span className="text-[10px] text-gl-text-secondary w-[38%] shrink-0">{spec.label}</span>
-                  <span className="text-[10px] text-gl-text flex-1">{spec.value}</span>
+                  <span className="text-xs text-gl-text-secondary w-[38%] shrink-0">{spec.label}</span>
+                  <span className="text-xs text-gl-text flex-1">{spec.value}</span>
                 </div>
               ))}
             </div>
@@ -293,7 +293,7 @@ export default function GrappStoreProductPage() {
               {product.boxContents.map((item) => (
                 <div key={item} className="flex items-center gap-2">
                   <IconBox size={13} className="text-gl-text-muted shrink-0" />
-                  <span className="text-[10px] text-gl-text-secondary">{item}</span>
+                  <span className="text-xs text-gl-text-secondary">{item}</span>
                 </div>
               ))}
             </div>
@@ -303,7 +303,7 @@ export default function GrappStoreProductPage() {
         <ProductReviews productId={product.id} />
 
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-[11px] text-gl-text-secondary">Quantity</span>
+          <span className="text-xs text-gl-text-secondary">Quantity</span>
           <div className="flex items-center gap-3 border border-gl-border-strong rounded-lg px-2 py-1">
             <button
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}

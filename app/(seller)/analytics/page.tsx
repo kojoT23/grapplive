@@ -86,13 +86,13 @@ export default function AnalyticsPage() {
             version of what's actually here; real period-switching can
             come back once there's real timestamped order data to compute
             different ranges from. */}
-        <span className="text-[9px] text-gl-text-secondary bg-gl-bg-muted px-2 py-1 rounded-full">
+        <span className="text-xs text-gl-text-secondary bg-gl-bg-muted px-2 py-1 rounded-full">
           Last 7 days
         </span>
       </div>
 
       <div className="px-3 md:px-5 pt-2 pb-1">
-        <div className="text-[9px] text-gl-text-secondary">Revenue</div>
+        <div className="text-xs text-gl-text-secondary">Revenue</div>
         <div className="text-[18px] font-semibold text-gl-text mb-2">
           {formatGHS(revenueGHS7Day)}
         </div>
@@ -112,12 +112,12 @@ export default function AnalyticsPage() {
         </svg>
       </div>
 
-      <div className="px-3 md:px-5 pt-2 pb-1 text-[11px] font-semibold text-gl-text">
+      <div className="px-3 md:px-5 pt-2 pb-1 text-xs font-semibold text-gl-text">
         Best sellers
       </div>
       <div className="px-3 md:px-5 pb-2.5">
         {bestSellers.map((item) => (
-          <div key={item.name} className="flex justify-between py-1.5 text-[10px]">
+          <div key={item.name} className="flex justify-between py-1.5 text-xs">
             <span className="text-gl-text">{item.name}</span>
             <span className="text-gl-text-secondary">{item.unitsSold} sold</span>
           </div>
@@ -125,10 +125,10 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="px-3 md:px-5 py-2">
-        <div className="text-[11px] font-semibold text-gl-text mb-2">Revenue by product</div>
+        <div className="text-xs font-semibold text-gl-text mb-2">Revenue by product</div>
         <div className="flex items-center gap-4">
           <PieChart slices={revenueBreakdown} />
-          <div className="text-[9px] text-gl-text">
+          <div className="text-xs text-gl-text">
             {revenueBreakdown.map((slice) => (
               <div key={slice.label} className="mb-1.5 flex items-center gap-1.5">
                 <span style={{ color: `var(${slice.colorVar})` }}>●</span>
@@ -138,11 +138,11 @@ export default function AnalyticsPage() {
           </div>
         </div>
         <div className="mt-2.5 pt-2 border-t border-gl-bg-muted">
-          <div className="text-[9px] font-semibold text-gl-amber-soft-text mb-0.5 flex items-center gap-1">
+          <div className="text-xs font-semibold text-gl-amber-soft-text mb-0.5 flex items-center gap-1">
             <IconAlertTriangle size={11} />
             Not moving (0 sales, 14 days)
           </div>
-          <div className="text-[9px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             {notMovingProducts.join(" · ")}
           </div>
         </div>
@@ -150,18 +150,18 @@ export default function AnalyticsPage() {
 
       <div className="grid grid-cols-2 gap-2 px-3 md:px-5 pt-2 pb-3">
         <div className="bg-gl-bg-muted rounded-lg p-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Live conversion</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Live conversion</div>
           <div className="text-[15px] font-semibold text-gl-green">
             {liveConversionPercent}%
           </div>
-          <div className="text-[8px] text-gl-text-secondary">viewers → buyers</div>
+          <div className="text-xs text-gl-text-secondary">viewers → buyers</div>
         </div>
         <div className="bg-gl-amber-soft-bg rounded-lg p-2.5">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Confirmation rate</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Confirmation rate</div>
           <div className="text-[15px] font-semibold text-gl-amber">
             {directMomoConfirmationPercent}%
           </div>
-          <div className="text-[8px] text-gl-text-secondary">Direct MoMo, within 1hr</div>
+          <div className="text-xs text-gl-text-secondary">Direct MoMo, within 1hr</div>
         </div>
       </div>
     </div>

@@ -28,15 +28,15 @@ export function SellerLiveBanner({ sellerId }: { sellerId: string }) {
         <IconBroadcast size={13} className="text-white" />
       </div>
       <div className="flex-1">
-        <div className="text-[11px] font-semibold text-gl-text">
+        <div className="text-xs font-semibold text-gl-text">
           {isUpcoming ? "Live session scheduled" : "Recently went live"}
         </div>
-        <div className="text-[9px] text-gl-text-secondary">
+        <div className="text-xs text-gl-text-secondary">
           {dateTime.toLocaleDateString(undefined, { month: "short", day: "numeric" })} ·{" "}
           {dateTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
         </div>
       </div>
-      <span className="text-[10px] font-semibold text-gl-brand shrink-0">View</span>
+      <span className="text-xs font-semibold text-gl-brand shrink-0">View</span>
     </Link>
   );
 }

@@ -15,31 +15,31 @@ export default function GrappVerifiedPage() {
             <IconArrowLeft size={16} className="text-white" />
           </Link>
           <span className="text-[15px] font-medium text-white">GRAPP Verified</span>
-          <span className="text-[10px] text-white/60 ml-auto">Seller quality badge</span>
+          <span className="text-xs text-white/60 ml-auto">Seller quality badge</span>
         </div>
-        <p className="relative text-[11px] text-white/75 leading-relaxed">
+        <p className="relative text-xs text-white/75 leading-relaxed">
           Products from sellers who meet GRAPPlive&apos;s quality standard — verified producers,
           trusted imports, and top sellers.
         </p>
       </div>
 
       <div className="flex gap-2 px-3 md:px-5 py-3 overflow-x-auto">
-        <span className="text-[10px] text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
+        <span className="text-xs text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
           <IconShieldCheck size={12} className="text-gl-brand" />
           Verified producer
         </span>
-        <span className="text-[10px] text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
+        <span className="text-xs text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
           <IconPackage size={12} className="text-gl-brand" />
           Trusted import
         </span>
-        <span className="text-[10px] text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
+        <span className="text-xs text-gl-text bg-gl-bg-muted border border-gl-border px-2.5 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
           <IconStar size={12} className="text-gl-brand" />
           Top seller
         </span>
       </div>
 
       {products.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
           No GRAPP Verified products yet — check back soon.
         </div>
       ) : (
@@ -52,7 +52,7 @@ export default function GrappVerifiedPage() {
 
       <div className="mx-3 md:mx-5 mt-2 p-3 border border-gl-border rounded-lg flex items-start gap-2">
         <IconInfoCircle size={16} className="text-gl-text-muted shrink-0 mt-0.5" />
-        <p className="text-[9px] text-gl-text-secondary leading-relaxed">
+        <p className="text-xs text-gl-text-secondary leading-relaxed">
           Any seller can earn GRAPP Verified status by meeting order, photo, and reliability
           standards. It isn&apos;t exclusive — it&apos;s a bar any seller can reach. Note: this is
           separate from GrappStore, GRAPPlive&apos;s own official store.

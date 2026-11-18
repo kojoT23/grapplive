@@ -53,7 +53,7 @@ export default function RequestItemPage() {
       <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
         <IconCircleCheck size={48} className="text-gl-green mb-4" />
         <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">Request sent</h1>
-        <p className="text-[11px] text-gl-text-secondary mb-6 max-w-[260px]">
+        <p className="text-xs text-gl-text-secondary mb-6 max-w-[260px]">
           GRAPPlive will look into sourcing this and get back to you with pricing and availability.
         </p>
         <div className="flex flex-col gap-2 w-full max-w-[220px]">
@@ -83,13 +83,13 @@ export default function RequestItemPage() {
         <h1 className="text-[14px] font-semibold text-gl-text">Request an item</h1>
       </div>
 
-      <p className="text-[11px] text-gl-text-secondary mb-5">
+      <p className="text-xs text-gl-text-secondary mb-5">
         Found something on another site or social media that isn&apos;t on GrappStore yet? Paste
         the link and we&apos;ll look into sourcing it for you.
       </p>
 
       <div className="mb-4">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">Product link</label>
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">Product link</label>
         <div
           className={`flex items-center gap-2 border rounded-lg px-3 py-2.5 transition-colors ${
             linkTouched && !linkIsValid ? "border-gl-red" : "border-gl-border-strong"
@@ -107,12 +107,12 @@ export default function RequestItemPage() {
           />
         </div>
         {linkTouched && !linkIsValid && (
-          <p className="text-[10px] text-gl-red mt-1">Paste a full link starting with https://</p>
+          <p className="text-xs text-gl-red mt-1">Paste a full link starting with https://</p>
         )}
       </div>
 
       <div className="mb-4">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">What is it?</label>
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">What is it?</label>
         <input
           type="text"
           value={description}
@@ -123,7 +123,7 @@ export default function RequestItemPage() {
       </div>
 
       <div className="mb-6">
-        <label className="text-[11px] font-semibold text-gl-text mb-1.5 block">
+        <label className="text-xs font-semibold text-gl-text mb-1.5 block">
           Size, color, or other preferences <span className="text-gl-text-muted font-normal">(optional)</span>
         </label>
         <textarea

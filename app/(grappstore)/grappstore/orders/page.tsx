@@ -29,7 +29,7 @@ export default function GrappStoreOrdersPage() {
       </h1>
 
       {groups.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
           You haven&apos;t ordered from GrappStore yet.
         </div>
       ) : (
@@ -48,9 +48,9 @@ export default function GrappStoreOrdersPage() {
               >
                 <div className="w-12 h-12 rounded-lg shrink-0 overflow-hidden gl-shimmer" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] text-gl-text truncate">{itemLabel}</div>
-                  <div className="text-[9px] text-gl-text-secondary">{formatGHSInline(groupTotal(group))}</div>
-                  <div className={`text-[9px] font-semibold mt-0.5 ${status.className}`}>{status.text}</div>
+                  <div className="text-xs text-gl-text truncate">{itemLabel}</div>
+                  <div className="text-xs text-gl-text-secondary">{formatGHSInline(groupTotal(group))}</div>
+                  <div className={`text-xs font-semibold mt-0.5 ${status.className}`}>{status.text}</div>
                 </div>
                 <IconChevronRight size={16} className="text-gl-text-muted shrink-0" />
               </Link>

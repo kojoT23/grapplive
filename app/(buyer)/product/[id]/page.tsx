@@ -22,6 +22,7 @@ import {
 import { useAuthGate } from "@/lib/hooks/useAuthGate";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useCartStore } from "@/lib/store/useCartStore";
+import { usePricingStore } from "@/lib/store/usePricingStore";
 import { ProductReviews } from "@/components/ui/ProductReviews";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
 
@@ -35,6 +36,7 @@ function isLightColor(hex: string) {
 
 export default function ProductPage() {
   const router = useRouter();
+  const freeDeliveryMinGHS = usePricingStore((s) => s.pricing.instantConfirmFreeDeliveryMinGHS);
   const params = useParams<{ id: string }>();
   const addToCart = useCartStore((s) => s.addItem);
   const requireAuth = useAuthGate();
@@ -66,7 +68,7 @@ export default function ProductPage() {
       <div className="px-4 pt-4">
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
+          className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity"
         >
           <IconArrowLeft size={14} /> Back
         </button>
@@ -141,7 +143,7 @@ export default function ProductPage() {
                 )}
                 {isVideo && (
                   <>
-                    <span className="absolute top-2.5 left-2.5 bg-black/60 text-white text-[8px] font-semibold px-1.5 py-0.5 rounded">
+                    <span className="absolute top-2.5 left-2.5 bg-black/60 text-white text-xs font-semibold px-1.5 py-0.5 rounded">
                       VIDEO
                     </span>
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -162,7 +164,7 @@ export default function ProductPage() {
           <IconArrowLeft size={14} className="text-white" />
         </button>
         {product.discountPercent && (
-          <div className="absolute top-2 right-2 bg-gl-brand text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-md">
+          <div className="absolute top-2 right-2 bg-gl-brand text-white text-xs font-semibold px-1.5 py-0.5 rounded-md">
             -{product.discountPercent}%
           </div>
         )}
@@ -185,29 +187,37 @@ export default function ProductPage() {
         <div className="flex items-baseline gap-1.5 mb-2.5">
           <span className="text-[18px] font-semibold text-gl-text">GHS {product.priceGHS}</span>
           {product.originalPriceGHS && (
-            <span className="text-[11px] text-gl-text-muted line-through">
+            <span className="text-xs text-gl-text-muted line-through">
               GHS {product.originalPriceGHS}
             </span>
           )}
         </div>
 
         {product.scheduledDelivery && (
-          <div className="text-[10px] text-gl-text-secondary mb-2.5 border border-gl-border rounded-lg px-2.5 py-1.5">
+          <div className="text-xs text-gl-text-secondary mb-2.5 border border-gl-border rounded-lg px-2.5 py-1.5">
             <span className="font-semibold text-gl-text">Scheduled delivery</span> — you pick the day at
             checkout. This item isn&apos;t delivered same-day.
           </div>
         )}
 
         {product.returnPolicyDays ? (
-          <div className="flex items-center gap-1 text-[10px] text-gl-text-secondary mb-2.5">
+          <div className="flex items-center gap-1 text-xs text-gl-text-secondary mb-2.5">
             <IconShieldCheck size={12} className="text-gl-green" />
             {product.returnPolicyDays}-day returns
           </div>
         ) : null}
 
+        {/* What it costs to get and what protects the buyer, before they reach
+            checkout. Delivery is free from the minimum with Instant Confirm, which
+            is also the option where GRAPPlive holds the payment until delivery. */}
+        <p className="text-xs text-gl-text-secondary mb-2.5">
+          Free delivery over GHS {freeDeliveryMinGHS.toLocaleString("en-GH")} with Instant Confirm, and GRAPPlive holds
+          your payment until it&apos;s delivered.
+        </p>
+
         {product.colorVariants && product.colorVariants.length > 0 && (
           <div className="mb-3">
-            <div className="text-[11px] text-gl-text-secondary mb-1.5">
+            <div className="text-xs text-gl-text-secondary mb-1.5">
               Color: <span className="text-gl-text font-semibold">{selectedColor?.label}</span>
             </div>
             <div className="flex gap-2">
@@ -240,11 +250,11 @@ export default function ProductPage() {
         >
           <div className="w-[30px] h-[30px] rounded-full shrink-0 overflow-hidden gl-shimmer" />
           <div className="flex-1">
-            <div className="text-[11px] font-semibold text-gl-text flex items-center gap-1">
+            <div className="text-xs font-semibold text-gl-text flex items-center gap-1">
               {product.sellerName}
               <IconRosetteDiscountCheck size={12} className="text-gl-brand" />
             </div>
-            <div className="text-[9px] text-gl-text-secondary">
+            <div className="text-xs text-gl-text-secondary">
               {product.sellerOrdersCompleted} orders completed, replies in {product.sellerReplyTime}
             </div>
           </div>
@@ -259,12 +269,13 @@ export default function ProductPage() {
         </button>
 
         <div className="flex items-center justify-between border border-gl-border rounded-lg px-3 py-2.5 mb-2.5">
-          <span className="text-[11px] font-semibold text-gl-text">Quantity</span>
+          <span className="text-xs font-semibold text-gl-text">Quantity</span>
           <div className="flex items-center gap-3">
             <button
               onClick={decreaseQuantity}
               disabled={quantity <= 1}
-              className="w-7 h-7 rounded-full border border-gl-border-strong flex items-center justify-center active:bg-gl-bg-muted transition-colors disabled:opacity-30"
+              aria-label="Decrease quantity"
+              className="w-9 h-9 rounded-full border border-gl-border-strong flex items-center justify-center active:bg-gl-bg-muted transition-colors disabled:opacity-30"
             >
               <IconMinus size={12} />
             </button>
@@ -273,7 +284,8 @@ export default function ProductPage() {
             </span>
             <button
               onClick={increaseQuantity}
-              className="w-7 h-7 rounded-full border border-gl-border-strong flex items-center justify-center active:bg-gl-bg-muted transition-colors"
+              aria-label="Increase quantity"
+              className="w-9 h-9 rounded-full border border-gl-border-strong flex items-center justify-center active:bg-gl-bg-muted transition-colors"
             >
               <IconPlus size={12} />
             </button>
@@ -307,7 +319,7 @@ export default function ProductPage() {
                 <IconX size={16} className="text-gl-text-secondary" />
               </button>
             </div>
-            <p className="text-[11px] text-gl-text-secondary mb-4">
+            <p className="text-xs text-gl-text-secondary mb-4">
               Reach out to {product.sellerName} about {product.name}.
             </p>
 
@@ -321,13 +333,13 @@ export default function ProductPage() {
               <IconMessageCircle2 size={18} className="text-gl-brand" />
               <div className="text-left">
                 <div className="text-[12px] font-semibold text-gl-text">Ask a question</div>
-                <div className="text-[9px] text-gl-text-secondary">Send a message inside GRAPPlive</div>
+                <div className="text-xs text-gl-text-secondary">Send a message inside GRAPPlive</div>
               </div>
             </button>
 
             {hasAnyCallOption && (
               <>
-                <div className="text-[10px] font-semibold text-gl-text-secondary mt-3 mb-2">
+                <div className="text-xs font-semibold text-gl-text-secondary mt-3 mb-2">
                   Or request a video call
                 </div>
 
@@ -342,7 +354,7 @@ export default function ProductPage() {
                     <IconBrandWhatsapp size={18} className="text-gl-green" />
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">WhatsApp</div>
-                      <div className="text-[9px] text-gl-text-secondary">Opens a chat with your request pre-filled</div>
+                      <div className="text-xs text-gl-text-secondary">Opens a chat with your request pre-filled</div>
                     </div>
                   </Link>
                 ) : null}
@@ -358,7 +370,7 @@ export default function ProductPage() {
                     <IconShieldCheck size={18} className="text-gl-navy" />
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">Signal</div>
-                      <div className="text-[9px] text-gl-text-secondary">Opens a chat — start the call there</div>
+                      <div className="text-xs text-gl-text-secondary">Opens a chat — start the call there</div>
                     </div>
                   </Link>
                 ) : null}
@@ -374,7 +386,7 @@ export default function ProductPage() {
                     <IconBrandTelegram size={18} className="text-[#229ED9]" />
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">Telegram</div>
-                      <div className="text-[9px] text-gl-text-secondary">Opens a chat — start the call there</div>
+                      <div className="text-xs text-gl-text-secondary">Opens a chat — start the call there</div>
                     </div>
                   </Link>
                 ) : null}
@@ -390,7 +402,7 @@ export default function ProductPage() {
                     <IconBrandTiktok size={18} className="text-gl-text" />
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">TikTok</div>
-                      <div className="text-[9px] text-gl-text-secondary">Opens their profile — message them there</div>
+                      <div className="text-xs text-gl-text-secondary">Opens their profile — message them there</div>
                     </div>
                   </Link>
                 ) : null}
@@ -406,7 +418,7 @@ export default function ProductPage() {
                     <IconBrandInstagram size={18} className="text-gl-brand" />
                     <div className="text-left">
                       <div className="text-[12px] font-semibold text-gl-text">Instagram</div>
-                      <div className="text-[9px] text-gl-text-secondary">Opens their profile — message them there</div>
+                      <div className="text-xs text-gl-text-secondary">Opens their profile — message them there</div>
                     </div>
                   </Link>
                 ) : null}

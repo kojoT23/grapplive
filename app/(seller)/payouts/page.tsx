@@ -33,10 +33,10 @@ function StatementRow({ line }: { line: StatementLine }) {
   return (
     <div className="flex items-center justify-between py-2 border-b border-gl-bg-muted last:border-b-0">
       <div>
-        <div className="text-[11px] text-gl-text">
+        <div className="text-xs text-gl-text">
           Order {line.orderId} · {formatGHS(line.itemsGHS)}
         </div>
-        <div className="text-[9px] text-gl-text-secondary">
+        <div className="text-xs text-gl-text-secondary">
           {formatDay(line.deliveredAt)} · {paymentMethodLabel(line.paymentMethod)} ·{" "}
           {line.refunded
             ? "refunded — no commission"
@@ -46,7 +46,7 @@ function StatementRow({ line }: { line: StatementLine }) {
         </div>
       </div>
       <span
-        className={`text-[10px] font-semibold ${effect > 0 ? "text-gl-green" : effect < 0 ? "text-gl-amber" : "text-gl-text-muted"}`}
+        className={`text-xs font-semibold ${effect > 0 ? "text-gl-green" : effect < 0 ? "text-gl-amber" : "text-gl-text-muted"}`}
       >
         {effect === 0 ? "—" : `${effect > 0 ? "+" : "−"}${formatGHS(Math.abs(effect))}`}
       </span>
@@ -64,10 +64,10 @@ function PayoutRow({ record }: { record: PayoutRecord }) {
   return (
     <div className="flex items-center justify-between py-2 border-b border-gl-bg-muted last:border-b-0">
       <div>
-        <div className="text-[11px] text-gl-text">{formatGHS(record.amountGHS)}</div>
-        <div className="text-[9px] text-gl-text-secondary">{record.detail}</div>
+        <div className="text-xs text-gl-text">{formatGHS(record.amountGHS)}</div>
+        <div className="text-xs text-gl-text-secondary">{record.detail}</div>
       </div>
-      <span className={`text-[9px] font-semibold ${statusDisplay.className}`}>
+      <span className={`text-xs font-semibold ${statusDisplay.className}`}>
         {statusDisplay.label}
       </span>
     </div>
@@ -127,19 +127,19 @@ export default function PayoutsPage() {
       <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Payouts</h1>
 
       <div className="mx-3 md:mx-5 mb-2.5 bg-gl-text rounded-lg p-3.5">
-        <div className="text-[9px] text-white/60 mb-0.5">Available balance</div>
+        <div className="text-xs text-white/60 mb-0.5">Available balance</div>
         <div className="text-[22px] font-semibold text-white mb-2.5">
           {hasHydrated ? formatGHS(Math.max(0, balanceGHS)) : <span className="inline-block w-20 h-[22px] bg-white/10 rounded gl-shimmer" />}
         </div>
         <button
           onClick={() => setShowConfirmPayout(true)}
           disabled={!canRequestPayout}
-          className="w-full bg-gl-brand text-white rounded-md py-2 text-[11px] font-semibold active:opacity-80 transition-opacity disabled:opacity-40"
+          className="w-full bg-gl-brand text-white rounded-md py-2 text-xs font-semibold active:opacity-80 transition-opacity disabled:opacity-40"
         >
           Request payout
         </button>
         {hasHydrated && balanceGHS < 0 && (
-          <p className="text-[9px] text-white/70 mt-2">
+          <p className="text-xs text-white/70 mt-2">
             You owe GRAPPlive {formatGHS(-balanceGHS)} in commission on orders you were paid for directly. It comes
             off your next payouts.
           </p>
@@ -147,7 +147,7 @@ export default function PayoutsPage() {
       </div>
 
       <div className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5">
-        <div className="text-[9px] text-gl-text-secondary mb-1">Verified MoMo number</div>
+        <div className="text-xs text-gl-text-secondary mb-1">Verified MoMo number</div>
         {isEditingMomo ? (
           <div className="flex flex-col gap-2">
             <input
@@ -162,14 +162,14 @@ export default function PayoutsPage() {
             <div className="flex gap-2">
               <button
                 onClick={handleCancelMomoEdit}
-                className="flex-1 border border-gl-border-strong text-gl-text text-[10px] font-semibold py-1.5 rounded-md active:bg-gl-bg-muted transition-colors"
+                className="flex-1 border border-gl-border-strong text-gl-text text-xs font-semibold py-1.5 rounded-md active:bg-gl-bg-muted transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveMomo}
                 disabled={momoInput.replace(/\D/g, "").length < 7}
-                className="flex-1 bg-gl-brand text-white text-[10px] font-semibold py-1.5 rounded-md active:opacity-80 transition-opacity disabled:opacity-40"
+                className="flex-1 bg-gl-brand text-white text-xs font-semibold py-1.5 rounded-md active:opacity-80 transition-opacity disabled:opacity-40"
               >
                 Save
               </button>
@@ -187,7 +187,7 @@ export default function PayoutsPage() {
             </span>
             <button
               onClick={() => setIsEditingMomo(true)}
-              className="text-[9px] font-semibold text-gl-brand active:opacity-70 transition-opacity"
+              className="text-xs font-semibold text-gl-brand active:opacity-70 transition-opacity"
             >
               {momoDetails.numberMasked ? "Change" : "Add"}
             </button>
@@ -197,11 +197,11 @@ export default function PayoutsPage() {
 
       {momoDetails.pendingChange && (
         <div className="mx-3 md:mx-5 mb-3 bg-gl-amber-soft-bg border border-gl-amber rounded-lg px-3 py-2.5">
-          <div className="text-[9px] font-semibold text-gl-amber-soft-text mb-0.5 flex items-center gap-1">
+          <div className="text-xs font-semibold text-gl-amber-soft-text mb-0.5 flex items-center gap-1">
             <IconClock size={12} />
             Number change pending
           </div>
-          <div className="text-[9px] text-gl-amber-soft-text">
+          <div className="text-xs text-gl-amber-soft-text">
             {momoDetails.pendingChange.newNumberMasked
               ? `Changing to ${momoDetails.pendingChange.newNumberMasked} in `
               : "New number active in "}
@@ -211,38 +211,38 @@ export default function PayoutsPage() {
         </div>
       )}
 
-      <h2 className="px-3 md:px-5 pb-1 text-[11px] font-semibold text-gl-text">Payout history</h2>
+      <h2 className="px-3 md:px-5 pb-1 text-xs font-semibold text-gl-text">Payout history</h2>
       <div className="px-3 md:px-5">
         {history.length === 0 ? (
-          <p className="text-[10px] text-gl-text-secondary py-2">No payouts yet.</p>
+          <p className="text-xs text-gl-text-secondary py-2">No payouts yet.</p>
         ) : (
           history.map((record) => <PayoutRow key={record.id} record={record} />)
         )}
       </div>
 
-      <h2 className="px-3 md:px-5 pt-4 pb-1 text-[11px] font-semibold text-gl-text">Statement</h2>
-      <p className="px-3 md:px-5 pb-2 text-[9px] text-gl-text-secondary">
+      <h2 className="px-3 md:px-5 pt-4 pb-1 text-xs font-semibold text-gl-text">Statement</h2>
+      <p className="px-3 md:px-5 pb-2 text-xs text-gl-text-secondary">
         {commissionFreeUntil !== null
           ? `No commission until ${formatDay(commissionFreeUntil)} — your new-seller period. After that, ${(commissionRate * 100).toFixed(0)}% on delivered orders.`
           : `GRAPPlive takes ${(commissionRate * 100).toFixed(0)}% commission on each delivered order — never on cancelled, failed or refunded ones.`}
       </p>
       <div className="mx-3 md:mx-5 mb-2 grid grid-cols-3 gap-2">
         <div className="border border-gl-border rounded-lg px-3 py-2">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Delivered</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Delivered</div>
           <div className="text-[12px] font-semibold text-gl-text">{statementTotals.ordersDelivered}</div>
         </div>
         <div className="border border-gl-border rounded-lg px-3 py-2">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Sales</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Sales</div>
           <div className="text-[12px] font-semibold text-gl-text">{formatGHS(statementTotals.salesGHS)}</div>
         </div>
         <div className="border border-gl-border rounded-lg px-3 py-2">
-          <div className="text-[9px] text-gl-text-secondary mb-0.5">Commission</div>
+          <div className="text-xs text-gl-text-secondary mb-0.5">Commission</div>
           <div className="text-[12px] font-semibold text-gl-text">{formatGHS(statementTotals.commissionGHS)}</div>
         </div>
       </div>
       <div className="px-3 md:px-5">
         {statementLines.length === 0 ? (
-          <p className="text-[10px] text-gl-text-secondary py-2">No delivered orders yet.</p>
+          <p className="text-xs text-gl-text-secondary py-2">No delivered orders yet.</p>
         ) : (
           statementLines.map((line) => <StatementRow key={line.groupId} line={line} />)
         )}
@@ -263,7 +263,7 @@ export default function PayoutsPage() {
                 <IconX size={16} className="text-gl-text-secondary" />
               </button>
             </div>
-            <p className="text-[11px] text-gl-text-secondary mb-4">
+            <p className="text-xs text-gl-text-secondary mb-4">
               {formatGHS(balanceGHS)} will be requested to your verified MoMo number and marked
               pending release.
             </p>

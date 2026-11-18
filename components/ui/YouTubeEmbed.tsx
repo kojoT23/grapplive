@@ -45,7 +45,7 @@ export function YouTubeEmbed({
       ) : (
         <div className="absolute inset-0 gl-shimmer" />
       )}
-      <span className="absolute top-1.5 left-1.5 bg-black/60 text-white text-[8px] font-semibold px-1.5 py-0.5 rounded">
+      <span className="absolute top-1.5 left-1.5 bg-black/60 text-white text-xs font-semibold px-1.5 py-0.5 rounded">
         VIDEO
       </span>
       <div className="absolute inset-0 flex items-center justify-center">

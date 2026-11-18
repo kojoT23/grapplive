@@ -28,13 +28,13 @@ export default function SignupPhonePage() {
       <h1 className="text-[18px] font-semibold text-gl-text text-center mb-1">
         GRAPPlive
       </h1>
-      <p className="text-[11px] text-gl-text-secondary text-center mb-7">
+      <p className="text-xs text-gl-text-secondary text-center mb-7">
         Buy it. Try it. Zoom it. Live.
       </p>
       <h2 className="text-[13px] font-semibold text-gl-text mb-1">
         What&apos;s your number?
       </h2>
-      <p className="text-[10px] text-gl-text-secondary mb-3">
+      <p className="text-xs text-gl-text-secondary mb-3">
         We&apos;ll text you a code to verify it&apos;s you
       </p>
       <div className="flex items-center border border-gl-border-strong rounded-lg px-3 py-2.5 mb-1 transition-colors focus-within:border-gl-brand">
@@ -48,7 +48,7 @@ export default function SignupPhonePage() {
           className="text-[12px] text-gl-text placeholder:text-gl-text-muted flex-1 outline-none"
         />
       </div>
-      {error && <p className="text-[10px] text-gl-red mb-3">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-3">{error}</p>}
       {!error && <div className="mb-4" />}
       <button
         onClick={handleSubmit}
@@ -56,7 +56,7 @@ export default function SignupPhonePage() {
       >
         Send code
       </button>
-      <p className="text-[9px] text-gl-text-muted text-center">
+      <p className="text-xs text-gl-text-muted text-center">
         By continuing you agree to the{" "}
         <Link href="/legal/terms" className="underline active:opacity-60 transition-opacity">
           Terms

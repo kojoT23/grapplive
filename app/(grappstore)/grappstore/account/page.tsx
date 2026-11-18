@@ -38,7 +38,7 @@ export default function GrappStoreAccountPage() {
           <IconTruckDelivery size={18} className="text-gl-brand" />
           <div>
             <span className="text-[12px] text-gl-text block">GrappStore fulfillment (ops)</span>
-            <span className="text-[9px] text-gl-text-secondary">Internal — manage orders</span>
+            <span className="text-xs text-gl-text-secondary">Internal — manage orders</span>
           </div>
         </Link>
         <Link
@@ -48,7 +48,7 @@ export default function GrappStoreAccountPage() {
           <IconTruckDelivery size={18} className="text-gl-brand" />
           <div>
             <span className="text-[12px] text-gl-text block">Delivery operations (staff)</span>
-            <span className="text-[9px] text-gl-text-secondary">Internal — manage orders</span>
+            <span className="text-xs text-gl-text-secondary">Internal — manage orders</span>
           </div>
         </Link>
       </div>

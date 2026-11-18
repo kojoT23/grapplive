@@ -22,7 +22,7 @@ export default async function GrappStoreCategoryPage({ params }: { params: Promi
       </div>
 
       {products.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
           No GrappStore products in this category yet.
         </div>
       ) : (

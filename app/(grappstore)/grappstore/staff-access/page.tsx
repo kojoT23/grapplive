@@ -42,11 +42,11 @@ export default function GrappStoreStaffAccessPage() {
     <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center">
       <IconShieldCheck size={44} className="text-gl-brand mb-4" />
       <h1 className="text-[15px] font-semibold text-gl-text mb-1.5">GrappStore staff access</h1>
-      <p className="text-[11px] text-gl-text-secondary mb-1.5 max-w-[280px]">
+      <p className="text-xs text-gl-text-secondary mb-1.5 max-w-[280px]">
         Prototype only — this grants your current session access to internal ops screens like
         Fulfillment and Add Product.
       </p>
-      <p className="text-[10px] text-gl-text-muted mb-5 max-w-[280px]">
+      <p className="text-xs text-gl-text-muted mb-5 max-w-[280px]">
         The passphrase below is a speed bump, not real security — no real admin-approval flow
         exists yet.
       </p>
@@ -66,7 +66,7 @@ export default function GrappStoreStaffAccessPage() {
           />
         </div>
       </div>
-      {error && <p className="text-[10px] text-gl-red mb-3">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-3">{error}</p>}
 
       <button
         onClick={handleGrant}

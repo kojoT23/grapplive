@@ -894,13 +894,31 @@ actual MoMo number is not shown (the prototype keeps it on the seller's own
 device — it needs the backend); an automatic cancel when a Direct MoMo seller
 never confirms.
 
-**Phase 2 — Accessibility and home page**
+**Phase 2 — Accessibility and home page** *(built; see the notes at the end of this phase)*
 - Re-enable pinch zoom (`app/layout.tsx` disables it); 12px minimum text and 16px
   form inputs (iPhone Safari zooms into smaller fields once zoom is back).
 - Fix contrast (muted grey on white is about 2.1:1; white on the orange buttons about
   3.45:1); focus styles, reduced motion, labels, and selected states for the payment options.
 - Home page: a payment-protection line, an active-order shortcut, fewer banners.
   The empty live tiles and placeholder images stay until there is real content.
+
+*Phase 2 notes.* Built: pinch zoom is back on and the browser theme colour is the
+brand orange; about 760 uses of 8–11px text are now 12px (`text-xs`) across the app,
+buyer, seller, rider and staff screens (checked for sideways overflow at 390px and
+360px wide); the brand orange is `#D23F1B` (4.7:1 against white, was 3.45:1), the
+amber text `#9E6010`, muted text `#767470` (4.7:1, was 2.1:1) and control borders
+`#8D8B83` (3.4:1); a keyboard focus ring and a reduced-motion rule are in
+`app/globals.css`; the delivery form has real labels; five icon-only buttons got
+labels and the product page quantity buttons are bigger. Home: a line saying only
+Instant Confirm has GRAPPlive hold the payment, an active-order shortcut with a
+Track button, and GrappStore and GRAPP Verified in one row instead of two full
+banners. The product page says delivery is free over the minimum with Instant
+Confirm. *Correction to the earlier review:* form inputs were already forced to
+16px in `globals.css`, so iPhone Safari does not zoom into them. *Not done:* the
+Today's Market banner is still the placeholder (fixed countdown); the live tiles and
+images are still placeholders; labels were added to the delivery form only, other
+forms were not audited; the other small tap targets (cart buttons and similar) are
+unchanged; there was no screen-reader test.
 
 **Phase 3 — The never-delete rule for orders**
 - Orders, requests and sales entries are cancelled, voided or marked not

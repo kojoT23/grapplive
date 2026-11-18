@@ -29,7 +29,7 @@ function StatItem({ value, label, href }: { value: number; label: string; href: 
   return (
     <Link href={href} className="flex-1 text-center active:opacity-60 transition-opacity">
       <div className="text-[15px] font-semibold text-gl-text">{value}</div>
-      <div className="text-[9px] text-gl-text-secondary">{label}</div>
+      <div className="text-xs text-gl-text-secondary">{label}</div>
     </Link>
   );
 }
@@ -57,12 +57,12 @@ function QuickAction({
         {icon}
       </div>
       <span
-        className={`text-[9px] text-center leading-tight w-14 ${
+        className={`text-xs text-center leading-tight w-14 ${
           disabled ? "text-gl-text-muted" : "text-gl-text-secondary"
         }`}
       >
         {label}
-        {disabled && <span className="block text-[8px]">Soon</span>}
+        {disabled && <span className="block text-xs">Soon</span>}
       </span>
     </>
   );
@@ -143,7 +143,7 @@ export default function AccountPage() {
               </span>
               <IconPencil size={12} className="text-white/50 shrink-0" />
             </div>
-            <div className="text-[10px] text-white/60">
+            <div className="text-xs text-white/60">
               {activeRole === "sell" ? "Selling on GRAPPlive" : "Shopping on GRAPPlive"}
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function AccountPage() {
             <div className="text-[12px] font-semibold text-white">
               {profileStats.points} points
             </div>
-            <div className="text-[9px] text-white/80">Redeem on your next order</div>
+            <div className="text-xs text-white/80">Redeem on your next order</div>
           </div>
         </div>
         <IconChevronRight size={16} className="text-white/80" />
@@ -250,8 +250,8 @@ export default function AccountPage() {
                 className="w-24 shrink-0 transition-transform active:scale-95"
               >
                 <div className="h-20 rounded-lg mb-1 overflow-hidden gl-shimmer" />
-                <div className="text-[9px] text-gl-text truncate">{product.name}</div>
-                <div className="text-[10px] font-semibold text-gl-text">
+                <div className="text-xs text-gl-text truncate">{product.name}</div>
+                <div className="text-xs font-semibold text-gl-text">
                   GHS {product.priceGHS}
                 </div>
               </Link>
@@ -265,7 +265,7 @@ export default function AccountPage() {
           Terms/Privacy were previously only reachable from signup, with no
           way back to them once someone was past onboarding. */}
       <div className="h-px bg-gl-border mx-3 md:mx-5 mb-3" />
-      <div className="flex items-center justify-center gap-3 px-3 md:px-5 pb-4 text-[9px] text-gl-text-muted">
+      <div className="flex items-center justify-center gap-3 px-3 md:px-5 pb-4 text-xs text-gl-text-muted">
         <Link href="/legal/terms" className="active:opacity-60 transition-opacity">
           Terms of Service
         </Link>
@@ -291,7 +291,7 @@ export default function AccountPage() {
             <div className="w-40 h-40 bg-gl-bg-muted rounded-lg mx-auto mb-3 flex items-center justify-center">
               <IconQrcode size={64} className="text-gl-text-muted" />
             </div>
-            <p className="text-[9px] text-gl-text-secondary">
+            <p className="text-xs text-gl-text-secondary">
               Scan to view this profile on GRAPPlive
             </p>
           </div>

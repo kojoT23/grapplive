@@ -69,7 +69,7 @@ export function SellerReplyModal({
             <div className="w-14 h-14 rounded-full bg-gl-brand flex items-center justify-center">
               <IconMicrophone size={24} className="text-white" />
             </div>
-            <span className="text-[11px] font-semibold text-gl-text">Tap to record a reply</span>
+            <span className="text-xs font-semibold text-gl-text">Tap to record a reply</span>
           </button>
         )}
 

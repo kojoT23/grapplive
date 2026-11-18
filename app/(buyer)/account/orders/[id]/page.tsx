@@ -49,14 +49,14 @@ function RateRider({ delivery }: { delivery: Delivery }) {
   if (delivery.rating) {
     return (
       <div className="border border-gl-border rounded-lg p-3 mb-4">
-        <div className="text-[10px] font-semibold text-gl-text mb-1">YOUR RATING FOR {delivery.riderName?.toUpperCase()}</div>
+        <div className="text-xs font-semibold text-gl-text mb-1">YOUR RATING FOR {delivery.riderName?.toUpperCase()}</div>
         <div className="flex gap-0.5 text-gl-amber">
           {[1, 2, 3, 4, 5].map((n) =>
             n <= delivery.rating!.stars ? <IconStarFilled key={n} size={16} /> : <IconStar key={n} size={16} />
           )}
         </div>
         {delivery.rating.comment && (
-          <div className="text-[10px] text-gl-text-secondary mt-1">{delivery.rating.comment}</div>
+          <div className="text-xs text-gl-text-secondary mt-1">{delivery.rating.comment}</div>
         )}
       </div>
     );
@@ -70,8 +70,8 @@ function RateRider({ delivery }: { delivery: Delivery }) {
 
   return (
     <div className="border border-gl-border rounded-lg p-3 mb-4">
-      <div className="text-[11px] font-semibold text-gl-text mb-0.5">How was your delivery?</div>
-      <div className="text-[10px] text-gl-text-secondary mb-2">Rate {delivery.riderName}</div>
+      <div className="text-xs font-semibold text-gl-text mb-0.5">How was your delivery?</div>
+      <div className="text-xs text-gl-text-secondary mb-2">Rate {delivery.riderName}</div>
       <div className="flex gap-1 mb-2">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -95,7 +95,7 @@ function RateRider({ delivery }: { delivery: Delivery }) {
         placeholder="Add a note (optional)"
         className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[12px] text-gl-text outline-none mb-2 transition-colors focus:border-gl-brand"
       />
-      {error && <p className="text-[10px] text-gl-red mb-1.5">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-1.5">{error}</p>}
       <button
         onClick={handleSubmit}
         disabled={stars === 0}
@@ -122,7 +122,7 @@ function ReportProblem({ groupId }: { groupId: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full text-gl-text-secondary text-[11px] font-semibold py-2 mb-4 active:opacity-60"
+        className="w-full text-gl-text-secondary text-xs font-semibold py-2 mb-4 active:opacity-60"
       >
         Something wrong? Report a problem
       </button>
@@ -139,13 +139,13 @@ function ReportProblem({ groupId }: { groupId: string }) {
 
   return (
     <div className="border border-gl-border rounded-lg p-3 mb-4">
-      <div className="text-[11px] font-semibold text-gl-text mb-1.5">What went wrong?</div>
+      <div className="text-xs font-semibold text-gl-text mb-1.5">What went wrong?</div>
       <div className="flex flex-wrap gap-1.5 mb-2">
         {(Object.keys(disputeReasonLabels) as DisputeReason[]).map((r) => (
           <button
             key={r}
             onClick={() => setReason(r)}
-            className={`border rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+            className={`border rounded-full px-2.5 py-1 text-xs font-semibold ${
               reason === r ? "border-gl-brand text-gl-brand border-[1.5px]" : "border-gl-border text-gl-text-secondary"
             }`}
           >
@@ -161,7 +161,7 @@ function ReportProblem({ groupId }: { groupId: string }) {
         placeholder="Tell us what happened (optional)"
         className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[12px] text-gl-text outline-none mb-2 transition-colors focus:border-gl-brand"
       />
-      {error && <p className="text-[10px] text-gl-red mb-1.5">{error}</p>}
+      {error && <p className="text-xs text-gl-red mb-1.5">{error}</p>}
       <div className="flex gap-2">
         <button
           onClick={handleSubmit}
@@ -190,17 +190,17 @@ function DisputeStatus({ dispute }: { dispute: Dispute }) {
         : "GRAPPlive decided not to refund this order.";
   return (
     <div className="border border-gl-border rounded-lg p-3 mb-4">
-      <div className="text-[10px] font-semibold text-gl-text mb-0.5">
+      <div className="text-xs font-semibold text-gl-text mb-0.5">
         YOUR REPORT · {disputeReasonLabels[dispute.reason].toUpperCase()}
       </div>
-      <div className={`text-[11px] font-semibold ${dispute.status === "open" ? "text-gl-amber" : "text-gl-text"}`}>
+      <div className={`text-xs font-semibold ${dispute.status === "open" ? "text-gl-amber" : "text-gl-text"}`}>
         {outcome}
       </div>
       {dispute.resolution?.note && (
-        <div className="text-[10px] text-gl-text-secondary mt-0.5">{dispute.resolution.note}</div>
+        <div className="text-xs text-gl-text-secondary mt-0.5">{dispute.resolution.note}</div>
       )}
       {dispute.sellerResponse && (
-        <div className="text-[10px] text-gl-text-secondary mt-1">
+        <div className="text-xs text-gl-text-secondary mt-1">
           {dispute.sellerName} replied: {dispute.sellerResponse.text}
         </div>
       )}
@@ -235,8 +235,8 @@ function CancelOrder({ groupId, refundNote }: { groupId: string; refundNote: str
       >
         {confirming ? "Tap again to cancel this order" : "Cancel order"}
       </button>
-      <p className="text-[9px] text-gl-text-secondary mt-1">{refundNote}</p>
-      {error && <p className="text-[10px] text-gl-red mt-1">{error}</p>}
+      <p className="text-xs text-gl-text-secondary mt-1">{refundNote}</p>
+      {error && <p className="text-xs text-gl-red mt-1">{error}</p>}
     </div>
   );
 }
@@ -255,7 +255,7 @@ export default function BuyerOrderDetailPage() {
   if (!group) {
     return (
       <div className="px-3 md:px-5 pt-3.5">
-        <Link href="/account/orders" className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
+        <Link href="/account/orders" className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
           <IconArrowLeft size={14} /> Back
         </Link>
         <div className="text-[12px] text-gl-text-secondary">Order not found.</div>
@@ -324,7 +324,7 @@ export default function BuyerOrderDetailPage() {
 
       <div className="px-3 md:px-5">
         <div className="pb-3 border-b border-gl-bg-muted mb-3">
-          <div className="text-[10px] text-gl-text-secondary mb-2">{group.sellerName}</div>
+          <div className="text-xs text-gl-text-secondary mb-2">{group.sellerName}</div>
           {group.items.map((item) => (
             <div key={item.productId} className="flex items-center gap-2.5 mb-2">
               <div className="w-14 h-14 rounded-lg shrink-0 overflow-hidden gl-shimmer" />
@@ -337,13 +337,13 @@ export default function BuyerOrderDetailPage() {
             </div>
           ))}
           {group.deliveryFeeGHS !== undefined && (
-            <div className="flex justify-between text-[10px] text-gl-text-secondary pt-1">
+            <div className="flex justify-between text-xs text-gl-text-secondary pt-1">
               <span>Items</span>
               <span>GHS {groupTotal(group).toLocaleString("en-GH")}</span>
             </div>
           )}
           {group.deliveryFeeGHS !== undefined && (
-            <div className="flex justify-between text-[10px] text-gl-text-secondary pb-1">
+            <div className="flex justify-between text-xs text-gl-text-secondary pb-1">
               <span>Delivery</span>
               <span>
                 {(group.deliveryFeeChargedGHS ?? 0) > 0
@@ -352,17 +352,17 @@ export default function BuyerOrderDetailPage() {
               </span>
             </div>
           )}
-          <div className="text-[11px] font-semibold text-gl-text text-right">
+          <div className="text-xs font-semibold text-gl-text text-right">
             Total: GHS {groupPayable(group).toLocaleString("en-GH")}
           </div>
         </div>
 
         {group.deliverySlot && group.status !== "delivered" && group.status !== "cancelled" && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-text mb-0.5">DELIVERY DAY</div>
-            <div className="text-[11px] text-gl-text">{slotLabel(group.deliverySlot)}</div>
+            <div className="text-xs font-semibold text-gl-text mb-0.5">DELIVERY DAY</div>
+            <div className="text-xs text-gl-text">{slotLabel(group.deliverySlot)}</div>
             {delivery?.status === "scheduled" && delivery.riderName && (
-              <div className="text-[10px] text-gl-text-secondary mt-0.5">
+              <div className="text-xs text-gl-text-secondary mt-0.5">
                 {delivery.riderName} is booked to deliver it. You&apos;ll get your delivery code once they set off.
               </div>
             )}
@@ -371,24 +371,24 @@ export default function BuyerOrderDetailPage() {
 
         {deliveryDetails && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-text mb-0.5">DELIVERING TO</div>
-            <div className="text-[11px] text-gl-text">{deliveryDetails.name}</div>
+            <div className="text-xs font-semibold text-gl-text mb-0.5">DELIVERING TO</div>
+            <div className="text-xs text-gl-text">{deliveryDetails.name}</div>
             {deliveryDetails.digitalAddress && (
-              <div className="text-[11px] font-semibold text-gl-text">{deliveryDetails.digitalAddress}</div>
+              <div className="text-xs font-semibold text-gl-text">{deliveryDetails.digitalAddress}</div>
             )}
             {deliveryDetails.landmark && (
-              <div className="text-[10px] text-gl-text-secondary">{deliveryDetails.landmark}</div>
+              <div className="text-xs text-gl-text-secondary">{deliveryDetails.landmark}</div>
             )}
             {deliveryDetails.pin && (
-              <div className="text-[10px] text-gl-brand font-semibold">📍 Location shared</div>
+              <div className="text-xs text-gl-brand font-semibold">📍 Location shared</div>
             )}
           </div>
         )}
 
         {group.paymentMethod === "cash_on_delivery" && group.status !== "delivered" && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-text mb-0.5">CASH ON DELIVERY</div>
-            <div className="text-[11px] text-gl-text-secondary">
+            <div className="text-xs font-semibold text-gl-text mb-0.5">CASH ON DELIVERY</div>
+            <div className="text-xs text-gl-text-secondary">
               Pay GHS {groupPayable(group).toLocaleString("en-GH")} in cash to your rider when your order arrives.
             </div>
           </div>
@@ -396,13 +396,13 @@ export default function BuyerOrderDetailPage() {
 
         {deliveryInProgress && delivery && (
           <div className="border-[1.5px] border-gl-brand rounded-lg p-3 mb-4 bg-gl-brand-soft-bg">
-            <div className="text-[10px] font-semibold text-gl-brand-soft-text mb-1">
+            <div className="text-xs font-semibold text-gl-brand-soft-text mb-1">
               {deliveryStatusLabels[delivery.status].toUpperCase()}
             </div>
             <div className="flex items-center justify-between mb-2.5">
               <div>
                 <div className="text-[12px] font-semibold text-gl-text">{delivery.riderName}</div>
-                <div className="text-[10px] text-gl-text-secondary">
+                <div className="text-xs text-gl-text-secondary">
                   {delivery.status === "at_dropoff"
                     ? "Your rider has arrived"
                     : etaMinutesLeft === null
@@ -415,16 +415,16 @@ export default function BuyerOrderDetailPage() {
               {riderForDelivery && (
                 <a
                   href={`tel:${riderForDelivery.phone}`}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-gl-brand active:opacity-60"
+                  className="flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
                 >
                   <IconPhone size={14} /> Call rider
                 </a>
               )}
             </div>
             <div className="border-t border-gl-border pt-2.5">
-              <div className="text-[9px] text-gl-text-secondary mb-0.5">Delivery code</div>
+              <div className="text-xs text-gl-text-secondary mb-0.5">Delivery code</div>
               <div className="text-[20px] font-bold tracking-[0.3em] text-gl-text">{delivery.otp}</div>
-              <div className="text-[9px] text-gl-text-secondary mt-1">
+              <div className="text-xs text-gl-text-secondary mt-1">
                 Give this code to your rider when your order arrives — not before.
               </div>
             </div>
@@ -433,15 +433,15 @@ export default function BuyerOrderDetailPage() {
 
         {groupRefunds.map((r) => (
           <div key={r.id} className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-text mb-0.5">
+            <div className="text-xs font-semibold text-gl-text mb-0.5">
               REFUND · GHS {r.amountGHS.toLocaleString("en-GH")}
             </div>
-            <div className={`text-[11px] ${r.status === "paid" ? "text-gl-green" : "text-gl-amber"} font-semibold`}>
+            <div className={`text-xs ${r.status === "paid" ? "text-gl-green" : "text-gl-amber"} font-semibold`}>
               {r.status === "paid"
                 ? `Sent by ${r.paidBy === "staff" ? "GRAPPlive" : r.sellerName}`
                 : `Waiting for ${r.owner === "seller" ? r.sellerName : "GRAPPlive"} to send it`}
             </div>
-            <div className="text-[10px] text-gl-text-secondary mt-0.5">{r.reason}</div>
+            <div className="text-xs text-gl-text-secondary mt-0.5">{r.reason}</div>
           </div>
         ))}
 
@@ -452,9 +452,9 @@ export default function BuyerOrderDetailPage() {
 
         {delivery?.status === "returning" && delivery.failureReason && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-amber mb-0.5">DELIVERY ATTEMPT FAILED</div>
-            <div className="text-[11px] text-gl-text">{failureReasonLabels[delivery.failureReason]}</div>
-            <div className="text-[10px] text-gl-text-secondary">
+            <div className="text-xs font-semibold text-gl-amber mb-0.5">DELIVERY ATTEMPT FAILED</div>
+            <div className="text-xs text-gl-text">{failureReasonLabels[delivery.failureReason]}</div>
+            <div className="text-xs text-gl-text-secondary">
               Your rider is taking the order back to the seller, who will arrange next steps with you.
             </div>
           </div>
@@ -464,22 +464,22 @@ export default function BuyerOrderDetailPage() {
           (delivery?.status === "failed" || delivery?.status === "returned") &&
           delivery.failureReason && (
             <div className="border border-gl-border rounded-lg p-3 mb-4">
-              <div className="text-[10px] font-semibold text-gl-amber mb-0.5">DELIVERY ATTEMPT FAILED</div>
-              <div className="text-[11px] text-gl-text">{failureReasonLabels[delivery.failureReason]}</div>
-              <div className="text-[10px] text-gl-text-secondary">The seller has been told and will arrange next steps.</div>
+              <div className="text-xs font-semibold text-gl-amber mb-0.5">DELIVERY ATTEMPT FAILED</div>
+              <div className="text-xs text-gl-text">{failureReasonLabels[delivery.failureReason]}</div>
+              <div className="text-xs text-gl-text-secondary">The seller has been told and will arrange next steps.</div>
             </div>
           )}
 
         {group.status === "cancelled" && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
-            <div className="text-[10px] font-semibold text-gl-text-secondary mb-0.5">ORDER CANCELLED</div>
-            <div className="text-[10px] text-gl-text-secondary">You cancelled this order. Nothing was charged.</div>
+            <div className="text-xs font-semibold text-gl-text-secondary mb-0.5">ORDER CANCELLED</div>
+            <div className="text-xs text-gl-text-secondary">You cancelled this order. Nothing was charged.</div>
           </div>
         )}
 
         {canCancel && <CancelOrder groupId={group.id} refundNote={refundNote} />}
 
-        <h2 className="text-[11px] font-semibold text-gl-text mb-2.5">Tracking</h2>
+        <h2 className="text-xs font-semibold text-gl-text mb-2.5">Tracking</h2>
         <div>
           {timeline.map((step, i) => (
             <div key={step.status} className="flex gap-2.5">
@@ -494,11 +494,11 @@ export default function BuyerOrderDetailPage() {
                 )}
               </div>
               <div className="pb-4">
-                <div className={`text-[11px] ${step.completed ? "text-gl-text font-semibold" : "text-gl-text-secondary"}`}>
+                <div className={`text-xs ${step.completed ? "text-gl-text font-semibold" : "text-gl-text-secondary"}`}>
                   {step.label}
                 </div>
                 {step.timestamp && (
-                  <div className="text-[9px] text-gl-text-secondary">{step.timestamp}</div>
+                  <div className="text-xs text-gl-text-secondary">{step.timestamp}</div>
                 )}
               </div>
             </div>

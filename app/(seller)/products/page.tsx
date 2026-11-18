@@ -39,10 +39,10 @@ function ProductRow({ product }: { product: CatalogProduct }) {
     >
       <div className="w-[34px] h-[34px] bg-gl-bg-placeholder rounded-md shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="text-[10px] text-gl-text truncate">{product.name}</div>
-        <div className="text-[9px] text-gl-text-secondary truncate">{detailLine}</div>
+        <div className="text-xs text-gl-text truncate">{product.name}</div>
+        <div className="text-xs text-gl-text-secondary truncate">{detailLine}</div>
       </div>
-      <span className={`text-[8px] px-1.5 py-0.5 rounded ${style.bg} ${style.text} shrink-0`}>
+      <span className={`text-xs px-1.5 py-0.5 rounded ${style.bg} ${style.text} shrink-0`}>
         {style.label}
       </span>
     </Link>
@@ -76,7 +76,7 @@ export default function ProductsPage() {
         <h1 className="text-[14px] font-semibold text-gl-text">Products</h1>
         <Link
           href="/products/new"
-          className="bg-gl-brand text-white rounded-md px-2.5 py-1.5 text-[10px] font-semibold flex items-center gap-1 transition-opacity active:opacity-80"
+          className="bg-gl-brand text-white rounded-md px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 transition-opacity active:opacity-80"
         >
           <IconPlus size={12} />
           Add
@@ -90,13 +90,13 @@ export default function ProductsPage() {
           placeholder="Search products"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="bg-transparent text-[10px] text-gl-text placeholder:text-gl-text-secondary outline-none flex-1"
+          className="bg-transparent text-xs text-gl-text placeholder:text-gl-text-secondary outline-none flex-1"
         />
       </div>
 
       <div className="px-3 md:px-5">
         {filtered.length === 0 ? (
-          <div className="py-8 text-center text-[11px] text-gl-text-secondary">
+          <div className="py-8 text-center text-xs text-gl-text-secondary">
             {query ? `No products match "${query}"` : "No products yet."}
           </div>
         ) : (

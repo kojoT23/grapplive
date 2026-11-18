@@ -94,7 +94,7 @@ export default function RiderActivePage() {
     return shell(
       <div className="mx-3 md:mx-5 border-[1.5px] border-gl-green rounded-lg px-4 py-6 text-center">
         <div className="text-[13px] font-semibold text-gl-text mb-1">Delivered ✓</div>
-        <div className="text-[11px] text-gl-text-secondary mb-4">
+        <div className="text-xs text-gl-text-secondary mb-4">
           You earned GHS {riderPayFor(finished)} for this delivery.
         </div>
         <Link
@@ -111,8 +111,8 @@ export default function RiderActivePage() {
     return shell(
       <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center">
         <div className="text-[12px] font-semibold text-gl-text mb-1">No active delivery</div>
-        <div className="text-[10px] text-gl-text-secondary mb-3">Accept a request to start one.</div>
-        <Link href="/rider" className="text-[11px] font-semibold text-gl-brand active:opacity-60">
+        <div className="text-xs text-gl-text-secondary mb-3">Accept a request to start one.</div>
+        <Link href="/rider" className="text-xs font-semibold text-gl-brand active:opacity-60">
           Go to jobs
         </Link>
       </div>
@@ -159,19 +159,19 @@ export default function RiderActivePage() {
   return shell(
     <>
       <div className="mx-3 md:mx-5 mb-3 border-[1.5px] border-gl-brand rounded-lg px-3 py-2.5 bg-gl-brand-soft-bg">
-        <div className="text-[9px] text-gl-brand-soft-text mb-0.5">NEXT</div>
+        <div className="text-xs text-gl-brand-soft-text mb-0.5">NEXT</div>
         <div className="text-[13px] font-semibold text-gl-text">{stepTitle[active.status]}</div>
       </div>
 
       <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
-        <div className="text-[9px] text-gl-text-secondary mb-0.5">Pickup · {active.pickupKm} km</div>
+        <div className="text-xs text-gl-text-secondary mb-0.5">Pickup · {active.pickupKm} km</div>
         <div className="text-[12px] font-semibold text-gl-text">{active.sellerName}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">{active.pickupArea}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">{active.pickupArea}</div>
         <a
           href={mapsLink(`${active.sellerName} ${active.pickupArea}`)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-gl-brand active:opacity-60"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
         >
           <IconNavigation size={14} /> Navigate
         </a>
@@ -180,11 +180,11 @@ export default function RiderActivePage() {
       {active.status !== "returning" && (
         <>
       <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
-        <div className="text-[9px] text-gl-text-secondary mb-0.5">Drop-off · {active.dropoffKm} km</div>
+        <div className="text-xs text-gl-text-secondary mb-0.5">Drop-off · {active.dropoffKm} km</div>
         {active.customerName && (
           <div className="text-[12px] font-semibold text-gl-text">{active.customerName}</div>
         )}
-        <div className="text-[11px] text-gl-text">{active.dropoffArea}</div>
+        <div className="text-xs text-gl-text">{active.dropoffArea}</div>
         {active.digitalAddress && (
           <div className="flex items-center gap-2 mt-1">
             <span className="text-[13px] font-bold tracking-wide text-gl-text">{active.digitalAddress}</span>
@@ -193,26 +193,26 @@ export default function RiderActivePage() {
                 navigator.clipboard?.writeText(active.digitalAddress ?? "");
                 setCopied(true);
               }}
-              className="text-[10px] font-semibold text-gl-brand active:opacity-60"
+              className="text-xs font-semibold text-gl-brand active:opacity-60"
             >
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
         )}
         {active.landmark && (
-          <div className="text-[11px] text-gl-text mt-1">{active.landmark}</div>
+          <div className="text-xs text-gl-text mt-1">{active.landmark}</div>
         )}
         {isValidPin(active.pin) && (
-          <div className="text-[10px] text-gl-text-secondary mt-1">
+          <div className="text-xs text-gl-text-secondary mt-1">
             📍 Customer shared their location (within {active.pin.accuracyM} m)
           </div>
         )}
         {!active.digitalAddress && !active.landmark && !isValidPin(active.pin) && (
-          <div className="text-[10px] text-gl-amber mt-1">
+          <div className="text-xs text-gl-amber mt-1">
             No address details on this order — call the customer to find them.
           </div>
         )}
-        <div className="text-[10px] text-gl-text-secondary mt-1 mb-2">
+        <div className="text-xs text-gl-text-secondary mt-1 mb-2">
           {active.customerPhone || "No customer phone on this order"}
         </div>
         <div className="flex gap-4">
@@ -224,7 +224,7 @@ export default function RiderActivePage() {
             }
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-gl-brand active:opacity-60"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
           >
             <IconNavigation size={14} /> Navigate
           </a>
@@ -232,7 +232,7 @@ export default function RiderActivePage() {
             <>
               <a
                 href={`tel:${active.customerPhone}`}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-gl-brand active:opacity-60"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
               >
                 <IconPhone size={14} /> Call
               </a>
@@ -240,7 +240,7 @@ export default function RiderActivePage() {
                 href={whatsappLink(active.customerPhone)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] font-semibold text-gl-brand active:opacity-60"
+                className="text-xs font-semibold text-gl-brand active:opacity-60"
               >
                 WhatsApp
               </a>
@@ -249,17 +249,17 @@ export default function RiderActivePage() {
         </div>
       </div>
 
-      <div className="mx-3 md:mx-5 mb-3 flex items-center justify-between text-[11px]">
+      <div className="mx-3 md:mx-5 mb-3 flex items-center justify-between text-xs">
         <span className="text-gl-text-secondary">You earn</span>
         <span className="font-semibold text-gl-text">GHS {riderPayFor(active)}</span>
       </div>
       {active.codAmountGHS > 0 && (
-        <div className="mx-3 md:mx-5 mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-gl-amber">
+        <div className="mx-3 md:mx-5 mb-3 flex items-center gap-1.5 text-xs font-semibold text-gl-amber">
           <IconCash size={14} /> Collect GHS {active.codAmountGHS} in cash from the customer
         </div>
       )}
       {active.codAmountGHS > 0 && active.feePaidInCash && (
-        <div className="mx-3 md:mx-5 mb-3 text-[10px] text-gl-text-secondary">
+        <div className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">
           That includes the GHS {active.feeGHS} delivery fee — keep it. GHS {riderPayFor(active)} is your pay;
           GRAPPlive&apos;s GHS {active.feeGHS - riderPayFor(active)} share comes off your next cash-out. You hand
           GHS {active.codAmountGHS - active.feeGHS} over to the seller.
@@ -271,7 +271,7 @@ export default function RiderActivePage() {
 
       {active.status === "returning" ? (
         <div className="mx-3 md:mx-5">
-          <p className="text-[10px] text-gl-text-secondary mb-2">
+          <p className="text-xs text-gl-text-secondary mb-2">
             The delivery didn&apos;t go through
             {active.failureReason ? ` (${failureReasonLabels[active.failureReason]})` : ""}. Take the parcel back to{" "}
             {active.sellerName}, then tell us once you&apos;ve handed it over. You&apos;ll be paid half the delivery
@@ -286,7 +286,7 @@ export default function RiderActivePage() {
         </div>
       ) : active.status === "at_dropoff" ? (
         <div className="mx-3 md:mx-5">
-          <label className="text-[10px] text-gl-text-secondary mb-1.5 block">
+          <label className="text-xs text-gl-text-secondary mb-1.5 block">
             Ask the customer for their 4-digit delivery code
           </label>
           <input
@@ -302,7 +302,7 @@ export default function RiderActivePage() {
             placeholder="• • • •"
             className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[18px] tracking-[0.4em] text-center text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand disabled:opacity-50"
           />
-          {otpError && <p className="text-[10px] text-gl-red mb-2">{otpError}</p>}
+          {otpError && <p className="text-xs text-gl-red mb-2">{otpError}</p>}
           <button
             onClick={handleConfirm}
             disabled={otp.length !== 4 || locked}
@@ -328,7 +328,7 @@ export default function RiderActivePage() {
         <div className="mx-3 md:mx-5 mt-3">
           {showFailure ? (
             <div className="border border-gl-border rounded-lg p-3">
-              <div className="text-[11px] font-semibold text-gl-text mb-2">What went wrong?</div>
+              <div className="text-xs font-semibold text-gl-text mb-2">What went wrong?</div>
               {failureReasons.map((reason) => (
                 <button
                   key={reason}
@@ -340,7 +340,7 @@ export default function RiderActivePage() {
               ))}
               <button
                 onClick={() => setShowFailure(false)}
-                className="w-full text-center text-[11px] text-gl-text-secondary pt-2.5 active:opacity-60"
+                className="w-full text-center text-xs text-gl-text-secondary pt-2.5 active:opacity-60"
               >
                 Cancel
               </button>
@@ -360,7 +360,7 @@ export default function RiderActivePage() {
         <div className="mx-3 md:mx-5 mt-1">
           <button
             onClick={handleRelease}
-            className="w-full text-gl-text-secondary text-[11px] font-semibold py-2 active:opacity-60"
+            className="w-full text-gl-text-secondary text-xs font-semibold py-2 active:opacity-60"
           >
             {confirmingRelease ? "Tap again to hand this job back" : "Hand this job back"}
           </button>

@@ -11,9 +11,9 @@ export default function PrivacyPage() {
         <h1 className="text-[14px] font-semibold text-gl-text">Privacy Policy</h1>
       </div>
 
-      <p className="text-[9px] text-gl-text-muted mb-5">Last updated: September 2026</p>
+      <p className="text-xs text-gl-text-muted mb-5">Last updated: September 2026</p>
 
-      <div className="flex flex-col gap-4 text-[11px] text-gl-text-secondary leading-relaxed">
+      <div className="flex flex-col gap-4 text-xs text-gl-text-secondary leading-relaxed">
         <div>
           <h2 className="text-[12px] font-semibold text-gl-text mb-1">1. Information we collect</h2>
           <p>

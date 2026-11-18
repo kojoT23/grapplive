@@ -67,10 +67,10 @@ export function WatchAndShopCard({
 
       <div className="p-2">
         <Link href={`${linkBase}/${product.id}`}>
-          <div className="text-[10px] text-gl-text leading-snug line-clamp-2 mb-1.5">{product.name}</div>
+          <div className="text-xs text-gl-text leading-snug line-clamp-2 mb-1.5">{product.name}</div>
         </Link>
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-gl-text">GHS {product.priceGHS}</span>
+          <span className="text-xs font-bold text-gl-text">GHS {product.priceGHS}</span>
           <div className="flex items-center gap-1.5">
             <button
               onClick={handleToggleWishlist}

@@ -52,11 +52,11 @@ export function DealsCountdown() {
     // the real countdown appears.
     return (
       <div className="flex items-center gap-1 invisible" aria-hidden="true">
-        <span className="bg-gl-text text-white text-[10px] font-bold px-1.5 py-0.5 rounded">00</span>
-        <span className="text-[10px] font-bold text-gl-text">:</span>
-        <span className="bg-gl-text text-white text-[10px] font-bold px-1.5 py-0.5 rounded">00</span>
-        <span className="text-[10px] font-bold text-gl-text">:</span>
-        <span className="bg-gl-text text-white text-[10px] font-bold px-1.5 py-0.5 rounded">00</span>
+        <span className="bg-gl-text text-white text-xs font-bold px-1.5 py-0.5 rounded">00</span>
+        <span className="text-xs font-bold text-gl-text">:</span>
+        <span className="bg-gl-text text-white text-xs font-bold px-1.5 py-0.5 rounded">00</span>
+        <span className="text-xs font-bold text-gl-text">:</span>
+        <span className="bg-gl-text text-white text-xs font-bold px-1.5 py-0.5 rounded">00</span>
       </div>
     );
   }
@@ -67,10 +67,10 @@ export function DealsCountdown() {
     <div className="flex items-center gap-1">
       {[countdown.hrs, countdown.mins, countdown.secs].map((unit, i) => (
         <span key={i} className="flex items-center gap-1">
-          <span className="bg-gl-text text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span className="bg-gl-text text-white text-xs font-bold px-1.5 py-0.5 rounded">
             {unit}
           </span>
-          {i < 2 && <span className="text-[10px] font-bold text-gl-text">:</span>}
+          {i < 2 && <span className="text-xs font-bold text-gl-text">:</span>}
         </span>
       ))}
     </div>

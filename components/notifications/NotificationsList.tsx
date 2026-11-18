@@ -53,7 +53,7 @@ export function NotificationsList({
         {unread > 0 && (
           <button
             onClick={() => markAllRead(recipient)}
-            className="text-[11px] font-semibold text-gl-brand active:opacity-60"
+            className="text-xs font-semibold text-gl-brand active:opacity-60"
           >
             Mark all read
           </button>
@@ -65,7 +65,7 @@ export function NotificationsList({
       ) : mine.length === 0 ? (
         <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-10 text-center">
           <div className="text-[12px] font-semibold text-gl-text mb-1">Nothing yet</div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs text-gl-text-secondary">
             Updates about your orders, deliveries and cash show up here.
           </div>
         </div>
@@ -88,9 +88,9 @@ export function NotificationsList({
             <span className="flex-1">
               <span className="flex justify-between gap-2">
                 <span className="text-[12px] font-semibold text-gl-text">{n.title}</span>
-                <span className="text-[9px] text-gl-text-secondary shrink-0">{timeAgo(n.createdAt, nowMs)}</span>
+                <span className="text-xs text-gl-text-secondary shrink-0">{timeAgo(n.createdAt, nowMs)}</span>
               </span>
-              <span className="block text-[11px] text-gl-text-secondary mt-0.5">{n.body}</span>
+              <span className="block text-xs text-gl-text-secondary mt-0.5">{n.body}</span>
             </span>
           </button>
         ))

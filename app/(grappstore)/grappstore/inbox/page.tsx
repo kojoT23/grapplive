@@ -49,8 +49,8 @@ export default function GrappStoreInboxPage() {
           <IconHeadset size={18} className="text-white" />
         </div>
         <div>
-          <div className="text-[11px] font-semibold text-gl-text">Need help with an order?</div>
-          <div className="text-[10px] text-gl-text-secondary">
+          <div className="text-xs font-semibold text-gl-text">Need help with an order?</div>
+          <div className="text-xs text-gl-text-secondary">
             Check your order status first — most questions are answered there.
           </div>
         </div>
@@ -75,14 +75,14 @@ export default function GrappStoreInboxPage() {
                 onClick={() => setOpenIndex(isOpen ? null : i)}
                 className="w-full flex items-center justify-between gap-2 py-3 text-left"
               >
-                <span className="text-[11px] font-medium text-gl-text">{faq.question}</span>
+                <span className="text-xs font-medium text-gl-text">{faq.question}</span>
                 <IconChevronDown
                   size={14}
                   className={`text-gl-text-secondary shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
               {isOpen && (
-                <p className="text-[10px] text-gl-text-secondary leading-relaxed pb-3">
+                <p className="text-xs text-gl-text-secondary leading-relaxed pb-3">
                   {faq.answer}
                 </p>
               )}

@@ -80,7 +80,7 @@ export default function NewProductPage() {
       </div>
 
       <label className="block mb-3">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Product name</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Product name</span>
         <input
           type="text"
           value={name}
@@ -94,7 +94,7 @@ export default function NewProductPage() {
 
       <div className="flex gap-2.5 mb-3">
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
           <input
             type="number"
             value={priceGHS}
@@ -104,7 +104,7 @@ export default function NewProductPage() {
           />
         </label>
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Stock</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Stock</span>
           <input
             type="number"
             value={stock}
@@ -116,13 +116,13 @@ export default function NewProductPage() {
       </div>
 
       <div className="mb-6">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
         <div className="flex gap-2">
           {statusOptions.map((opt) => (
             <button
               key={opt.value}
               onClick={() => setStatus(opt.value)}
-              className={`flex-1 text-[11px] font-semibold py-2 rounded-lg border transition-colors ${
+              className={`flex-1 text-xs font-semibold py-2 rounded-lg border transition-colors ${
                 status === opt.value
                   ? "bg-gl-brand text-white border-gl-brand"
                   : "bg-white text-gl-text-secondary border-gl-border-strong"
@@ -135,7 +135,7 @@ export default function NewProductPage() {
       </div>
 
       <label className="block mb-6">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Category</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Category</span>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ProductCategory)}

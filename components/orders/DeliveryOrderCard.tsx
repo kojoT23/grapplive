@@ -93,16 +93,16 @@ export function DeliveryOrderCard({
       className={`mx-3 md:mx-5 mb-2 border rounded-lg p-3 ${warn ? "border-gl-amber" : "border-gl-border"} ${flashClass}`}
     >
       <div className="flex justify-between mb-1">
-        <span className={`text-[10px] font-semibold ${warn ? "text-gl-amber" : "text-gl-brand"}`}>{heading}</span>
+        <span className={`text-xs font-semibold ${warn ? "text-gl-amber" : "text-gl-brand"}`}>{heading}</span>
       </div>
-      <div className="text-[11px] text-gl-text mb-0.5">{items}</div>
-      <div className="text-[10px] text-gl-text-secondary">GHS {total.toLocaleString("en-GH")}</div>
-      <div className="text-[10px] text-gl-text-secondary mt-1">{detail}</div>
+      <div className="text-xs text-gl-text mb-0.5">{items}</div>
+      <div className="text-xs text-gl-text-secondary">GHS {total.toLocaleString("en-GH")}</div>
+      <div className="text-xs text-gl-text-secondary mt-1">{detail}</div>
 
       {delivery?.status === "offered" && (
         <button
           onClick={() => reofferDelivery(delivery.id)}
-          className="mt-2 w-full border border-gl-brand text-gl-brand rounded-lg py-2 text-[11px] font-semibold active:bg-gl-brand-soft-bg transition-colors"
+          className="mt-2 w-full border border-gl-brand text-gl-brand rounded-lg py-2 text-xs font-semibold active:bg-gl-brand-soft-bg transition-colors"
         >
           Send the request again
         </button>
@@ -111,7 +111,7 @@ export function DeliveryOrderCard({
       {returnedUnconfirmed && delivery && (
         <button
           onClick={() => confirmParcelReceived(delivery.id, actingSellerId)}
-          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-[11px] font-semibold active:opacity-90"
+          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-xs font-semibold active:opacity-90"
         >
           I received the parcel
         </button>
@@ -120,7 +120,7 @@ export function DeliveryOrderCard({
       {needsRetry && canRequestAgain(delivery) && (
         <button
           onClick={() => onRequestDelivery(group.id)}
-          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-[11px] font-semibold active:opacity-90"
+          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-xs font-semibold active:opacity-90"
         >
           Request delivery again
         </button>
@@ -132,7 +132,7 @@ export function DeliveryOrderCard({
             if (confirmingCancel) cancelDelivery(delivery.id, actingSellerId);
             else setConfirmingCancel(true);
           }}
-          className="mt-2 w-full text-gl-red text-[11px] font-semibold py-1.5 active:opacity-60"
+          className="mt-2 w-full text-gl-red text-xs font-semibold py-1.5 active:opacity-60"
         >
           {confirmingCancel
             ? "Tap again to cancel the delivery"
@@ -150,9 +150,9 @@ export function CancelledOrderCard({ group, flashClass }: { group: FlatOrderGrou
   const items = group.items.map((i) => `${i.itemName} × ${i.quantity}`).join(", ");
   return (
     <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 opacity-70 ${flashClass}`}>
-      <div className="text-[10px] font-semibold text-gl-text-secondary mb-1">CANCELLED</div>
-      <div className="text-[11px] text-gl-text mb-0.5">{items}</div>
-      <div className="text-[10px] text-gl-text-secondary">Cancelled by the buyer — nothing to pack.</div>
+      <div className="text-xs font-semibold text-gl-text-secondary mb-1">CANCELLED</div>
+      <div className="text-xs text-gl-text mb-0.5">{items}</div>
+      <div className="text-xs text-gl-text-secondary">Cancelled by the buyer — nothing to pack.</div>
     </div>
   );
 }

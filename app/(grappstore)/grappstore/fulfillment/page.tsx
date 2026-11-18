@@ -67,14 +67,14 @@ function FulfillmentCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-green">PAID · READY TO PACK</span>
-          <span className="text-[9px] text-gl-text-secondary">Order #{group.orderId}</span>
+          <span className="text-xs font-semibold text-gl-green">PAID · READY TO PACK</span>
+          <span className="text-xs text-gl-text-secondary">Order #{group.orderId}</span>
         </div>
-        <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">{formatGHS(total)}</div>
+        <div className="text-xs text-gl-text mb-0.5">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">{formatGHS(total)}</div>
         <button
           onClick={() => onRequestDelivery(group.id)}
-          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-[10px] font-semibold transition-colors active:bg-gl-bg-muted"
+          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-xs font-semibold transition-colors active:bg-gl-bg-muted"
         >
           Request delivery
         </button>
@@ -86,16 +86,16 @@ function FulfillmentCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-amber">PREPARING</span>
-          <span className="text-[9px] text-gl-text-secondary">Order #{group.orderId}</span>
+          <span className="text-xs font-semibold text-gl-amber">PREPARING</span>
+          <span className="text-xs text-gl-text-secondary">Order #{group.orderId}</span>
         </div>
-        <div className="text-[11px] text-gl-text">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary">
+        <div className="text-xs text-gl-text">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary">
           {formatGHS(total)} · Ready for a rider
         </div>
         <button
           onClick={() => onRequestDelivery(group.id)}
-          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-[11px] font-semibold active:opacity-90"
+          className="mt-2 w-full bg-gl-brand text-white rounded-lg py-2 text-xs font-semibold active:opacity-90"
         >
           Request delivery
         </button>
@@ -107,18 +107,18 @@ function FulfillmentCard({
     return (
       <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 ${flashClass}`}>
         <div className="flex justify-between mb-1">
-          <span className="text-[10px] font-semibold text-gl-text-secondary">OUT FOR DELIVERY</span>
-          <span className="text-[9px] text-gl-text-secondary">Order #{group.orderId}</span>
+          <span className="text-xs font-semibold text-gl-text-secondary">OUT FOR DELIVERY</span>
+          <span className="text-xs text-gl-text-secondary">Order #{group.orderId}</span>
         </div>
-        <div className="text-[11px] text-gl-text mb-0.5">{itemsSummary(group)}</div>
-        <div className="text-[10px] text-gl-text-secondary mb-2">
+        <div className="text-xs text-gl-text mb-0.5">{itemsSummary(group)}</div>
+        <div className="text-xs text-gl-text-secondary mb-2">
           {formatGHS(total)}
           {group.riderName ? ` · Rider: ${group.riderName}` : ""}
           {group.etaMinutes ? ` · ETA ${group.etaMinutes} min` : ""}
         </div>
         <button
           onClick={() => onMarkDelivered(group.id)}
-          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-[10px] font-semibold transition-colors active:bg-gl-bg-muted"
+          className="w-full bg-white text-gl-text border border-gl-border-strong rounded-md py-2 text-xs font-semibold transition-colors active:bg-gl-bg-muted"
         >
           Mark as delivered
         </button>
@@ -129,11 +129,11 @@ function FulfillmentCard({
   return (
     <div className={`mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3 opacity-70 ${flashClass}`}>
       <div className="flex justify-between mb-1">
-        <span className="text-[10px] font-semibold text-gl-text-secondary">DELIVERED</span>
-        <span className="text-[9px] text-gl-text-secondary">Order #{group.orderId}</span>
+        <span className="text-xs font-semibold text-gl-text-secondary">DELIVERED</span>
+        <span className="text-xs text-gl-text-secondary">Order #{group.orderId}</span>
       </div>
-      <div className="text-[11px] text-gl-text">{itemsSummary(group)}</div>
-      <div className="text-[10px] text-gl-text-secondary">{formatGHS(total)}</div>
+      <div className="text-xs text-gl-text">{itemsSummary(group)}</div>
+      <div className="text-xs text-gl-text-secondary">{formatGHS(total)}</div>
     </div>
   );
 }
@@ -201,7 +201,7 @@ export default function GrappStoreFulfillmentPage() {
           <IconPlus size={16} className="text-gl-text" />
         </Link>
       </div>
-      <p className="px-3 md:px-5 pb-2.5 text-[10px] text-gl-text-secondary">
+      <p className="px-3 md:px-5 pb-2.5 text-xs text-gl-text-secondary">
         Internal ops view — GRAPPlive fulfills these directly, no seller confirmation needed.
       </p>
 
@@ -212,7 +212,7 @@ export default function GrappStoreFulfillmentPage() {
           <button
             key={tab.key}
             onClick={() => setActiveFilter(tab.key)}
-            className={`text-[9px] font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            className={`text-xs font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors ${
               activeFilter === tab.key
                 ? "bg-gl-brand text-white"
                 : "bg-gl-bg-muted text-gl-text-secondary active:bg-gl-border"
@@ -224,7 +224,7 @@ export default function GrappStoreFulfillmentPage() {
       </div>
 
       {filteredGroups.length === 0 ? (
-        <div className="px-3 md:px-5 py-8 text-center text-[11px] text-gl-text-secondary">
+        <div className="px-3 md:px-5 py-8 text-center text-xs text-gl-text-secondary">
           Nothing here right now.
         </div>
       ) : (

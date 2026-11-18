@@ -85,7 +85,7 @@ export default function EditProductPage() {
   if (!product) {
     return (
       <div className="px-3 md:px-5 pt-3.5">
-        <Link href="/products" className="flex items-center gap-1 text-[11px] text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
+        <Link href="/products" className="flex items-center gap-1 text-xs text-gl-text-secondary mb-4 active:opacity-60 transition-opacity">
           <IconArrowLeft size={14} /> Back
         </Link>
         <div className="text-[12px] text-gl-text-secondary">Product not found.</div>
@@ -142,7 +142,7 @@ export default function EditProductPage() {
       </div>
 
       <label className="block mb-3">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Product name</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Product name</span>
         <input
           type="text"
           value={name}
@@ -155,7 +155,7 @@ export default function EditProductPage() {
 
       <div className="flex gap-2.5 mb-3">
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Price (GHS)</span>
           <input
             type="number"
             value={priceGHS}
@@ -164,7 +164,7 @@ export default function EditProductPage() {
           />
         </label>
         <label className="flex-1 block">
-          <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Stock</span>
+          <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Stock</span>
           <input
             type="number"
             value={stock}
@@ -175,13 +175,13 @@ export default function EditProductPage() {
       </div>
 
       <div className="mb-6">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1.5 block">Status</span>
         <div className="grid grid-cols-2 gap-2">
           {statusOptions.map((opt) => (
             <button
               key={opt.value}
               onClick={() => setStatus(opt.value)}
-              className={`text-[11px] font-semibold py-2 rounded-lg border transition-colors ${
+              className={`text-xs font-semibold py-2 rounded-lg border transition-colors ${
                 status === opt.value
                   ? "bg-gl-brand text-white border-gl-brand"
                   : "bg-white text-gl-text-secondary border-gl-border-strong"
@@ -194,7 +194,7 @@ export default function EditProductPage() {
       </div>
 
       <label className="block mb-6">
-        <span className="text-[10px] font-semibold text-gl-text-secondary mb-1 block">Category</span>
+        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Category</span>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ProductCategory)}
@@ -222,7 +222,7 @@ export default function EditProductPage() {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-end md:items-center justify-center">
           <div className="w-full max-w-[480px] md:max-w-[360px] bg-white rounded-t-2xl md:rounded-2xl p-5 pb-6">
             <h2 className="text-[13px] font-semibold text-gl-text mb-1.5">Delete this product?</h2>
-            <p className="text-[11px] text-gl-text-secondary mb-4">
+            <p className="text-xs text-gl-text-secondary mb-4">
               This can&apos;t be undone. Buyers will no longer be able to find this listing.
             </p>
             <div className="flex gap-2">

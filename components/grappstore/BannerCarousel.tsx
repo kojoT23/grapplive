@@ -121,7 +121,7 @@ export function BannerCarousel() {
               <div className="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-white/10" />
               <div className="absolute -bottom-10 -right-3 w-28 h-28 rounded-full bg-white/10" />
               <div className="relative">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/90 mb-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white/90 mb-2">
                   <Icon size={14} className="fill-white" />
                   {slide.eyebrow}
                 </div>
