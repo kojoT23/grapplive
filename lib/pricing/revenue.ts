@@ -13,7 +13,7 @@ import type { Refund } from "@/lib/mock-data/refunds";
 //   - Instant Confirm charge: the buyer's service charge, counted once per order
 //                          that has a delivered, unrefunded part.
 // Only delivered orders count (cancelled and failed ones earn nothing), a
-// refunded order counts for nothing, and GrappStore sales are GRAPPlive's own
+// refunded or voided order counts for nothing, and GrappStore sales are GRAPPlive's own
 // merchandise, not marketplace revenue. Orders delivered before these were
 // recorded carry no stamps and are left out.
 
@@ -41,7 +41,7 @@ export function revenueSummary(orders: Order[], refunds: Refund[], since = 0): R
     for (const g of flattenGroups([order])) {
       if (g.status !== "delivered" || g.deliveredAt === undefined) continue;
       if (g.sellerId === "grapplive-official" || g.paymentMethod === "grapplive_fulfilled") continue;
-      if (refunded.has(g.id)) continue;
+      if (refunded.has(g.id) || g.voided) continue;
       if (g.deliveredAt < since) continue;
       delivered += 1;
       commission += g.commissionGHS ?? 0;

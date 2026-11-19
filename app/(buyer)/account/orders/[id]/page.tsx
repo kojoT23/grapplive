@@ -318,6 +318,15 @@ export default function BuyerOrderDetailPage() {
         <h1 className="text-[14px] font-semibold text-gl-text">Order details</h1>
       </div>
 
+      {group.voided && (
+        <div className="mx-3 md:mx-5 mb-3 border border-gl-red rounded-lg p-3" role="status">
+          <h2 className="text-xs font-semibold text-gl-text mb-0.5">GRAPPlive voided this order</h2>
+          <p className="text-xs text-gl-text-secondary">
+            {group.voided.reason}. If you paid, GRAPPlive will refund you.
+          </p>
+        </div>
+      )}
+
       {group.paymentMethod === "direct_momo" && group.status === "awaiting_confirmation" && (
         <DirectMomoPayCard group={group} />
       )}

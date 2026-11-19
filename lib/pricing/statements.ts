@@ -12,8 +12,8 @@ import type { Refund } from "@/lib/mock-data/refunds";
 //   - Direct MoMo and cash on delivery: the seller already has the money, so
 //     the commission is OWED to GRAPPlive (it comes off their balance, and
 //     carries over until their earnings cover it).
-// An order with a refund (cancelled after the fact or a dispute upheld) earns
-// no commission and moves nothing. GrappStore sales are GRAPPlive's own, and
+// An order with a refund (cancelled after the fact or a dispute upheld), or one
+// staff voided, earns no commission and moves nothing. GrappStore sales are GRAPPlive's own, and
 // orders delivered before commissions existed have no stamp — neither appears.
 
 export type MoneyHolder = "grapplive" | "seller";
@@ -25,7 +25,8 @@ export type StatementLine = {
   paymentMethod: PaymentMethod;
   itemsGHS: number;
   commissionGHS: number;
-  refunded: boolean;
+  refunded: boolean; // refunded, or voided by staff: either way it counts for nothing
+  voided: boolean;
   heldBy: MoneyHolder;
   // What this line does to the seller's available balance, in GHS.
   balanceEffectGHS: number;
@@ -47,7 +48,8 @@ export function statementLines(orders: Order[], sellerId: string, refunds: Refun
     const heldBy = moneyHolderFor(g.paymentMethod);
     if (heldBy === null) continue;
     const itemsGHS = groupTotal(g);
-    const wasRefunded = refunded.has(g.id);
+    const wasVoided = Boolean(g.voided);
+    const wasRefunded = refunded.has(g.id) || wasVoided;
     const commissionGHS = wasRefunded ? 0 : round2(g.commissionGHS ?? 0);
     const balanceEffectGHS = wasRefunded
       ? 0
@@ -62,6 +64,7 @@ export function statementLines(orders: Order[], sellerId: string, refunds: Refun
       itemsGHS,
       commissionGHS,
       refunded: wasRefunded,
+      voided: wasVoided,
       heldBy,
       balanceEffectGHS,
     });

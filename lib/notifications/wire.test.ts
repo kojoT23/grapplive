@@ -165,6 +165,15 @@ describe("notifications", () => {
       expect(inbox(sellerRecipient("s1"))[0].body).toContain("GHS 265"); // items + the delivery fee they pay
     });
 
+    it("tells both sides, with the reason, when staff void a delivered order", () => {
+      useOrdersStore.setState({ orders: [{ ...order(), groups: [{ ...order().groups[0], status: "delivered", deliveredAt: 1 }] }] });
+      useAppStore.setState({ roles: ["grapplive_staff"], phone: "+233200000001", activeRole: "grapplive_staff" });
+      expect(useOrdersStore.getState().voidGroup(G, "Duplicate order")).toBe("ok");
+      expect(titles(sellerRecipient("s1"))).toContain("Order voided by GRAPPlive");
+      const buyerMsg = inbox(buyerRecipient(BUYER)).find((n) => n.title === "Order voided by GRAPPlive");
+      expect(buyerMsg?.body).toContain("Duplicate order");
+    });
+
     it("tells the seller when a buyer cancels", () => {
       useOrdersStore.setState({ orders: [order("cash_on_delivery")] });
       useOrdersStore.getState().cancelByBuyer(G, BUYER);

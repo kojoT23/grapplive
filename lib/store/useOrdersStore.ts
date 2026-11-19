@@ -4,6 +4,8 @@ import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import {
   groupPayable,
   groupTotal,
+  type Actor,
+  type OrderHistoryEntry,
   initialOrders,
   type Order,
   type OrderGroup,
@@ -20,6 +22,7 @@ import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
 import { currentPricing } from "@/lib/store/usePricingStore";
 import { splitDeliveryFee, commissionFor } from "@/lib/pricing/rules";
 import { getSellerJoinedAtSync } from "@/lib/store/useSellerIdentityStore";
+import { formatWhen } from "@/lib/utils/formatWhen";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -28,7 +31,10 @@ export type DeliveryUpdate = {
   label: string;
   riderName?: string | null; // null clears it, undefined leaves it
   etaMinutes?: number | null;
+  by?: Actor; // who did it; when absent, whoever is signed in on this device
 };
+
+export type VoidResult = "ok" | "invalid" | "forbidden" | "not_completed" | "already_voided" | "reason_required";
 
 export type CancelResult = "ok" | "invalid" | "not_buyer" | "not_seller" | "not_cancellable";
 
@@ -65,10 +71,31 @@ type OrdersState = {
   // rider is requested — cancel the delivery first if one is open.
   cancelBySeller: (groupId: string, sellerId: string, reason: string) => CancelResult;
   markDelivered: (groupId: string) => void;
+  // Staff only: cancel out a DELIVERED order that should not count (a fake, test
+  // or duplicate order). Needs a reason. Nothing is deleted: the order and its
+  // history stay, it is marked voided with who/when/why, it stops counting toward
+  // sales, commission and payouts, and a paid order is refunded.
+  voidGroup: (groupId: string, reason: string) => VoidResult;
 };
 
-function nowLabel() {
-  return "Just now";
+// Who is signed in on this device, as an actor: the best evidence of who did
+// something when the code that did it doesn't know (a rider's tap in the
+// delivery flow, say).
+function sessionActor(): Actor {
+  const { phone, activeRole } = useAppStore.getState();
+  const id = phone || undefined;
+  if (activeRole === "deliver") return { role: "rider", id };
+  if (activeRole === "sell") return { role: "seller", id };
+  if (activeRole === "grapplive_staff") return { role: "staff", id };
+  if (activeRole === "shop") return { role: "buyer", id };
+  return { role: "system" };
+}
+
+// One entry for the order's history: what happened, when, who and (where it
+// matters) why. Entries are only ever added to the end.
+function entry(status: OrderStatus, label: string, by: Actor, reason?: string): OrderHistoryEntry {
+  const at = Date.now();
+  return { status, label, timestamp: formatWhen(at), at, by, ...(reason ? { reason } : {}) };
 }
 
 // Derives the next order id from whatever's actually persisted, rather than
@@ -128,7 +155,12 @@ function updateGroup(
 // A cancelled order that was already paid for owes the buyer a refund (the
 // items plus any delivery fee they were charged). Cash on delivery: nothing was
 // paid, so nothing to refund.
-function refundIfPaid(order: Order, group: OrderGroup, source: "buyer_cancelled" | "seller_cancelled", reason: string) {
+function refundIfPaid(
+  order: Order,
+  group: OrderGroup,
+  source: "buyer_cancelled" | "seller_cancelled" | "voided_by_staff",
+  reason: string
+) {
   if (group.paymentMethod === "cash_on_delivery" || !order.buyerPhone) return;
   useRefundsStore.getState().createRefund({
     orderGroupId: group.id,
@@ -182,7 +214,7 @@ export const useOrdersStore = create<OrdersState>()(
               riderPayGHS: splitDeliveryFee(currentPricing(), fee.feeGHS).riderGHS,
               deliverySlot: input.deliverySlot,
               buyerNote: input.paymentMethod === "direct_momo" ? "Payment sent — awaiting confirmation" : undefined,
-              history: [{ status: initialStatus, label: initialLabel, timestamp: nowLabel() }],
+              history: [entry(initialStatus, initialLabel, buyerPhone ? { role: "buyer", id: buyerPhone } : { role: "system" })],
             };
           });
 
@@ -215,7 +247,10 @@ export const useOrdersStore = create<OrdersState>()(
           orders: updateGroup(state.orders, groupId, (g) => ({
             ...g,
             status: "preparing",
-            history: [...g.history, { status: "preparing", label: "Seller confirmed payment — preparing your order", timestamp: nowLabel() }],
+            history: [
+              ...g.history,
+              entry("preparing", "Seller confirmed payment — preparing your order", { role: "seller", id: g.sellerId }),
+            ],
           })),
         })),
 
@@ -226,7 +261,10 @@ export const useOrdersStore = create<OrdersState>()(
             status: "ready_for_pickup",
             riderName: undefined,
             etaMinutes: undefined,
-            history: [...g.history, { status: "ready_for_pickup", label: "Delivery requested — waiting for a rider", timestamp: nowLabel() }],
+            history: [
+              ...g.history,
+              entry("ready_for_pickup", "Delivery requested — waiting for a rider", { role: "seller", id: g.sellerId }),
+            ],
           })),
         })),
 
@@ -241,7 +279,7 @@ export const useOrdersStore = create<OrdersState>()(
           orders: updateGroup(state.orders, groupId, (g) => ({
             ...g,
             status: "cancelled",
-            history: [...g.history, { status: "cancelled", label: "Cancelled by the buyer", timestamp: nowLabel() }],
+            history: [...g.history, entry("cancelled", "Cancelled by the buyer", { role: "buyer", id: buyerPhone })],
           })),
         }));
         refundIfPaid(order, group, "buyer_cancelled", "Cancelled by the buyer");
@@ -266,7 +304,13 @@ export const useOrdersStore = create<OrdersState>()(
             status: "cancelled",
             history: [
               ...g.history,
-              { status: "cancelled", label: `Cancelled by the seller — ${why}`, timestamp: nowLabel() },
+              entry(
+                "cancelled",
+                `Cancelled by the seller — ${why}`,
+                // GrappStore has no seller account, so it is staff who cancel its orders.
+                sellerId === "grapplive-official" ? { role: "staff", id: useAppStore.getState().phone || undefined } : { role: "seller", id: sellerId },
+                why
+              ),
             ],
           })),
         }));
@@ -282,7 +326,7 @@ export const useOrdersStore = create<OrdersState>()(
             status: update.status,
             riderName: update.riderName === undefined ? g.riderName : update.riderName ?? undefined,
             etaMinutes: update.etaMinutes === undefined ? g.etaMinutes : update.etaMinutes ?? undefined,
-            history: [...g.history, { status: update.status, label: update.label, timestamp: nowLabel() }],
+            history: [...g.history, entry(update.status, update.label, update.by ?? sessionActor())],
           })),
         })),
 
@@ -292,9 +336,34 @@ export const useOrdersStore = create<OrdersState>()(
             ...g,
             ...(g.deliveredAt === undefined ? deliveredStamp(g) : {}),
             status: "delivered",
-            history: [...g.history, { status: "delivered", label: "Delivered", timestamp: nowLabel() }],
+            history: [...g.history, entry("delivered", "Delivered", sessionActor())],
           })),
         })),
+
+      voidGroup: (groupId, reason) => {
+        if (!isStaffSession()) return "forbidden";
+        const order = get().orders.find((o) => o.groups.some((g) => g.id === groupId));
+        const group = order?.groups.find((g) => g.id === groupId);
+        if (!order || !group) return "invalid";
+        if (group.voided) return "already_voided";
+        // A delivered order is the one that "counts" and so the one that needs
+        // voiding; anything earlier is called off with the cancel flows instead.
+        if (group.status !== "delivered") return "not_completed";
+        const why = reason.trim();
+        if (why.length < 3) return "reason_required";
+
+        const by: Actor = { role: "staff", id: useAppStore.getState().phone || undefined };
+        const at = Date.now();
+        set((state) => ({
+          orders: updateGroup(state.orders, groupId, (g) => ({
+            ...g,
+            voided: { at, by, reason: why },
+            history: [...g.history, entry("delivered", `Voided by GRAPPlive — ${why}`, by, why)],
+          })),
+        }));
+        refundIfPaid(order, group, "voided_by_staff", `Voided by GRAPPlive: ${why}`);
+        return "ok";
+      },
     }),
     {
       name: "grapplelive-orders",

@@ -39,7 +39,9 @@ function StatementRow({ line }: { line: StatementLine }) {
         <div className="text-xs text-gl-text-secondary">
           {formatDay(line.deliveredAt)} · {paymentMethodLabel(line.paymentMethod)} ·{" "}
           {line.refunded
-            ? "refunded — no commission"
+            ? line.voided
+              ? "voided by GRAPPlive — no commission"
+              : "refunded — no commission"
             : line.commissionGHS > 0
               ? `commission ${formatGHS(line.commissionGHS)}`
               : "no commission"}

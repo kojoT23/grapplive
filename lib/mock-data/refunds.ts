@@ -9,12 +9,13 @@ import type { PaymentMethod } from "@/lib/mock-data/orders";
 //   - Instant Confirm and GrappStore: GRAPPlive took the payment, so staff do.
 export type RefundOwner = "seller" | "staff";
 export type RefundStatus = "pending" | "paid";
-export type RefundSource = "buyer_cancelled" | "seller_cancelled" | "dispute";
+export type RefundSource = "buyer_cancelled" | "seller_cancelled" | "dispute" | "voided_by_staff";
 
 export const refundSourceLabels: Record<RefundSource, string> = {
   buyer_cancelled: "Order cancelled by the buyer",
   seller_cancelled: "Order cancelled by the seller",
   dispute: "Dispute resolved in the buyer's favour",
+  voided_by_staff: "Order voided by GRAPPlive",
 };
 
 export type Refund = {

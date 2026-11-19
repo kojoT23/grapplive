@@ -15,6 +15,7 @@ import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { DisputesBoard } from "@/components/ops/DisputesBoard";
 import { PricingBoard } from "@/components/ops/PricingBoard";
 import { RevenueBoard } from "@/components/ops/RevenueBoard";
+import { OrdersAuditBoard } from "@/components/ops/OrdersAuditBoard";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { DeliveriesBoard } from "@/components/ops/DeliveriesBoard";
@@ -23,7 +24,7 @@ import { RidersBoard } from "@/components/ops/RidersBoard";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { STAFF_RECIPIENT } from "@/lib/mock-data/notifications";
 
-type Tab = "deliveries" | "cash" | "disputes" | "riders" | "revenue" | "pricing";
+type Tab = "deliveries" | "cash" | "disputes" | "orders" | "riders" | "revenue" | "pricing";
 
 // GRAPPlive staff's view across every seller and rider: which deliveries and
 // cash trails are stuck, what happened on a delivery and who did it, and the
@@ -72,6 +73,7 @@ export default function GrappStoreOpsPage() {
     { value: "deliveries", label: "Deliveries", count: deliveryAttentionCount },
     { value: "cash", label: "Cash", count: cashAttentionCount },
     { value: "disputes", label: "Disputes", count: disputeAttentionCount },
+    { value: "orders", label: "Orders" },
     { value: "riders", label: "Riders" },
     { value: "revenue", label: "Revenue" },
     { value: "pricing", label: "Pricing" },
@@ -107,12 +109,14 @@ export default function GrappStoreOpsPage() {
         </div>
       )}
 
-      <div className="mx-3 md:mx-5 mb-3 flex border-b border-gl-border">
+      <div className="mx-3 md:mx-5 mb-3 flex overflow-x-auto scrollbar-hide border-b border-gl-border" role="tablist">
         {tabs.map((t) => (
           <button
             key={t.value}
             onClick={() => setTab(t.value)}
-            className={`flex-1 pb-2 text-[12px] font-semibold border-b-2 -mb-px ${
+            role="tab"
+            aria-selected={tab === t.value}
+            className={`shrink-0 px-3 whitespace-nowrap pb-2 text-[12px] font-semibold border-b-2 -mb-px ${
               tab === t.value ? "border-gl-brand text-gl-brand" : "border-transparent text-gl-text-secondary"
             }`}
           >
@@ -126,6 +130,7 @@ export default function GrappStoreOpsPage() {
 
       {tab === "deliveries" && <DeliveriesBoard />}
       {tab === "cash" && <CashBoard />}
+      {tab === "orders" && <OrdersAuditBoard />}
       {tab === "disputes" && <DisputesBoard />}
       {tab === "riders" && <RidersBoard />}
       {tab === "revenue" && <RevenueBoard />}

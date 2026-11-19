@@ -265,6 +265,21 @@ function onOrders(next: { orders: Order[]; hasHydrated: boolean }, prev: { order
           body: `${summarize(g.items)} · ${ghs(groupPayable(g))} — check your MoMo and confirm the payment.`,
         });
       }
+      // Staff voided a delivered order: tell both sides, with the reason, so a
+      // sale that vanishes from a statement is never a mystery.
+      if (wasGroup && !wasGroup.voided && g.voided) {
+        notifySeller(g.sellerId, {
+          kind: "order",
+          title: "Order voided by GRAPPlive",
+          body: `${summarize(g.items)} · ${g.voided.reason}. It no longer counts toward your sales or payout.`,
+        });
+        notifyBuyer(order.buyerPhone, {
+          kind: "order",
+          title: "Order voided by GRAPPlive",
+          body: `${summarize(g.items)} · ${g.voided.reason}. If you paid, GRAPPlive will refund you.`,
+          href: orderHref(g.id),
+        });
+      }
     }
   }
 }

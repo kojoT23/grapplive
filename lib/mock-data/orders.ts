@@ -38,10 +38,35 @@ export type OrderStatus =
   | "delivered"
   | "cancelled"; // called off before it was dispatched (see cancelByBuyer)
 
+// Who did something, for the audit trail (ROADMAP.md §16 phase 3). `id` is the
+// buyer's phone, the seller's or rider's id, or the staff member's phone.
+export type ActorRole = "buyer" | "seller" | "rider" | "staff" | "system";
+export type Actor = { role: ActorRole; id?: string };
+
+const actorRoleLabels: Record<ActorRole, string> = {
+  buyer: "Buyer",
+  seller: "Seller",
+  rider: "Rider",
+  staff: "GRAPPlive staff",
+  system: "System",
+};
+
+// "Buyer (…4567)": the role, and the last four characters of who it was.
+export function actorText(actor: Actor | undefined): string {
+  if (!actor) return "Unknown";
+  return actor.id ? `${actorRoleLabels[actor.role]} (…${actor.id.slice(-4)})` : actorRoleLabels[actor.role];
+}
+
+// Every change to an order is one of these, added to the end and never edited or
+// removed: what happened, when (a real time), who did it and, where it matters,
+// why. Entries written before this existed have only a label and a display time.
 export type OrderHistoryEntry = {
   status: OrderStatus;
   label: string;
-  timestamp: string;
+  timestamp: string; // display text; for new entries it is formatted from `at`
+  at?: number;
+  by?: Actor;
+  reason?: string;
 };
 
 export type OrderItem = {
@@ -82,6 +107,10 @@ export type OrderGroup = {
   // Direct MoMo: when the buyer said they had sent the money (the seller still
   // has to confirm they received it). Absent until they do.
   buyerMarkedPaidAt?: number;
+  // Staff cancelled out a delivered order that should not count (a fake, test or
+  // duplicate order). The order and its history stay; it just stops counting
+  // toward sales, commission and payouts, and a paid order is refunded.
+  voided?: { at: number; by: Actor; reason: string };
   // Present when the buyer picked a delivery day (scheduled delivery); absent
   // for ordinary same-day (on-demand) delivery.
   deliverySlot?: DeliverySlot;

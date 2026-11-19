@@ -920,13 +920,36 @@ images are still placeholders; labels were added to the delivery form only, othe
 forms were not audited; the other small tap targets (cart buttons and similar) are
 unchanged; there was no screen-reader test.
 
-**Phase 3 — The never-delete rule for orders**
+**Phase 3 — The never-delete rule for orders** *(built; see the notes at the end of this phase)*
 - Orders, requests and sales entries are cancelled, voided or marked not
   fulfilled, never deleted; a mistake is fixed with a correcting entry.
 - Each change records who did it, when (a real timestamp) and why (order history
   only keeps display labels like "Cancelled by the buyer" today).
 - Only staff can void a completed order. Done before the payout work because it
   shapes the database design and reconciliation.
+
+*Phase 3 notes.* Built: every order history entry now records what happened, when
+(a real time, `at`), who did it (`by`: buyer, seller, rider, staff or system) and,
+where it matters, why (`reason`). The old code stamped every entry with the fixed
+text "Just now", so the timeline never showed a real time; new entries are
+formatted from `at`. Entries written before this keep their label and show "Unknown"
+as the actor. History is append-only (tested). Staff can **void a delivered order**
+(`voidGroup`, staff only, a reason of at least 3 characters, once, delivered orders
+only; earlier orders are cancelled instead): the order and its history stay, it is
+marked voided, it stops counting toward the seller's statement, commission and
+payout and GRAPPlive's revenue, a paid order gets a refund (source
+`voided_by_staff`; cash on delivery gets none), and the buyer and seller are told
+with the reason. The staff Ops page has a new **Orders** tab (search by order
+number, seller or buyer phone; each order's history with who/when/why; the Void
+control); its tab row now scrolls sideways. A test fails if a delete-style action
+(`delete`, `remove`, `clear`, `purge`, ...) is ever added to the orders, deliveries,
+refunds, disputes, cash ledger, payouts or rider stores. *Not done:* products can
+still be deleted from the catalogue (`deleteProduct`; orders keep their own item
+snapshots so past orders are unaffected, but the rule says they should be archived
+instead); requests and the sales book don't exist yet so the rule isn't applied to
+them; delivery-step actors come from who is signed in on the device when the code
+doing it doesn't know, which is right in the prototype but a backend should record
+the authenticated user; the Orders tab shows the latest 40, with search for the rest.
 
 **Phase 4 — Payout hold and reviews**
 - A 3-day hold on seller payouts after delivery (a staff-editable pricing
