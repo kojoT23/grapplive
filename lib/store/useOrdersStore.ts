@@ -34,6 +34,8 @@ export type DeliveryUpdate = {
   by?: Actor; // who did it; when absent, whoever is signed in on this device
 };
 
+export type SatisfiedResult = "ok" | "invalid" | "not_buyer" | "not_delivered" | "voided" | "already";
+
 export type VoidResult = "ok" | "invalid" | "forbidden" | "not_completed" | "already_voided" | "reason_required";
 
 export type CancelResult = "ok" | "invalid" | "not_buyer" | "not_seller" | "not_cancellable";
@@ -76,6 +78,9 @@ type OrdersState = {
   // history stay, it is marked voided with who/when/why, it stops counting toward
   // sales, commission and payouts, and a paid order is refunded.
   voidGroup: (groupId: string, reason: string) => VoidResult;
+  // The buyer says they're happy with a delivered order. That releases the
+  // seller's held payout early (it would otherwise be released when the hold ends).
+  confirmSatisfied: (groupId: string, buyerPhone: string) => SatisfiedResult;
 };
 
 // Who is signed in on this device, as an actor: the best evidence of who did
@@ -132,13 +137,16 @@ function initialStatusAndLabel(paymentMethod: PaymentMethod): { status: OrderSta
 // What a group is stamped with when it is delivered: the time, and the
 // commission fixed from the pricing in force right now. GrappStore orders are
 // GRAPPlive's own sales (no seller to charge), so they carry none.
-function deliveredStamp(g: OrderGroup): { deliveredAt: number; commissionGHS: number } {
+function deliveredStamp(g: OrderGroup): { deliveredAt: number; commissionGHS: number; payoutReleaseAt: number } {
   const deliveredAt = Date.now();
+  // The seller's money from this sale is held until then (or until the buyer
+  // says they're happy). The days come from the pricing settings in force now.
+  const payoutReleaseAt = deliveredAt + currentPricing().payoutHoldDays * 24 * 60 * 60 * 1000;
   const commissionGHS =
     g.paymentMethod === "grapplive_fulfilled" || g.sellerId === "grapplive-official"
       ? 0
       : commissionFor(currentPricing(), groupTotal(g), getSellerJoinedAtSync(g.sellerId), deliveredAt);
-  return { deliveredAt, commissionGHS };
+  return { deliveredAt, commissionGHS, payoutReleaseAt };
 }
 
 function updateGroup(
@@ -339,6 +347,27 @@ export const useOrdersStore = create<OrdersState>()(
             history: [...g.history, entry("delivered", "Delivered", sessionActor())],
           })),
         })),
+
+      confirmSatisfied: (groupId, buyerPhone) => {
+        const order = get().orders.find((o) => o.groups.some((g) => g.id === groupId));
+        const group = order?.groups.find((g) => g.id === groupId);
+        if (!order || !group) return "invalid";
+        if (order.buyerPhone && order.buyerPhone !== buyerPhone) return "not_buyer";
+        if (group.status !== "delivered") return "not_delivered";
+        if (group.voided) return "voided";
+        if (group.buyerSatisfiedAt !== undefined) return "already";
+        set((state) => ({
+          orders: updateGroup(state.orders, groupId, (g) => ({
+            ...g,
+            buyerSatisfiedAt: Date.now(),
+            history: [
+              ...g.history,
+              entry("delivered", "Buyer said they're happy with the order", { role: "buyer", id: buyerPhone }),
+            ],
+          })),
+        }));
+        return "ok";
+      },
 
       voidGroup: (groupId, reason) => {
         if (!isStaffSession()) return "forbidden";

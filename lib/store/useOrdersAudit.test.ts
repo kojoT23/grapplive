@@ -6,6 +6,7 @@ import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { usePayoutsStore } from "@/lib/store/usePayoutsStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
+import { useReviewsStore } from "@/lib/store/useReviewsStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { actorText, type PaymentMethod } from "@/lib/mock-data/orders";
 import { statementLines } from "@/lib/pricing/statements";
@@ -170,6 +171,7 @@ describe("the never-delete rule", () => {
     cashLedger: useCashLedgerStore,
     payouts: usePayoutsStore,
     rider: useRiderStore,
+    reviews: useReviewsStore,
   };
 
   for (const [name, store] of Object.entries(stores)) {

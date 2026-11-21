@@ -18,6 +18,10 @@ export type PricingSettings = {
   // Instant Confirm only covers delivery when a seller's part of the order is
   // at least this much; below it the buyer pays delivery as usual.
   instantConfirmFreeDeliveryMinGHS: number;
+  // After an order is delivered, the seller's money from an Instant Confirm
+  // sale is held this many days before it can be withdrawn, unless the buyer
+  // says they're happy first. 0 means no hold. (ROADMAP.md §16 phase 4)
+  payoutHoldDays: number;
 };
 
 export const DEFAULT_PRICING: PricingSettings = {
@@ -26,6 +30,7 @@ export const DEFAULT_PRICING: PricingSettings = {
   grappliveDeliveryShare: 0.15,
   instantConfirmFeeGHS: 2,
   instantConfirmFreeDeliveryMinGHS: 100,
+  payoutHoldDays: 3,
 };
 
 export type PricingField = keyof PricingSettings;
@@ -37,6 +42,7 @@ export const PRICING_LIMITS: Record<PricingField, { min: number; max: number }> 
   grappliveDeliveryShare: { min: 0, max: 0.5 },
   instantConfirmFeeGHS: { min: 0, max: 50 },
   instantConfirmFreeDeliveryMinGHS: { min: 0, max: 5000 },
+  payoutHoldDays: { min: 0, max: 30 },
 };
 
 export function isValidPricingValue(field: PricingField, value: number): boolean {

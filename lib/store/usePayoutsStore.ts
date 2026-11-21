@@ -48,9 +48,9 @@ type PayoutsState = {
   payoutsBySeller: Record<string, SellerPayouts>;
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
-  // `statementNetGHS` is what the seller's statement currently adds to their
-  // balance (statementTotals().netEffectGHS); the amount requested is the
-  // carried balance plus that.
+  // `statementNetGHS` is what the seller's statement has RELEASED to their
+  // balance so far (statementTotals().releasedEffectGHS, which leaves out money
+  // still on hold); the amount requested is the carried balance plus that.
   requestPayout: (sellerId: string, statementNetGHS?: number) => void;
   updateMomoNumber: (sellerId: string, maskedNumber: string) => void;
 };

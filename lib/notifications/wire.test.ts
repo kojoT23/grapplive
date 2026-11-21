@@ -165,6 +165,15 @@ describe("notifications", () => {
       expect(inbox(sellerRecipient("s1"))[0].body).toContain("GHS 265"); // items + the delivery fee they pay
     });
 
+    it("tells the seller when the buyer says they're happy, so their money is released early", () => {
+      useOrdersStore.setState({
+        orders: [{ ...order(), groups: [{ ...order().groups[0], status: "delivered", paymentMethod: "instant_confirm" }] }],
+      });
+      expect(useOrdersStore.getState().confirmSatisfied(G, BUYER)).toBe("ok");
+      expect(titles(sellerRecipient("s1"))).toEqual(["The buyer is happy with the order"]);
+      expect(inbox(sellerRecipient("s1"))[0].body).toContain("released early");
+    });
+
     it("tells both sides, with the reason, when staff void a delivered order", () => {
       useOrdersStore.setState({ orders: [{ ...order(), groups: [{ ...order().groups[0], status: "delivered", deliveredAt: 1 }] }] });
       useAppStore.setState({ roles: ["grapplive_staff"], phone: "+233200000001", activeRole: "grapplive_staff" });

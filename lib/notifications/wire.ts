@@ -103,7 +103,7 @@ function onDeliveryChange(d: Delivery, was: Delivery, entry: DeliveryHistoryEntr
       buyer("Your rider has arrived", "Have your delivery code ready to give them.");
       break;
     case "delivered":
-      buyer("Delivered", "Your order has been delivered. How was it? You can rate your rider.");
+      buyer("Delivered", "Your order has been delivered. Are you happy with it? Tell us, rate what you bought and your rider, or report a problem.");
       seller("Order delivered", "The customer has received the order.");
       rider(
         d.riderId,
@@ -263,6 +263,17 @@ function onOrders(next: { orders: Order[]; hasHydrated: boolean }, prev: { order
           kind: "order",
           title: "Buyer says they've paid",
           body: `${summarize(g.items)} · ${ghs(groupPayable(g))} — check your MoMo and confirm the payment.`,
+        });
+      }
+      // The buyer says they're happy: the seller's payout is released early.
+      if (wasGroup && wasGroup.buyerSatisfiedAt === undefined && g.buyerSatisfiedAt !== undefined) {
+        notifySeller(g.sellerId, {
+          kind: "order",
+          title: "The buyer is happy with the order",
+          body:
+            g.paymentMethod === "instant_confirm"
+              ? `${summarize(g.items)} · your money for it has been released early.`
+              : `${summarize(g.items)} · the buyer says everything was fine.`,
         });
       }
       // Staff voided a delivered order: tell both sides, with the reason, so a

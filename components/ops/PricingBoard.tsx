@@ -19,6 +19,7 @@ const ROWS: Row[] = [
   { field: "grappliveDeliveryShare", label: "GRAPPlive share of delivery fee", hint: "GRAPPlive keeps this share of each delivery fee; the rider gets the rest.", percent: true, unit: "%" },
   { field: "instantConfirmFeeGHS", label: "Instant Confirm service charge", hint: "Paid by the buyer when they choose Instant Confirm.", unit: "GHS" },
   { field: "instantConfirmFreeDeliveryMinGHS", label: "Free delivery minimum (Instant Confirm)", hint: "Per seller. Below this the buyer pays delivery even with Instant Confirm.", unit: "GHS" },
+  { field: "payoutHoldDays", label: "Seller payout hold", hint: "Days after delivery before an Instant Confirm sale can be withdrawn. Released sooner if the buyer says they're happy. 0 = no hold.", unit: "days" },
 ];
 
 function toDisplay(row: Row, value: number): string {

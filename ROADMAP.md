@@ -951,11 +951,34 @@ them; delivery-step actors come from who is signed in on the device when the cod
 doing it doesn't know, which is right in the prototype but a backend should record
 the authenticated user; the Orders tab shows the latest 40, with search for the rest.
 
-**Phase 4 — Payout hold and reviews**
+**Phase 4 — Payout hold and reviews** *(built; see the notes at the end of this phase)*
 - A 3-day hold on seller payouts after delivery (a staff-editable pricing
   setting), with Pending and Available shown separately on the payouts page.
 - After delivery the buyer is asked if they are happy; a yes releases the payout early.
 - Reviews only from delivered orders.
+
+*Phase 4 notes.* Built: `payoutHoldDays` is a staff-editable pricing setting (default
+3; 0 = no hold). When an order is delivered it is stamped with `payoutReleaseAt`
+(delivery plus the days then in force), so a later change doesn't move it. Only an
+Instant Confirm credit is held; commission owed to GRAPPlive (Direct MoMo and cash
+on delivery) comes off straight away. The buyer's order page now asks "Happy with
+your order?": a yes sets `buyerSatisfiedAt` and releases that sale's money at once
+(read as "even within 24 hours": there is no minimum wait; add one if wanted). An
+open dispute keeps the money held even after the hold ends. The seller's payouts
+page shows Available and Pending separately ("GHS X on hold, the next released on
+..."), each statement line says "held until ..." or "held while a problem is looked
+into", and requesting a payout takes only what is released, worked out at the moment
+of the tap. Orders delivered before this existed are not held. Reviews:
+`useReviewsStore` only accepts a review from the buyer of a DELIVERED, un-voided
+order, for an item in it, once per item (1–5 stars, optional text up to 500
+characters, shown as "Efua A."); reviews are never edited or deleted. The buyer
+order page has a "Rate what you bought" card; the product page shows these reviews
+first, marked verified, and counts them in the rating bars. The seller is notified
+when the buyer says they're happy. *Not done:* a shorter hold for verified sellers
+(there is no seller verification until phase 5, so every seller has the same hold);
+a reminder to the buyer if they don't answer (the money is simply released when the
+hold ends); the seller storefront's Reviews tab and a seller rating don't use real
+reviews yet; no seller reply to a review and no way to report one.
 
 **Phase 5 — Seller onboarding and trust**
 - Commission note at signup, the light "what best describes you?" question,
@@ -992,6 +1015,28 @@ FDA-permitted vendors only, later).
 4. Should the Instant Confirm service charge be refunded on a cancelled or refunded order?
 5. Should riders hand GRAPPlive's delivery share back in cash, or have it netted off earnings?
 6. What commission, if any, applies to neighbourhood shops?
+
+**To revisit after the phases, before the backend** (collected from the notes above;
+look into each one)
+- *Checkout:* a changed-price notice (the cart stores no price to compare); the
+  seller's real MoMo number shown to the buyer (needs the backend); an automatic
+  cancel when a Direct MoMo seller never confirms; GrappStore's own checkout page.
+- *Accessibility and home:* the Today's Market placeholder (fixed countdown); live
+  tiles and images; labels on forms other than the delivery form; the other small tap
+  targets (cart buttons and similar); a screen-reader test.
+- *Orders and audit:* archive products instead of deleting them; apply the
+  never-delete rule to requests and the sales book once they exist; record the
+  authenticated user as the actor once there is a backend; whether a staff void of a
+  paid delivered order should create a refund automatically (it does today).
+- *Payouts and reviews:* a shorter hold for verified sellers; a buyer reminder when
+  they haven't said if they're happy; real reviews on the seller storefront and a
+  seller rating; seller replies to reviews and a way to report one.
+- *Money decisions:* bill a seller who owes commission, or only net it off payouts;
+  refund the Instant Confirm service charge or not; how riders hand back GRAPPlive's
+  delivery share; orders delivered before commission stamps don't appear on statements.
+- *Testing:* an automated browser smoke test of the main screens for each role. During
+  phase 4 a render loop crashed the product page while every unit test passed; it was
+  only caught by opening the page in a browser.
 
 ---
 

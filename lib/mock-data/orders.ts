@@ -107,6 +107,13 @@ export type OrderGroup = {
   // Direct MoMo: when the buyer said they had sent the money (the seller still
   // has to confirm they received it). Absent until they do.
   buyerMarkedPaidAt?: number;
+  // Instant Confirm payouts are held after delivery (ROADMAP.md §16 phase 4):
+  // `payoutReleaseAt` is when the hold ends, fixed at delivery from the pricing
+  // then in force; `buyerSatisfiedAt` is when the buyer said they were happy,
+  // which releases the money early. Absent on orders delivered before this, which
+  // are not held.
+  payoutReleaseAt?: number;
+  buyerSatisfiedAt?: number;
   // Staff cancelled out a delivered order that should not count (a fake, test or
   // duplicate order). The order and its history stay; it just stops counting
   // toward sales, commission and payouts, and a paid order is refunded.

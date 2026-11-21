@@ -153,9 +153,9 @@ describe("requesting a payout with a statement", () => {
     payouts().requestPayout("s-new", 92);
     const p = payouts().payoutsBySeller["s-new"];
     expect(p.history[0].amountGHS).toBe(92);
-    expect(availableToWithdraw(p.balanceGHS, { ordersDelivered: 1, salesGHS: 100, commissionGHS: 8, netEffectGHS: 92 })).toBe(0);
+    expect(availableToWithdraw(p.balanceGHS, { ordersDelivered: 1, salesGHS: 100, commissionGHS: 8, netEffectGHS: 92, releasedEffectGHS: 92, pendingGHS: 0, nextReleaseAt: null })).toBe(0);
     // a later delivery adds only its own effect
-    expect(availableToWithdraw(p.balanceGHS, { ordersDelivered: 2, salesGHS: 200, commissionGHS: 16, netEffectGHS: 184 })).toBe(92);
+    expect(availableToWithdraw(p.balanceGHS, { ordersDelivered: 2, salesGHS: 200, commissionGHS: 16, netEffectGHS: 184, releasedEffectGHS: 184, pendingGHS: 0, nextReleaseAt: null })).toBe(92);
   });
 
   it("does nothing when the seller owes commission (negative available)", () => {

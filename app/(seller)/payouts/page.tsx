@@ -45,6 +45,12 @@ function StatementRow({ line }: { line: StatementLine }) {
             : line.commissionGHS > 0
               ? `commission ${formatGHS(line.commissionGHS)}`
               : "no commission"}
+          {line.held &&
+            (line.disputeHeld
+              ? " · held while a problem is looked into"
+              : line.releaseAt !== null
+                ? ` · held until ${formatDay(line.releaseAt)}`
+                : "")}
         </div>
       </div>
       <span
@@ -85,6 +91,7 @@ export default function PayoutsPage() {
     history,
     statementLines,
     statementTotals,
+    payoutHoldDays,
     commissionRate,
     commissionFreeUntil,
     hasHydrated,
@@ -140,6 +147,14 @@ export default function PayoutsPage() {
         >
           Request payout
         </button>
+        {hasHydrated && statementTotals.pendingGHS > 0 && (
+          <p className="text-xs text-white/70 mt-2">
+            {formatGHS(statementTotals.pendingGHS)} more is on hold
+            {statementTotals.nextReleaseAt !== null ? `, the next of it released ${formatDay(statementTotals.nextReleaseAt)}` : ""}.
+            Money from an Instant Confirm sale is released {payoutHoldDays} day{payoutHoldDays === 1 ? "" : "s"} after
+            delivery, or sooner if the buyer says they&apos;re happy.
+          </p>
+        )}
         {hasHydrated && balanceGHS < 0 && (
           <p className="text-xs text-white/70 mt-2">
             You owe GRAPPlive {formatGHS(-balanceGHS)} in commission on orders you were paid for directly. It comes

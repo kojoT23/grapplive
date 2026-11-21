@@ -1,11 +1,35 @@
+"use client";
+
+import { useMemo } from "react";
 import { IconStarFilled, IconRosetteDiscountCheck } from "@tabler/icons-react";
-import { getReviewsByProductId, getRatingBreakdown } from "@/lib/mock-data/reviews";
+import { getReviewsByProductId, getRatingBreakdown, type RatingBreakdown, type Review } from "@/lib/mock-data/reviews";
+import { useReviewsStore, reviewsForProduct } from "@/lib/store/useReviewsStore";
 
 export function ProductReviews({ productId }: { productId: string }) {
-  const productReviews = getReviewsByProductId(productId);
-  const breakdown = getRatingBreakdown(productId);
+  // Select the stored list itself (a stable reference) and filter it here: a
+  // selector that builds a new array every time makes React re-render forever.
+  const allReviews = useReviewsStore((s) => s.reviews);
+  const realReviews = useMemo(() => reviewsForProduct(allReviews, productId), [allReviews, productId]);
 
-  if (!breakdown) return null;
+  // Reviews written by buyers of delivered orders come first (every one is a
+  // verified purchase), then the sample reviews that ship with the app. Their
+  // ratings are added to the sample breakdown, or make one if there is none.
+  const fromBuyers: Review[] = realReviews.map((r) => ({
+    id: r.id,
+    productId: r.productId,
+    authorName: r.authorName,
+    rating: r.rating,
+    title: "",
+    body: r.body,
+    date: new Date(r.createdAt).toLocaleDateString("en-GB").replace(/\//g, "-"),
+    verifiedPurchase: true,
+  }));
+  const productReviews = [...fromBuyers, ...getReviewsByProductId(productId)];
+
+  const sample = getRatingBreakdown(productId);
+  if (!sample && fromBuyers.length === 0) return null;
+  const breakdown: RatingBreakdown = { ...(sample ?? { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }) };
+  for (const r of fromBuyers) breakdown[r.rating] += 1;
 
   const totalRated = breakdown[5] + breakdown[4] + breakdown[3] + breakdown[2] + breakdown[1];
   const stars: (1 | 2 | 3 | 4 | 5)[] = [5, 4, 3, 2, 1];
@@ -47,7 +71,7 @@ export function ProductReviews({ productId }: { productId: string }) {
                   />
                 ))}
               </div>
-              <div className="text-xs font-semibold text-gl-text mb-0.5">{review.title}</div>
+              {review.title && <div className="text-xs font-semibold text-gl-text mb-0.5">{review.title}</div>}
               <p className="text-xs text-gl-text-secondary leading-relaxed mb-1.5">{review.body}</p>
               <div className="flex items-center gap-1.5 text-xs text-gl-text-muted">
                 <span>{review.date}</span>

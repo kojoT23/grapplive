@@ -27,6 +27,7 @@ import {
 } from "@/lib/mock-data/disputes";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { DirectMomoPayCard } from "@/components/orders/DirectMomoPayCard";
+import { AfterDelivery } from "@/components/orders/AfterDelivery";
 
 const ALL_STEPS: { status: OrderStatus; fallbackLabel: string }[] = [
   { status: "awaiting_confirmation", fallbackLabel: "Order placed" },
@@ -455,6 +456,8 @@ export default function BuyerOrderDetailPage() {
         ))}
 
         {delivery?.status === "delivered" && delivery.riderName && <RateRider delivery={delivery} />}
+
+        <AfterDelivery group={group} hasDispute={Boolean(dispute)} />
 
         {group.status === "delivered" && !dispute && <ReportProblem groupId={group.id} />}
         {dispute && <DisputeStatus dispute={dispute} />}
