@@ -980,11 +980,31 @@ a reminder to the buyer if they don't answer (the money is simply released when 
 hold ends); the seller storefront's Reviews tab and a seller rating don't use real
 reviews yet; no seller reply to a review and no way to report one.
 
-**Phase 5 — Seller onboarding and trust**
+**Phase 5 — Seller onboarding and trust** *(split in three patches: 5a onboarding is built; 5b trust and 5c store tools are next)*
 - Commission note at signup, the light "what best describes you?" question,
   a get-started checklist, and the MoMo number asked for before the first payout.
 - Seller performance score; verification tiers (phone, ID, optional business
   registration) with a review queue for staff; low-stock alerts, holiday mode, simple discounts.
+
+*Phase 5a notes (onboarding).* Built: the shop-name screen now has a real label, the
+commission said plainly from the live settings ("No commission for your first 60 days,
+then 8% on delivered orders. You only pay when you sell."), and the one-question
+"What best describes you?" (a shop or business / an individual seller / a reseller or
+creator), required, stored as `sellerType` on the seller identity. It is a hint only
+and changes no money rule. A new seller's dashboard has a "Get started" checklist (add
+your first product, add your MoMo number, schedule a live session; a shop that has
+already gone live isn't asked) that disappears when all three are done. The MoMo number
+is asked for at the first payout, not at signup: with money available and no number,
+Request payout is disabled and an "Add MoMo number" prompt opens the field. *Also
+fixed:* the dashboard showed the demo shop's sample numbers ("Ama's Fashion House",
+GHS 234 today, a past live session with 486 viewers) to every seller, so a brand-new
+shop opened on someone else's sales; it now works out attention items, today's sales and
+today's orders from the seller's own orders and hides "Last live session" until there is
+one (the demo shop keeps its sample numbers). Logic is in `lib/seller/onboarding.ts` and
+`lib/seller/dashboard.ts`. *Not done:* the seller type isn't used yet (5b will use it to
+suggest which verification step to offer first) and there is no screen to change it;
+other seller pages still show the demo shop's sample data to every seller (analytics is
+one); "today's sales" leaves out orders placed before placement times were recorded.
 
 **Phase 6 — Seller tools for sales outside the app**
 - A sales book with stock that follows sales, offline entry, and a daily close.
@@ -1031,6 +1051,8 @@ look into each one)
 - *Payouts and reviews:* a shorter hold for verified sellers; a buyer reminder when
   they haven't said if they're happy; real reviews on the seller storefront and a
   seller rating; seller replies to reviews and a way to report one.
+- *Seller side data:* the analytics page and any other seller screen still showing the
+  demo shop's sample numbers to every seller; a way for a seller to change their type.
 - *Money decisions:* bill a seller who owes commission, or only net it off payouts;
   refund the Instant Confirm service charge or not; how riders hand back GRAPPlive's
   delivery share; orders delivered before commission stamps don't appear on statements.

@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { useAppStore } from "@/lib/store/useAppStore";
+import type { SellerType } from "@/lib/seller/onboarding";
 
 // ROADMAP.md §1.1: picking "Sell" at /auth/role-selector used to just set
 // activeRole on useAppStore — it never created a real seller identity, so
@@ -31,6 +32,9 @@ export type SellerIdentity = {
   // When they signed up (ms): the start of their commission-free period.
   // Absent on identities saved before this existed; those count as past it.
   joinedAt?: number;
+  // What they said best describes them at signup. A hint only; absent on
+  // identities created before it was asked.
+  sellerType?: SellerType;
 };
 
 type SellerIdentityState = {
@@ -42,7 +46,7 @@ type SellerIdentityState = {
   // Returns the existing seller id for `phone` if one exists; otherwise
   // creates a fresh identity and returns its new id. `name` is only used
   // when actually creating a new (non-demo) identity.
-  getOrCreateSellerId: (phone: string, name: string) => string;
+  getOrCreateSellerId: (phone: string, name: string, sellerType?: SellerType) => string;
 };
 
 export const useSellerIdentityStore = create<SellerIdentityState>()(
@@ -52,7 +56,7 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
-      getOrCreateSellerId: (phone, name) => {
+      getOrCreateSellerId: (phone, name, sellerType) => {
         const existing = get().identitiesByPhone[phone];
         if (existing) return existing.id;
 
@@ -69,6 +73,7 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
               ordersCompleted: demoSeller.ordersCompleted,
               replyTime: demoSeller.replyTime,
               joinedAt: Date.now(),
+              ...(sellerType ? { sellerType } : {}),
             }
           : {
               id: `s${Date.now()}`,
@@ -77,6 +82,7 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
               ordersCompleted: 0,
               replyTime: "Usually within a day",
               joinedAt: Date.now(),
+              ...(sellerType ? { sellerType } : {}),
             };
 
         set((state) => ({

@@ -9,6 +9,7 @@ import { useCurrentPayouts } from "@/lib/hooks/useCurrentPayouts";
 import { type PayoutRecord } from "@/lib/mock-data/payouts";
 import { paymentMethodLabel } from "@/lib/mock-data/orders";
 import type { StatementLine } from "@/lib/pricing/statements";
+import { payoutBlocker } from "@/lib/seller/onboarding";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH", { minimumFractionDigits: 2 })}`;
@@ -129,7 +130,9 @@ export default function PayoutsPage() {
     setIsEditingMomo(false);
   };
 
-  const canRequestPayout = hasHydrated && balanceGHS > 0;
+  // A MoMo number is asked for here, the first time money is ready to send.
+  const blocker = payoutBlocker(balanceGHS, Boolean(momoDetails.numberMasked));
+  const canRequestPayout = hasHydrated && blocker === null;
 
   return (
     <div className="pb-16">
@@ -147,6 +150,22 @@ export default function PayoutsPage() {
         >
           Request payout
         </button>
+        {hasHydrated && blocker === "no_momo" && (
+          <div className="mt-2.5 rounded-md bg-white/10 p-2.5" role="status">
+            <p className="text-xs text-white mb-1.5">
+              Add your MoMo number first, so we know where to send this money.
+            </p>
+            <button
+              onClick={() => {
+                setIsEditingMomo(true);
+                document.getElementById("momo-section")?.scrollIntoView({ block: "center" });
+              }}
+              className="w-full bg-white text-gl-text rounded-md py-1.5 text-xs font-semibold active:opacity-80"
+            >
+              Add MoMo number
+            </button>
+          </div>
+        )}
         {hasHydrated && statementTotals.pendingGHS > 0 && (
           <p className="text-xs text-white/70 mt-2">
             {formatGHS(statementTotals.pendingGHS)} more is on hold
@@ -163,7 +182,7 @@ export default function PayoutsPage() {
         )}
       </div>
 
-      <div className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5">
+      <div id="momo-section" className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5">
         <div className="text-xs text-gl-text-secondary mb-1">Verified MoMo number</div>
         {isEditingMomo ? (
           <div className="flex flex-col gap-2">

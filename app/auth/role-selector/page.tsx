@@ -10,6 +10,8 @@ import {
   type RiderVehicle,
 } from "@/lib/store/useRiderIdentityStore";
 import { serviceAreas } from "@/lib/mock-data/serviceAreas";
+import { usePricingStore } from "@/lib/store/usePricingStore";
+import { SELLER_TYPES, commissionNote, type SellerType } from "@/lib/seller/onboarding";
 import { IconShoppingBag, IconBuildingStore, IconMotorbike, IconCircleCheck, IconCircle } from "@tabler/icons-react";
 
 export default function RoleSelectorPage() {
@@ -33,6 +35,9 @@ export default function RoleSelectorPage() {
   const [showShopNamePrompt, setShowShopNamePrompt] = useState(false);
   const [shopName, setShopName] = useState("");
   const [shopNameError, setShopNameError] = useState("");
+  const [sellerType, setSellerType] = useState<SellerType | null>(null);
+  const [sellerTypeError, setSellerTypeError] = useState("");
+  const pricing = usePricingStore((s) => s.pricing);
 
   const isNewSeller = activeRole === "sell" && !identitiesByPhone[phone];
 
@@ -50,8 +55,8 @@ export default function RoleSelectorPage() {
 
   const isNewRider = activeRole === "deliver" && !riderIdentitiesByPhone[phone];
 
-  const goToDashboard = (name: string) => {
-    getOrCreateSellerId(phone, name);
+  const goToDashboard = (name: string, type?: SellerType) => {
+    getOrCreateSellerId(phone, name, type);
     router.push("/dashboard");
   };
 
@@ -80,7 +85,11 @@ export default function RoleSelectorPage() {
       setShopNameError("Enter a name for your shop");
       return;
     }
-    goToDashboard(shopName);
+    if (!sellerType) {
+      setSellerTypeError("Choose the one that fits you best");
+      return;
+    }
+    goToDashboard(shopName, sellerType);
   };
 
   const handleCreateRider = () => {
@@ -157,7 +166,11 @@ export default function RoleSelectorPage() {
         <p className="text-xs text-gl-text-secondary mb-4">
           This is the name buyers will see on your storefront — you can change it anytime.
         </p>
+        <label htmlFor="shop-name" className="block text-xs font-semibold text-gl-text mb-1">
+          Shop name
+        </label>
         <input
+          id="shop-name"
           type="text"
           value={shopName}
           onChange={(e) => {
@@ -168,8 +181,38 @@ export default function RoleSelectorPage() {
           className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
           autoFocus
         />
-        {shopNameError && <p className="text-xs text-gl-red mb-3">{shopNameError}</p>}
-        {!shopNameError && <div className="mb-4" />}
+        {shopNameError && <p className="text-xs text-gl-red mb-1">{shopNameError}</p>}
+
+        <fieldset className="mt-3 mb-3">
+          <legend className="text-xs font-semibold text-gl-text mb-1.5">What best describes you?</legend>
+          <div role="radiogroup" aria-label="What best describes you?" className="flex flex-col gap-2">
+            {SELLER_TYPES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                role="radio"
+                aria-checked={sellerType === t.value}
+                onClick={() => {
+                  setSellerType(t.value);
+                  setSellerTypeError("");
+                }}
+                className={`text-left border rounded-lg px-3 py-2 transition-colors ${
+                  sellerType === t.value ? "border-[1.5px] border-gl-brand bg-gl-brand-soft-bg" : "border-gl-border-strong"
+                }`}
+              >
+                <div className="text-xs font-semibold text-gl-text">{t.label}</div>
+                <div className="text-xs text-gl-text-secondary">{t.hint}</div>
+              </button>
+            ))}
+          </div>
+          {sellerTypeError && (
+            <p className="text-xs text-gl-red mt-1.5" role="alert">
+              {sellerTypeError}
+            </p>
+          )}
+        </fieldset>
+
+        <p className="text-xs text-gl-text bg-gl-green-soft-bg rounded-lg px-3 py-2 mb-4">{commissionNote(pricing)}</p>
         <button
           onClick={handleCreateShop}
           className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold mb-2.5 transition-transform active:scale-[0.98] active:opacity-90"

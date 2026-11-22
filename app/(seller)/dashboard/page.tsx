@@ -9,6 +9,7 @@ import { sellerTabs } from "@/lib/nav/seller-tabs";
 import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { SetupChecklist } from "@/components/seller/SetupChecklist";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -39,6 +40,8 @@ export default function DashboardPage() {
         </div>
         <NotificationBell recipient={sellerRecipient(sellerId)} />
       </div>
+
+      <SetupChecklist hasGoneLive={lastLive !== null} />
 
       {hasAttentionItems ? (
         <Link
@@ -75,20 +78,22 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <Link
-        href="/analytics"
-        className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5 flex items-center gap-2.5 transition-colors active:bg-gl-bg-muted"
-      >
-        <div className="w-[34px] h-[34px] rounded-lg bg-gl-brand-soft-bg flex items-center justify-center shrink-0">
-          <IconBroadcast size={16} className="text-gl-brand-soft-text" />
-        </div>
-        <div className="flex-1">
-          <div className="text-xs font-semibold text-gl-text">Last live session</div>
-          <div className="text-xs text-gl-text-secondary">
-            {lastLive.viewers} viewers · {lastLive.sales} sales · {lastLive.conversionPercent}% conversion
+      {lastLive && (
+        <Link
+          href="/analytics"
+          className="mx-3 md:mx-5 mb-2.5 border border-gl-border rounded-lg px-3 py-2.5 flex items-center gap-2.5 transition-colors active:bg-gl-bg-muted"
+        >
+          <div className="w-[34px] h-[34px] rounded-lg bg-gl-brand-soft-bg flex items-center justify-center shrink-0">
+            <IconBroadcast size={16} className="text-gl-brand-soft-text" />
           </div>
-        </div>
-      </Link>
+          <div className="flex-1">
+            <div className="text-xs font-semibold text-gl-text">Last live session</div>
+            <div className="text-xs text-gl-text-secondary">
+              {lastLive.viewers} viewers · {lastLive.sales} sales · {lastLive.conversionPercent}% conversion
+            </div>
+          </div>
+        </Link>
+      )}
 
       {/* Storefront doesn't have a fixed bottom-tab slot — added here as a
           third quick-link, same pattern as Customers/Payouts, rather than
