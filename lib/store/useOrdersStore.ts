@@ -23,6 +23,7 @@ import { currentPricing } from "@/lib/store/usePricingStore";
 import { splitDeliveryFee, commissionFor } from "@/lib/pricing/rules";
 import { getSellerJoinedAtSync } from "@/lib/store/useSellerIdentityStore";
 import { formatWhen } from "@/lib/utils/formatWhen";
+import { isSellerIdVerifiedSync } from "@/lib/store/useVerificationStore";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -140,8 +141,11 @@ function initialStatusAndLabel(paymentMethod: PaymentMethod): { status: OrderSta
 function deliveredStamp(g: OrderGroup): { deliveredAt: number; commissionGHS: number; payoutReleaseAt: number } {
   const deliveredAt = Date.now();
   // The seller's money from this sale is held until then (or until the buyer
-  // says they're happy). The days come from the pricing settings in force now.
-  const payoutReleaseAt = deliveredAt + currentPricing().payoutHoldDays * 24 * 60 * 60 * 1000;
+  // says they're happy). The days come from the pricing settings in force now,
+  // and are shorter for a seller whose ID has been verified.
+  const pricing = currentPricing();
+  const holdDays = isSellerIdVerifiedSync(g.sellerId) ? pricing.verifiedPayoutHoldDays : pricing.payoutHoldDays;
+  const payoutReleaseAt = deliveredAt + holdDays * 24 * 60 * 60 * 1000;
   const commissionGHS =
     g.paymentMethod === "grapplive_fulfilled" || g.sellerId === "grapplive-official"
       ? 0

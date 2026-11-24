@@ -4,6 +4,7 @@ import { getSellerById } from "@/lib/mock-data/sellers";
 import { SellerFollowButton } from "./SellerFollowButton";
 import { SellerLiveBanner } from "./SellerLiveBanner";
 import { SellerProductGrid } from "./SellerProductGrid";
+import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 
 export default async function SellerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -63,6 +64,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
           <div className="text-xs text-gl-text-secondary">
             {seller.ordersCompleted} orders completed · replies in {seller.replyTime}
           </div>
+          <SellerVerifiedBadge sellerId={seller.id} />
         </div>
       </div>
 

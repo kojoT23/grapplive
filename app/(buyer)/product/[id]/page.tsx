@@ -6,7 +6,6 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
   IconArrowLeft,
-  IconRosetteDiscountCheck,
   IconMessageCircle2,
   IconBrandWhatsapp,
   IconBrandTiktok,
@@ -24,6 +23,7 @@ import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useCartStore } from "@/lib/store/useCartStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { ProductReviews } from "@/components/ui/ProductReviews";
+import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
 
 function isLightColor(hex: string) {
@@ -252,7 +252,7 @@ export default function ProductPage() {
           <div className="flex-1">
             <div className="text-xs font-semibold text-gl-text flex items-center gap-1">
               {product.sellerName}
-              <IconRosetteDiscountCheck size={12} className="text-gl-brand" />
+              <SellerVerifiedBadge sellerId={product.sellerId} compact />
             </div>
             <div className="text-xs text-gl-text-secondary">
               {product.sellerOrdersCompleted} orders completed, replies in {product.sellerReplyTime}

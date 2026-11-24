@@ -10,6 +10,7 @@ import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SetupChecklist } from "@/components/seller/SetupChecklist";
+import { ShopHealthCard, VerificationCard } from "@/components/seller/TrustCards";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -42,6 +43,7 @@ export default function DashboardPage() {
       </div>
 
       <SetupChecklist hasGoneLive={lastLive !== null} />
+      <VerificationCard />
 
       {hasAttentionItems ? (
         <Link
@@ -77,6 +79,8 @@ export default function DashboardPage() {
           <div className="text-[16px] font-semibold text-gl-text">{summary.ordersToday}</div>
         </div>
       </div>
+
+      <ShopHealthCard />
 
       {lastLive && (
         <Link

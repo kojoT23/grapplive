@@ -980,7 +980,7 @@ a reminder to the buyer if they don't answer (the money is simply released when 
 hold ends); the seller storefront's Reviews tab and a seller rating don't use real
 reviews yet; no seller reply to a review and no way to report one.
 
-**Phase 5 — Seller onboarding and trust** *(split in three patches: 5a onboarding is built; 5b trust and 5c store tools are next)*
+**Phase 5 — Seller onboarding and trust** *(split in three patches: 5a onboarding and 5b trust are built; 5c store tools is next)*
 - Commission note at signup, the light "what best describes you?" question,
   a get-started checklist, and the MoMo number asked for before the first payout.
 - Seller performance score; verification tiers (phone, ID, optional business
@@ -1005,6 +1005,32 @@ one (the demo shop keeps its sample numbers). Logic is in `lib/seller/onboarding
 suggest which verification step to offer first) and there is no screen to change it;
 other seller pages still show the demo shop's sample data to every seller (analytics is
 one); "today's sales" leaves out orders placed before placement times were recorded.
+
+*Phase 5b notes (trust).* Built: **verification in three levels** — phone verified
+(everyone, from the OTP), **ID verified** (a Ghana Card, driver's licence or passport
+checked by staff) and **Business registered** (optional; needs ID first; the seller
+page recommends it for the "shop or business" type). A seller asks from a new
+"Get verified" page (`/verification`), staff decide from a new **Verification** tab on
+the Ops page (approve, or reject with a reason; staff only), and each side is notified
+(staff when a request arrives, the seller on the decision with the reason). Requests are
+never deleted: a rejected one stays on record and the seller sends a new one. Only the
+last four characters of the ID number are kept. **Paid sooner:** a staff-editable
+`verifiedPayoutHoldDays` (default 1, against 3) is used when an order is delivered to a
+seller whose ID is verified. **A real badge:** "ID verified" and "Business registered"
+show on the buyer seller page and as an icon on the product page's seller card — that
+icon used to appear next to every seller whether or not they were verified. **Shop
+health** (`lib/seller/performance.ts`) is a 0–100 score on the dashboard once a shop has
+5 finished orders: completion (40 points: delivered out of delivered plus cancelled by the
+seller; buyer cancellations, failed deliveries and voided orders are left out), problems
+upheld by staff per delivered order (25), average of verified buyer reviews once there
+are 3 (25) and hours to get an order ready for the rider (10, from recorded times);
+parts with too little data are left out and the rest share the 100. 85 and over is
+Great, 70 to 84 Good, below that Needs attention, with one tip for the weakest part.
+*Not done:* the photo of the ID and a selfie (they need secure storage, so they come
+with the backend; staff review the typed details for now); an automatic ID check
+through a provider; expiry and re-verification; business registration is checked by
+hand; a "Top seller" badge from the score and showing the score to buyers; the sample
+sellers aren't verified, so none shows a badge until staff verify them.
 
 **Phase 6 — Seller tools for sales outside the app**
 - A sales book with stock that follows sales, offline entry, and a daily close.
@@ -1048,6 +1074,10 @@ look into each one)
   never-delete rule to requests and the sales book once they exist; record the
   authenticated user as the actor once there is a backend; whether a staff void of a
   paid delivered order should create a refund automatically (it does today).
+- *Verification:* photo of the ID and a selfie once the backend can store them
+  securely; an automatic Ghana Card check through a provider (confirm the current
+  rules for Ghana Card checks first); expiry and re-verification; a "Top seller"
+  badge from the shop health score; whether buyers should see the score.
 - *Payouts and reviews:* a shorter hold for verified sellers; a buyer reminder when
   they haven't said if they're happy; real reviews on the seller storefront and a
   seller rating; seller replies to reviews and a way to report one.

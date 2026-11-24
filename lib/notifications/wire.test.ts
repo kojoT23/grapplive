@@ -20,6 +20,7 @@ import { useRiderStore } from "@/lib/store/useRiderStore";
 import { useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { useVerificationStore } from "@/lib/store/useVerificationStore";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
@@ -381,6 +382,41 @@ describe("notifications", () => {
       useDeliveryStore.setState({ deliveries: [], hasHydrated: true });
       useOrdersStore.setState({ orders: [order()], hasHydrated: true });
       expect(useNotificationsStore.getState().items).toHaveLength(0);
+    });
+  });
+
+  describe("verification", () => {
+    beforeEach(() => {
+      useVerificationStore.setState({ requests: [], hasHydrated: true });
+      useAppStore.setState({ phone: "+233244000222", roles: ["sell"], activeRole: "sell" });
+    });
+    const send = () =>
+      useVerificationStore.getState().submit({
+        sellerId: "s1",
+        sellerName: "Ama's",
+        kind: "id",
+        details: { fullName: "Ama Mensah", idType: "ghana_card", idLast4: "4567" },
+      });
+    const decide = (decision: "approved" | "rejected", note?: string) => {
+      useAppStore.setState({ phone: "+233200000001", roles: ["grapplive_staff"], activeRole: "grapplive_staff" });
+      return useVerificationStore.getState().decide(useVerificationStore.getState().requests[0].id, decision, note);
+    };
+
+    it("tells staff when a seller asks to be verified", () => {
+      send();
+      expect(titles(STAFF_RECIPIENT)).toContain("Verification to review");
+    });
+    it("tells the seller when they are verified", () => {
+      send();
+      decide("approved");
+      expect(titles(sellerRecipient("s1"))).toEqual(["You're now “ID verified”"]);
+    });
+    it("tells the seller why when it wasn't approved", () => {
+      send();
+      decide("rejected", "Name doesn't match the ID");
+      const [n] = inbox(sellerRecipient("s1"));
+      expect(n.title).toContain("wasn't approved");
+      expect(n.body).toContain("Name doesn't match the ID");
     });
   });
 });

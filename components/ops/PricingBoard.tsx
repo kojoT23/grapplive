@@ -20,6 +20,7 @@ const ROWS: Row[] = [
   { field: "instantConfirmFeeGHS", label: "Instant Confirm service charge", hint: "Paid by the buyer when they choose Instant Confirm.", unit: "GHS" },
   { field: "instantConfirmFreeDeliveryMinGHS", label: "Free delivery minimum (Instant Confirm)", hint: "Per seller. Below this the buyer pays delivery even with Instant Confirm.", unit: "GHS" },
   { field: "payoutHoldDays", label: "Seller payout hold", hint: "Days after delivery before an Instant Confirm sale can be withdrawn. Released sooner if the buyer says they're happy. 0 = no hold.", unit: "days" },
+  { field: "verifiedPayoutHoldDays", label: "Payout hold for ID-verified sellers", hint: "The same hold, for sellers whose ID staff have verified. Usually shorter than the one above.", unit: "days" },
 ];
 
 function toDisplay(row: Row, value: number): string {

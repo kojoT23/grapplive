@@ -12,6 +12,8 @@ import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { disputeReasonLabels, type Dispute } from "@/lib/mock-data/disputes";
 import type { Refund } from "@/lib/mock-data/refunds";
+import { useVerificationStore } from "@/lib/store/useVerificationStore";
+import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-data/verification";
 
 // Who gets told what, in one place. Rather than sprinkling notify() calls
 // through every action, this WATCHES the order, delivery, cash and rider stores
@@ -457,6 +459,35 @@ function onRiders(
 
 // Starts watching. Returns a function that stops. The app calls this once, at
 // startup (components/notifications/NotificationWiring.tsx).
+// A seller asks to be verified: staff are told there is something to review. When
+// staff decide, the seller is told, with the reason if it was turned down.
+function onVerification(
+  next: { requests: VerificationRequest[]; hasHydrated: boolean },
+  prev: { requests: VerificationRequest[]; hasHydrated: boolean }
+) {
+  if (!prev.hasHydrated || !next.hasHydrated || next.requests === prev.requests) return;
+  const before = new Map(prev.requests.map((r) => [r.id, r]));
+  for (const r of next.requests) {
+    const was = before.get(r.id);
+    const label = verificationKindLabels[r.kind];
+    if (!was && r.status === "pending") {
+      notifyStaff({ kind: "account", title: "Verification to review", body: `${r.sellerName} asked for “${label}”.` });
+    } else if (was && was.status === "pending" && r.status === "approved") {
+      notifySeller(r.sellerId, {
+        kind: "account",
+        title: `You're now “${label}”`,
+        body: r.kind === "id" ? "Buyers will see the badge, and your payouts are released sooner." : "Your business registration is confirmed.",
+      });
+    } else if (was && was.status === "pending" && r.status === "rejected") {
+      notifySeller(r.sellerId, {
+        kind: "account",
+        title: `“${label}” wasn't approved`,
+        body: `${r.note ?? "Please check your details"}. You can send it again.`,
+      });
+    }
+  }
+}
+
 export function startNotificationWiring(): () => void {
   const stops = [
     useDeliveryStore.subscribe(onDeliveries),
@@ -465,6 +496,7 @@ export function startNotificationWiring(): () => void {
     useRiderStore.subscribe(onRiders),
     useRefundsStore.subscribe(onRefunds),
     useDisputesStore.subscribe(onDisputes),
+    useVerificationStore.subscribe(onVerification),
   ];
   return () => stops.forEach((stop) => stop());
 }

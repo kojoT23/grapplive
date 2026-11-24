@@ -22,6 +22,9 @@ export type PricingSettings = {
   // sale is held this many days before it can be withdrawn, unless the buyer
   // says they're happy first. 0 means no hold. (ROADMAP.md §16 phase 4)
   payoutHoldDays: number;
+  // The same hold for a seller whose ID has been verified: shorter, because we
+  // know who they are. (ROADMAP.md §16 phase 5b)
+  verifiedPayoutHoldDays: number;
 };
 
 export const DEFAULT_PRICING: PricingSettings = {
@@ -31,6 +34,7 @@ export const DEFAULT_PRICING: PricingSettings = {
   instantConfirmFeeGHS: 2,
   instantConfirmFreeDeliveryMinGHS: 100,
   payoutHoldDays: 3,
+  verifiedPayoutHoldDays: 1,
 };
 
 export type PricingField = keyof PricingSettings;
@@ -43,6 +47,7 @@ export const PRICING_LIMITS: Record<PricingField, { min: number; max: number }> 
   instantConfirmFeeGHS: { min: 0, max: 50 },
   instantConfirmFreeDeliveryMinGHS: { min: 0, max: 5000 },
   payoutHoldDays: { min: 0, max: 30 },
+  verifiedPayoutHoldDays: { min: 0, max: 30 },
 };
 
 export function isValidPricingValue(field: PricingField, value: number): boolean {
