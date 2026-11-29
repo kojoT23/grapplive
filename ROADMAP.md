@@ -980,7 +980,7 @@ a reminder to the buyer if they don't answer (the money is simply released when 
 hold ends); the seller storefront's Reviews tab and a seller rating don't use real
 reviews yet; no seller reply to a review and no way to report one.
 
-**Phase 5 — Seller onboarding and trust** *(split in three patches: 5a onboarding and 5b trust are built; 5c store tools is next)*
+**Phase 5 — Seller onboarding and trust** *(built in three patches: 5a onboarding, 5b trust, 5c store tools)*
 - Commission note at signup, the light "what best describes you?" question,
   a get-started checklist, and the MoMo number asked for before the first payout.
 - Seller performance score; verification tiers (phone, ID, optional business
@@ -1032,6 +1032,29 @@ through a provider; expiry and re-verification; business registration is checked
 hand; a "Top seller" badge from the score and showing the score to buyers; the sample
 sellers aren't verified, so none shows a badge until staff verify them.
 
+*Phase 5c notes (store tools).* Built: **stock now follows orders** — placing an order
+lowers a product's stock, cancelling one (by the buyer or the seller) puts it back,
+never below zero, and a live product that reaches 0 flips to out of stock. Before this
+nothing ever lowered stock, so checkout's "only N left" check could be passed
+indefinitely. **Low-stock alerts:** the seller is notified when stock falls to 3 or
+fewer ("Running low") and again at 0 ("Out of stock"); the dashboard has a "Running low"
+card and the products list shows a "Low" badge. **Holiday mode** (`/storefront/holiday`,
+a card on the dashboard): optional return date, which reopens the shop by itself on that
+day, or the seller reopens it. A shop on holiday shows a banner on its page and its
+product pages, buyers can't add to the cart or check out (checkout flags it with a
+Remove button), and orders already placed carry on. **Simple sales:** on the product
+edit page the seller picks 10/20/30/50% (5–70% allowed) for 1, 3, 7 or 14 days (up to 30);
+the percentage comes off today's price, buyers see the old price crossed out, the price
+field is locked while it runs, and it ends by itself (`ShopTimers`, checked on opening and
+every minute) or when the seller ends it, restoring exactly the previous prices. The
+products list shows the "-20%" badge. Rules are in `lib/seller/storeTools.ts`. *Not
+done:* stock is per product, not per colour; it is taken when an order is placed, so an
+unconfirmed Direct MoMo order holds stock until it is cancelled (there is no automatic
+cancel yet); a refund after delivery doesn't restock; the low-stock level is fixed at 3;
+holiday mode doesn't stop `placeOrder` itself (the screens and checkout do) or pause
+live sessions; one sale per product, no sale scheduled for later and no shop-wide
+campaigns; the seller dashboard now has several cards and could use grouping.
+
 **Phase 6 — Seller tools for sales outside the app**
 - A sales book with stock that follows sales, offline entry, and a daily close.
 - A shop handle field on the seller record, link previews, and source tags for sample sellers.
@@ -1078,6 +1101,10 @@ look into each one)
   securely; an automatic Ghana Card check through a provider (confirm the current
   rules for Ghana Card checks first); expiry and re-verification; a "Top seller"
   badge from the shop health score; whether buyers should see the score.
+- *Store tools:* per-colour stock; automatic cancel for unconfirmed orders so reserved
+  stock comes back; restocking on a refund after delivery; a per-product low-stock level;
+  stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
+  holiday; scheduled and shop-wide sales; grouping the dashboard cards.
 - *Payouts and reviews:* a shorter hold for verified sellers; a buyer reminder when
   they haven't said if they're happy; real reviews on the seller storefront and a
   seller rating; seller replies to reviews and a way to report one.

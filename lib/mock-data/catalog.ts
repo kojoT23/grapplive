@@ -73,6 +73,12 @@ export type CatalogProduct = {
   specs?: ProductSpec[];
   boxContents?: string[];
   stockCount?: number;
+  // A running sale ends at this time (ms); until then `priceGHS` is the sale
+  // price, `originalPriceGHS` the normal one and `discountPercent` the discount.
+  saleEndsAt?: number;
+  // What the price fields were just before the sale started, put back when it ends
+  // (a product can carry its own permanent "was" price, which the sale shouldn't lose).
+  salePrevious?: { priceGHS: number; originalPriceGHS?: number; discountPercent?: number };
   colorVariants?: ProductColorVariant[];
   status: ProductStatus;
   // Seller opted this product (a large or bulky item) into scheduled

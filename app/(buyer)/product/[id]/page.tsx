@@ -24,6 +24,9 @@ import { useCartStore } from "@/lib/store/useCartStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { ProductReviews } from "@/components/ui/ProductReviews";
 import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
+import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
+import { useNow } from "@/lib/hooks/useNow";
+import { holidayText, isOnSale } from "@/lib/seller/storeTools";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
 
 function isLightColor(hex: string) {
@@ -37,6 +40,8 @@ function isLightColor(hex: string) {
 export default function ProductPage() {
   const router = useRouter();
   const freeDeliveryMinGHS = usePricingStore((s) => s.pricing.instantConfirmFreeDeliveryMinGHS);
+  const holidayBySeller = useShopStatusStore((s) => s.holidayBySeller);
+  const now = useNow();
   const params = useParams<{ id: string }>();
   const addToCart = useCartStore((s) => s.addItem);
   const requireAuth = useAuthGate();
@@ -78,6 +83,9 @@ export default function ProductPage() {
       </div>
     );
   }
+
+  // A shop that is away can be looked at but not ordered from.
+  const holiday = holidayNow(holidayBySeller, product.sellerId, now);
 
   const handleAddToCart = () => requireAuth(() => addToCart(product.id, quantity));
 
@@ -295,6 +303,16 @@ export default function ProductPage() {
         <ProductReviews productId={product.id} />
       </div>
 
+      {holiday ? (
+        <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border" role="status">
+          <div className="border border-gl-amber rounded-lg px-3 py-2">
+            <div className="text-xs font-semibold text-gl-text">{holidayText(holiday)}</div>
+            <div className="text-xs text-gl-text-secondary">
+              You can look around, but you can&apos;t order from {product.sellerName} until they&apos;re back.
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border flex gap-2">
         <button
           onClick={handleAddToCart}
@@ -309,6 +327,7 @@ export default function ProductPage() {
           Continue to checkout
         </button>
       </div>
+      )}
 
       {showContactSheet && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-end md:items-center justify-center">

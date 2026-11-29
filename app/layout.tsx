@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthPromptModal } from "@/components/ui/AuthPromptModal";
 import { NotificationWiring } from "@/components/notifications/NotificationWiring";
+import { ShopTimers } from "@/components/system/ShopTimers";
 
 export const metadata: Metadata = {
   title: "GRAPPlive",
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <AuthPromptModal />
           <NotificationWiring />
+          <ShopTimers />
         </div>
       </body>
     </html>

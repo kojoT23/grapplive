@@ -1,11 +1,13 @@
 import { groupPayable, groupTotal, type Order } from "@/lib/mock-data/orders";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import type { LocationStatus } from "@/lib/store/useLocationStore";
+import { holidayText, type Holiday } from "@/lib/seller/storeTools";
 
 // The checks and sums behind the checkout and confirmation screens (ROADMAP.md
 // §16 phase 1), kept as plain functions so they can be tested without a screen.
 
 const ghs = (n: number) => `GHS ${n.toLocaleString("en-GH")}`;
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 // ---- delivery coverage ----
 
@@ -30,13 +32,18 @@ export function coverageProblem(status: LocationStatus, areaName: string | null)
 export type CartProblem = {
   productId: string;
   name: string;
-  kind: "gone" | "unavailable" | "out_of_stock" | "low_stock";
+  kind: "gone" | "unavailable" | "out_of_stock" | "low_stock" | "on_holiday";
   message: string;
   // null: the item can only be removed; a number: the quantity it can be set to.
   fixTo: number | null;
 };
 
-export function cartProblems(items: { productId: string; quantity: number }[], products: CatalogProduct[]): CartProblem[] {
+// `holidays` is the shops that are on holiday right now (seller id -> holiday).
+export function cartProblems(
+  items: { productId: string; quantity: number }[],
+  products: CatalogProduct[],
+  holidays: Record<string, Pick<Holiday, "returnOn">> = {}
+): CartProblem[] {
   const problems: CartProblem[] = [];
   for (const item of items) {
     const product = products.find((p) => p.id === item.productId);
@@ -50,7 +57,15 @@ export function cartProblems(items: { productId: string; quantity: number }[], p
       });
       continue;
     }
-    if (product.status === "out_of_stock") {
+    if (holidays[product.sellerId]) {
+      problems.push({
+        productId: product.id,
+        name: product.name,
+        kind: "on_holiday",
+        message: `${product.sellerName} is ${lowerFirst(holidayText(holidays[product.sellerId]))}. Remove ${product.name} to continue.`,
+        fixTo: null,
+      });
+    } else if (product.status === "out_of_stock") {
       problems.push({ productId: product.id, name: product.name, kind: "out_of_stock", message: `${product.name} is out of stock.`, fixTo: null });
     } else if (product.status !== undefined && product.status !== "live") {
       problems.push({ productId: product.id, name: product.name, kind: "unavailable", message: `${product.name} isn't available right now.`, fixTo: null });

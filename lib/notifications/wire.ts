@@ -13,6 +13,9 @@ import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { disputeReasonLabels, type Dispute } from "@/lib/mock-data/disputes";
 import type { Refund } from "@/lib/mock-data/refunds";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { LOW_STOCK_THRESHOLD } from "@/lib/seller/storeTools";
+import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-data/verification";
 
 // Who gets told what, in one place. Rather than sprinkling notify() calls
@@ -459,6 +462,25 @@ function onRiders(
 
 // Starts watching. Returns a function that stops. The app calls this once, at
 // startup (components/notifications/NotificationWiring.tsx).
+// Stock running out: tell the seller when a product's stock falls to the "running
+// low" level, and again when it has sold out, so they can restock in time.
+function onCatalog(
+  next: { products: CatalogProduct[]; hasHydrated: boolean },
+  prev: { products: CatalogProduct[]; hasHydrated: boolean }
+) {
+  if (!prev.hasHydrated || !next.hasHydrated || next.products === prev.products) return;
+  const before = new Map(prev.products.map((p) => [p.id, p]));
+  for (const p of next.products) {
+    const was = before.get(p.id);
+    if (!was || was.stockCount === undefined || p.stockCount === undefined || p.stockCount >= was.stockCount) continue;
+    if (p.stockCount === 0) {
+      notifySeller(p.sellerId, { kind: "order", title: "Out of stock", body: `${p.name} has sold out.` });
+    } else if (p.stockCount <= LOW_STOCK_THRESHOLD && was.stockCount > LOW_STOCK_THRESHOLD) {
+      notifySeller(p.sellerId, { kind: "order", title: "Running low", body: `${p.name}: only ${p.stockCount} left.` });
+    }
+  }
+}
+
 // A seller asks to be verified: staff are told there is something to review. When
 // staff decide, the seller is told, with the reason if it was turned down.
 function onVerification(
@@ -497,6 +519,7 @@ export function startNotificationWiring(): () => void {
     useRefundsStore.subscribe(onRefunds),
     useDisputesStore.subscribe(onDisputes),
     useVerificationStore.subscribe(onVerification),
+    useCatalogStore.subscribe(onCatalog),
   ];
   return () => stops.forEach((stop) => stop());
 }

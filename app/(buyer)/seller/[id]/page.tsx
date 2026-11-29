@@ -5,6 +5,7 @@ import { SellerFollowButton } from "./SellerFollowButton";
 import { SellerLiveBanner } from "./SellerLiveBanner";
 import { SellerProductGrid } from "./SellerProductGrid";
 import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
+import { SellerHolidayBanner } from "@/components/ui/SellerHolidayBanner";
 
 export default async function SellerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -69,6 +70,8 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
       </div>
 
       <SellerLiveBanner sellerId={seller.id} />
+
+      <SellerHolidayBanner sellerId={seller.id} />
 
       {store && (
         <div className="px-3 md:px-5 pb-3">

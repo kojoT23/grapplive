@@ -9,6 +9,7 @@ import {
 } from "@/lib/mock-data/catalog";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { getCurrentSellerIdSync, useSellerIdentityStore, DEMO_SELLER_ID } from "@/lib/store/useSellerIdentityStore";
+import { isOnSale, saleEndsAtFrom, saleProblem, salePrice } from "@/lib/seller/storeTools";
 
 // Replaces useProductsStore (lib/store/useProductsStore.ts, now deleted).
 // That store held a disconnected shadow copy of a seller's inventory
@@ -26,6 +27,8 @@ import { getCurrentSellerIdSync, useSellerIdentityStore, DEMO_SELLER_ID } from "
 // dynamically via getCurrentSellerIdSync (see
 // lib/store/useSellerIdentityStore.ts), not a hardcoded constant —
 // whoever is actually signed in as "Sell" owns the products they add.
+
+export type SaleResult = "ok" | "invalid" | "problem" | "already_on_sale";
 
 export type NewCatalogProductInput = {
   name: string;
@@ -52,6 +55,15 @@ type CatalogState = {
   addProduct: (input: NewCatalogProductInput) => string;
   updateProduct: (id: string, input: NewCatalogProductInput) => void;
   deleteProduct: (id: string) => void;
+  // Stock follows orders (ROADMAP.md §16 phase 5c): placing an order lowers it,
+  // cancelling one puts it back. Never below zero; a product with no stock figure
+  // is left alone. A live product that reaches 0 flips to out of stock by itself.
+  adjustStock: (productId: string, delta: number) => void;
+  // A simple sale: a percentage off for a set time. The product carries its normal
+  // price in `originalPriceGHS`, the sale price in `priceGHS`, and ends by itself.
+  startSale: (productId: string, percent: number, durationHours: number) => SaleResult;
+  endSale: (productId: string) => void;
+  expireSales: (now: number) => void;
 };
 
 const productCounter = 100;
@@ -83,6 +95,21 @@ function normalizeStatus(status: ProductStatus, stockCount: number | undefined):
   if (status === "live" && !inStock) return "out_of_stock";
   if (status === "out_of_stock" && inStock) return "live";
   return status;
+}
+
+// A product with its sale over: the normal price is back and the sale fields are gone.
+function endedSale(p: CatalogProduct): CatalogProduct {
+  if (p.saleEndsAt === undefined) return p;
+  const { saleEndsAt, salePrevious, originalPriceGHS, discountPercent, ...rest } = p;
+  void saleEndsAt;
+  void discountPercent;
+  const before = salePrevious ?? { priceGHS: originalPriceGHS ?? p.priceGHS };
+  return {
+    ...rest,
+    priceGHS: before.priceGHS,
+    ...(before.originalPriceGHS !== undefined ? { originalPriceGHS: before.originalPriceGHS } : {}),
+    ...(before.discountPercent !== undefined ? { discountPercent: before.discountPercent } : {}),
+  };
 }
 
 // Denormalized seller fields (name, orders completed, reply time, socials,
@@ -138,10 +165,62 @@ export const useCatalogStore = create<CatalogState>()(
         set((state) => ({
           products: state.products.map((p) =>
             p.id === id
-              ? { ...p, ...input, status: normalizeStatus(input.status, input.stockCount) }
+              ? {
+                  ...p,
+                  ...input,
+                  // While a sale runs it controls the price fields: an edit made in the
+                  // meantime (which carries the discounted price back) must not turn
+                  // the sale price into the normal price.
+                  ...(p.saleEndsAt !== undefined
+                    ? { priceGHS: p.priceGHS, originalPriceGHS: p.originalPriceGHS, discountPercent: p.discountPercent, salePrevious: p.salePrevious }
+                    : {}),
+                  status: normalizeStatus(input.status, input.stockCount),
+                }
               : p
           ),
         })),
+
+      adjustStock: (productId, delta) =>
+        set((state) => ({
+          products: state.products.map((p) => {
+            if (p.id !== productId || p.stockCount === undefined) return p;
+            const stockCount = Math.max(0, p.stockCount + delta);
+            return { ...p, stockCount, status: normalizeStatus(p.status, stockCount) };
+          }),
+        })),
+
+      startSale: (productId, percent, durationHours) => {
+        const product = get().products.find((p) => p.id === productId);
+        if (!product) return "invalid";
+        if (saleProblem(percent, durationHours)) return "problem";
+        if (isOnSale(product, Date.now())) return "already_on_sale";
+        // The percentage comes off what the seller charges now, and the price before
+        // the sale is kept so it can be put back exactly when the sale ends.
+        set((state) => ({
+          products: state.products.map((p) =>
+            p.id === productId
+              ? {
+                  ...p,
+                  salePrevious: { priceGHS: p.priceGHS, originalPriceGHS: p.originalPriceGHS, discountPercent: p.discountPercent },
+                  originalPriceGHS: p.priceGHS,
+                  priceGHS: salePrice(p.priceGHS, percent),
+                  discountPercent: percent,
+                  saleEndsAt: saleEndsAtFrom(Date.now(), durationHours),
+                }
+              : p
+          ),
+        }));
+        return "ok";
+      },
+
+      endSale: (productId) => set((state) => ({ products: state.products.map((p) => (p.id === productId ? endedSale(p) : p)) })),
+
+      expireSales: (now) =>
+        set((state) =>
+          state.products.some((p) => p.saleEndsAt !== undefined && p.saleEndsAt <= now)
+            ? { products: state.products.map((p) => (p.saleEndsAt !== undefined && p.saleEndsAt <= now ? endedSale(p) : p)) }
+            : state
+        ),
 
       deleteProduct: (id) =>
         set((state) => ({ products: state.products.filter((p) => p.id !== id) })),

@@ -24,6 +24,7 @@ import { splitDeliveryFee, commissionFor } from "@/lib/pricing/rules";
 import { getSellerJoinedAtSync } from "@/lib/store/useSellerIdentityStore";
 import { formatWhen } from "@/lib/utils/formatWhen";
 import { isSellerIdVerifiedSync } from "@/lib/store/useVerificationStore";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -95,6 +96,11 @@ function sessionActor(): Actor {
   if (activeRole === "grapplive_staff") return { role: "staff", id };
   if (activeRole === "shop") return { role: "buyer", id };
   return { role: "system" };
+}
+
+// A cancelled order puts its items back in stock.
+function restock(group: OrderGroup) {
+  for (const item of group.items) useCatalogStore.getState().adjustStock(item.productId, item.quantity);
 }
 
 // One entry for the order's history: what happened, when, who and (where it
@@ -200,7 +206,7 @@ export const useOrdersStore = create<OrdersState>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
-      placeOrder: (groupInputs, deliveryDetails) =>
+      placeOrder: (groupInputs, deliveryDetails) => {
         set((state) => {
           const orderId = nextOrderId(state.orders);
 
@@ -243,7 +249,13 @@ export const useOrdersStore = create<OrdersState>()(
             instantConfirmChargeGHS,
           };
           return { orders: [newOrder, ...state.orders] };
-        }),
+        });
+        // Stock follows orders: what was just bought is no longer available. (Products
+        // that aren't in the seller catalogue, like GrappStore's, are left alone.)
+        for (const g of groupInputs) {
+          for (const item of g.items) useCatalogStore.getState().adjustStock(item.productId, -item.quantity);
+        }
+      },
 
       markBuyerPaid: (groupId) =>
         set((state) => ({
@@ -295,6 +307,7 @@ export const useOrdersStore = create<OrdersState>()(
           })),
         }));
         refundIfPaid(order, group, "buyer_cancelled", "Cancelled by the buyer");
+        restock(group);
         return "ok";
       },
 
@@ -327,6 +340,7 @@ export const useOrdersStore = create<OrdersState>()(
           })),
         }));
         refundIfPaid(order, group, "seller_cancelled", `Cancelled by the seller: ${why}`);
+        restock(group);
         return "ok";
       },
 

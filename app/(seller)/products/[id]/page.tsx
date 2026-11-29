@@ -6,6 +6,9 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { IconArrowLeft, IconTrash } from "@tabler/icons-react";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
+import { SaleCard } from "@/components/products/SaleCard";
+import { isOnSale } from "@/lib/seller/storeTools";
+import { useNow } from "@/lib/hooks/useNow";
 import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { ProductImageUploader } from "@/components/ui/ProductImageUploader";
@@ -55,6 +58,7 @@ export default function EditProductPage() {
   const [scheduledDelivery, setScheduledDelivery] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const now = useNow();
   const [isSaving, setIsSaving] = useState(false);
 
   // Copy the product into the form fields on first sight of it and whenever
@@ -160,8 +164,15 @@ export default function EditProductPage() {
             type="number"
             value={priceGHS}
             onChange={(e) => setPriceGHS(e.target.value)}
-            className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[12px] text-gl-text outline-none"
+            disabled={product ? isOnSale(product, now) : false}
+            aria-describedby="price-sale-note"
+            className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[12px] text-gl-text outline-none disabled:bg-gl-bg-muted disabled:text-gl-text-secondary"
           />
+          {product && isOnSale(product, now) && (
+            <span id="price-sale-note" className="text-xs text-gl-text-secondary mt-1 block">
+              A sale is setting this price. End the sale to change it.
+            </span>
+          )}
         </label>
         <label className="flex-1 block">
           <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Stock</span>
@@ -209,6 +220,8 @@ export default function EditProductPage() {
       </label>
 
       <ScheduledDeliveryToggle value={scheduledDelivery} onChange={setScheduledDelivery} />
+
+      {product && <SaleCard product={product} />}
 
       <button
         onClick={handleSave}

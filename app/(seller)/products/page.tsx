@@ -11,6 +11,8 @@ import { LoadMoreButton } from "@/components/ui/LoadMoreButton";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { sellerTabs } from "@/lib/nav/seller-tabs";
 import type { CatalogProduct, ProductStatus } from "@/lib/mock-data/catalog";
+import { isOnSale, stockLevel } from "@/lib/seller/storeTools";
+import { useNow } from "@/lib/hooks/useNow";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -25,6 +27,9 @@ const statusStyles: Record<ProductStatus, { label: string; bg: string; text: str
 
 function ProductRow({ product }: { product: CatalogProduct }) {
   const style = statusStyles[product.status];
+  const level = stockLevel(product);
+  const now = useNow();
+  const onSale = isOnSale(product, now);
 
   const detailLine = product.draftNote
     ? product.draftNote
@@ -42,6 +47,14 @@ function ProductRow({ product }: { product: CatalogProduct }) {
         <div className="text-xs text-gl-text truncate">{product.name}</div>
         <div className="text-xs text-gl-text-secondary truncate">{detailLine}</div>
       </div>
+      {onSale && (
+        <span className="text-xs px-1.5 py-0.5 rounded bg-gl-brand-soft-bg text-gl-brand-soft-text shrink-0">
+          -{product.discountPercent}%
+        </span>
+      )}
+      {level === "low" && product.status === "live" && (
+        <span className="text-xs px-1.5 py-0.5 rounded bg-gl-amber-soft-bg text-gl-amber-soft-text shrink-0">Low</span>
+      )}
       <span className={`text-xs px-1.5 py-0.5 rounded ${style.bg} ${style.text} shrink-0`}>
         {style.label}
       </span>

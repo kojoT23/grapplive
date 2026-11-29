@@ -11,6 +11,7 @@ import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SetupChecklist } from "@/components/seller/SetupChecklist";
 import { ShopHealthCard, VerificationCard } from "@/components/seller/TrustCards";
+import { HolidayCard, RunningLowCard } from "@/components/seller/StoreToolsCards";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -80,7 +81,11 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <RunningLowCard />
+
       <ShopHealthCard />
+
+      <HolidayCard />
 
       {lastLive && (
         <Link

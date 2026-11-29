@@ -21,6 +21,7 @@ import { useRiderIdentityStore } from "@/lib/store/useRiderIdentityStore";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
@@ -417,6 +418,35 @@ describe("notifications", () => {
       const [n] = inbox(sellerRecipient("s1"));
       expect(n.title).toContain("wasn't approved");
       expect(n.body).toContain("Name doesn't match the ID");
+    });
+  });
+
+  describe("stock", () => {
+    beforeEach(() => {
+      useCatalogStore.setState({
+        products: [{ id: "st1", name: "Test dress", sellerId: "s1", sellerName: "Ama's", priceGHS: 100, status: "live", stockCount: 5 } as never],
+        hasHydrated: true,
+      });
+    });
+    const adjust = (delta: number) => useCatalogStore.getState().adjustStock("st1", delta);
+
+    it("tells the seller when stock falls to the running-low level, once", () => {
+      adjust(-1); // 4: still fine
+      expect(titles(sellerRecipient("s1"))).toEqual([]);
+      adjust(-1); // 3: running low
+      expect(titles(sellerRecipient("s1"))).toEqual(["Running low"]);
+      expect(inbox(sellerRecipient("s1"))[0].body).toContain("only 3 left");
+      adjust(-1); // 2: already told
+      expect(titles(sellerRecipient("s1"))).toEqual(["Running low"]);
+    });
+    it("tells the seller when it has sold out", () => {
+      adjust(-5);
+      expect(titles(sellerRecipient("s1"))).toEqual(["Out of stock"]);
+    });
+    it("says nothing when stock goes up", () => {
+      adjust(-5);
+      adjust(+10);
+      expect(titles(sellerRecipient("s1"))).toEqual(["Out of stock"]);
     });
   });
 });

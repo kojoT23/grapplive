@@ -16,6 +16,8 @@ import { usePricingStore } from "@/lib/store/usePricingStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { DeliveryDayPicker, completeSlot, type PartialSlot } from "@/components/checkout/DeliveryDayPicker";
 import { cartProblems, coverageProblem, freeDeliveryNudges } from "@/lib/checkout/rules";
+import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
+import type { Holiday } from "@/lib/seller/storeTools";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -38,6 +40,7 @@ export default function CheckoutPage() {
   const locationStatus = useLocationStore((s) => s.status);
   const detectLocation = useLocationStore((s) => s.detectLocation);
   const [showFormError, setShowFormError] = useState(false);
+  const holidayBySeller = useShopStatusStore((s) => s.holidayBySeller);
   // Scheduled delivery: the day/window the buyer picks, per seller.
   const now = useNow();
   const [slots, setSlots] = useState<Record<string, PartialSlot>>({});
@@ -134,7 +137,13 @@ export default function CheckoutPage() {
 
   // Things that must be sorted out before paying: items that are gone or short
   // of stock, and a delivery area we can't deliver to (or don't know yet).
-  const problems = cartProblems(items, catalogProducts);
+  // Shops on holiday right now can't be ordered from.
+  const onHoliday: Record<string, Holiday> = {};
+  for (const sellerId of Object.keys(holidayBySeller)) {
+    const holiday = holidayNow(holidayBySeller, sellerId, now);
+    if (holiday) onHoliday[sellerId] = holiday;
+  }
+  const problems = cartProblems(items, catalogProducts, onHoliday);
   const coverage = coverageProblem(locationStatus, areaName);
   const sellerNames = Object.fromEntries(Object.entries(groupedForDisplay).map(([id, g]) => [id, g.sellerName]));
   const nudges = freeDeliveryNudges(sellerSubtotals, sellerNames, pricing.instantConfirmFreeDeliveryMinGHS);
