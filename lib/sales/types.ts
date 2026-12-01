@@ -1,0 +1,113 @@
+// The sales book (ROADMAP.md §16 phase 6a): sales made outside the app (in
+// person, WhatsApp, Instagram), kept the way a shop attendant's notebook is kept,
+// but with stock, cash and an audit trail. Nothing here is ever deleted: a mistake
+// is voided (same day) or corrected with a new entry (after the day is closed),
+// and each says who, when and why.
+
+export type SalePayment = "cash" | "momo" | "other";
+export type SaleSource = "in_person" | "whatsapp" | "instagram" | "tiktok" | "other";
+
+// Who recorded or changed something. The owner is the signed-in seller; an
+// attendant is someone the owner added, working on the shop's shared phone.
+export type ShopRole = "owner" | "attendant";
+export type ShopActor = { role: ShopRole; id: string; name: string };
+
+// One line of a sale. `itemKey` is "p:<productId>" for something from the shop's
+// product list or "q:<quickItemId>" for a quick item that is never sold online.
+// `stockTaken` is how much stock this line actually took (stock never goes below
+// zero, so it can be less than `quantity`), so a void or correction puts back
+// exactly what was taken.
+export type SaleLine = {
+  itemKey: string;
+  name: string;
+  quantity: number;
+  listPriceGHS: number; // the price on the list when it was sold
+  unitPriceGHS: number; // what was actually charged (haggling is normal)
+  stockTaken: number;
+};
+
+export type SyncState = "pending" | "synced";
+
+export type SaleEntry = {
+  id: string; // random, so two phones recording offline can never clash
+  sellerId: string;
+  dayId: string; // the business day it was entered in
+  // "sale" is an ordinary sale. "correction" cancels out an earlier sale from a
+  // CLOSED day: its lines are the sale's lines as they were and its total is
+  // minus what the sale came to. The earlier entry itself is never touched.
+  kind: "sale" | "correction";
+  lines: SaleLine[];
+  payment: SalePayment;
+  source: SaleSource;
+  totalGHS: number;
+  soldAt: number; // when the sale happened
+  enteredAt: number; // when it was written down (can be later, when entered after the fact)
+  by: ShopActor;
+  deviceId: string;
+  sync: SyncState;
+  note?: string;
+  // Same-day mistakes: the entry stays in the book, marked voided.
+  voided?: { at: number; by: ShopActor; reason: string };
+  // Corrections of closed days.
+  correctsEntryId?: string;
+  reason?: string;
+  cashHandedBackToday?: boolean; // the money really went back out of the till today
+  // A sale entered to put right an earlier one (its money was already counted on
+  // the earlier day, so it stays out of today's sales and till).
+  replacesEntryId?: string;
+};
+
+export type ItemTotal = { key: string; name: string; quantity: number; revenueGHS: number };
+
+export type DaySummary = {
+  salesBookGHS: number;
+  salesBookCount: number;
+  bySource: Record<SaleSource, number>;
+  byPayment: Record<SalePayment, number>;
+  appSalesGHS: number; // app orders delivered during the day
+  appOrdersCount: number;
+  appOrdersInProgress: number; // placed during the day, not yet delivered or cancelled
+  totalSalesGHS: number; // sales book plus app
+  topItems: ItemTotal[];
+  discountsGHS: number; // list price minus what was charged, on the day's sales
+  voidedCount: number;
+  correctionsGHS: number; // corrections to earlier days made today (net)
+  correctionsCount: number;
+  openingFloatGHS: number;
+  cashSalesGHS: number;
+  cashHandedBackGHS: number;
+  expectedCashGHS: number; // float + cash sales - cash handed back
+  codHandoverGHS: number; // cash-on-delivery money the rider handed over today; shown on its own, not in the till
+};
+
+export type DayClose = {
+  at: number;
+  by: ShopActor;
+  countedGHS: number;
+  expectedCashGHS: number;
+  differenceGHS: number; // counted minus expected
+  note?: string; // required when the difference is not zero
+  summary: DaySummary; // frozen at close: later corrections never change it
+};
+
+export type SalesDay = {
+  id: string;
+  sellerId: string;
+  openedAt: number;
+  openedBy: ShopActor;
+  openingFloatGHS: number;
+  closed?: DayClose;
+};
+
+// Things sold in the shop but not online. They live only in the sales book, so
+// they can never show to buyers. Archived, never deleted.
+export type QuickItem = {
+  id: string;
+  sellerId: string;
+  name: string;
+  priceGHS: number;
+  stockCount?: number; // optional: leave out to not track stock
+  createdAt: number;
+  createdBy: ShopActor;
+  archived?: { at: number; by: ShopActor };
+};

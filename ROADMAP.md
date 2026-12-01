@@ -1055,9 +1055,55 @@ holiday mode doesn't stop `placeOrder` itself (the screens and checkout do) or p
 live sessions; one sale per product, no sale scheduled for later and no shop-wide
 campaigns; the seller dashboard now has several cards and could use grouping.
 
+*Phase 6a notes (sales book).* Built: **`/sales`** (a card on the dashboard) is where a
+seller writes down sales made outside the app, in person or on WhatsApp, Instagram or
+TikTok. Fast entry: tap items from the shop's list (its products, plus **quick items**,
+things sold in the shop but not online, which live only in the sales book so buyers
+never see them; `/sales/items` re-prices, restocks and retires them), pick cash, MoMo or
+other and where it was sold, save. The price can be changed per line (haggling); the list
+price is kept and "price cuts" show in the summary. **Stock follows sales** with the same
+rule as orders: it never goes below zero, a sale is never blocked when the record says 0
+("stock was lower than sold" is shown), and each line remembers what it really took so a
+void or correction puts back exactly that. **A day** runs from open until closed (not by
+calendar date; a day still open from an earlier date shows a reminder). It starts with
+the cash in the till (by default what was counted at the last close). **Closing:** count
+the cash (one total), the difference must have a note, and the summary is frozen: total
+sales, app orders delivered against the sales book (split by where it was sold), top
+items, price cuts, cash expected (float + cash sales) against counted. MoMo is shown as a
+total to compare with the MoMo statement; cash-on-delivery handovers from riders are
+shown on their own line and are not counted in the till. App orders count on the day
+they are delivered, from the previous close, so nothing delivered overnight is lost.
+**Never delete:** a same-day mistake is voided (who, when, why; an attendant can void only
+their own); a mistake on a closed day is corrected by the owner with a new entry in
+today's book that cancels the sale and restores its stock, with an optional "record the
+right sale" linked to it. The original entry and the closed day's figures are never
+touched, the day's report lists "Corrected later", and corrections stay out of the later
+day's sales and till unless the owner says cash really went back. **Owner and
+attendants:** they share the shop's phone. The owner sets their own PIN and adds
+attendants with 4-digit PINs (`/sales/team`); "Recording as ... Switch" asks for the PIN;
+5 wrong tries lock that PIN for 5 minutes. An attendant can record sales, add quick items,
+void their own entries and close the day; every other seller screen sends them back to
+the sales book (in `useRequireAuth`), and they stay locked in after a reload. Past days,
+reports and the team are the owner's. Removing an attendant disables them; nothing is
+deleted. Entries have random ids (two phones can't clash), a device id, entered-at and
+sold-at times and a "saved on this phone" tag. Rules are in `lib/sales/`. Walked in a
+browser as owner and attendant, plus a smoke test of the main screens for every role.
+*Not done:* nothing uploads, because there is no server; entries wait as "saved on this
+phone" (`markSynced` is ready for an adapter), and the app itself can't open with no
+signal until there is a service worker (entry works offline once it is open). Each phone
+keeps its own data, so an attendant on their own phone can't reach the owner's book until
+the backend; the PIN is a lock for a shared phone, not security (it is a salted hash, not
+cryptographic, and signing in as the owner with the fake code removes it). Shared screens
+such as notifications aren't locked for attendants. No "on credit" sales, no link to the
+Customers list, no receipts. Cash is counted as one total (no notes and coins) and the
+attendant sees the expected cash before counting. A sale's time can't be set on screen
+(the field exists for entries written later). A quick item's stock can't be turned off
+once counted. A correction needs a day to be open. Handles, link previews and source tags
+(6b) are next.
+
 **Phase 6 — Seller tools for sales outside the app**
-- A sales book with stock that follows sales, offline entry, and a daily close.
-- A shop handle field on the seller record, link previews, and source tags for sample sellers.
+- ✅ 6a: a sales book with stock that follows sales, offline entry, and a daily close (see the notes above).
+- 6b: a shop handle field on the seller record, link previews, and source tags for sample sellers.
 
 **Phase 7 — Riders and Ops**
 - Waze and Apple Maps links next to Google Maps; rider ID photo upload with staff
@@ -1094,7 +1140,7 @@ look into each one)
   tiles and images; labels on forms other than the delivery form; the other small tap
   targets (cart buttons and similar); a screen-reader test.
 - *Orders and audit:* archive products instead of deleting them; apply the
-  never-delete rule to requests and the sales book once they exist; record the
+  never-delete rule to requests once they exist (the sales book already follows it); record the
   authenticated user as the actor once there is a backend; whether a staff void of a
   paid delivered order should create a refund automatically (it does today).
 - *Verification:* photo of the ID and a selfie once the backend can store them
@@ -1105,6 +1151,14 @@ look into each one)
   stock comes back; restocking on a refund after delivery; a per-product low-stock level;
   stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
   holiday; scheduled and shop-wide sales; grouping the dashboard cards.
+- *Sales book:* a service worker so the app opens with no signal, and a real upload of
+  waiting entries once there is a backend; attendants signing in on their own phones with
+  roles enforced by the server (the PIN is only a lock for a shared phone); locking shared
+  screens such as notifications for attendants; "on credit" sales and who owes what;
+  linking sales to the Customers list; receipts; counting cash by notes and coins, and a
+  blind count (the attendant doesn't see the expected cash first); setting a sale's time
+  on screen for entries written later; stopping stock counting on a quick item; whether
+  an owner should be able to set an opening float other than the last count without a note.
 - *Payouts and reviews:* a shorter hold for verified sellers; a buyer reminder when
   they haven't said if they're happy; real reviews on the seller storefront and a
   seller rating; seller replies to reviews and a way to report one.
@@ -1113,7 +1167,8 @@ look into each one)
 - *Money decisions:* bill a seller who owes commission, or only net it off payouts;
   refund the Instant Confirm service charge or not; how riders hand back GRAPPlive's
   delivery share; orders delivered before commission stamps don't appear on statements.
-- *Testing:* an automated browser smoke test of the main screens for each role. During
+- *Testing:* an automated browser smoke test of the main screens for each role (phase 6a
+  was walked with throwaway Playwright scripts that are not in the repo). During
   phase 4 a render loop crashed the product page while every unit test passed; it was
   only caught by opening the page in a browser.
 

@@ -1,0 +1,377 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { safeJSONStorage } from "@/lib/utils/safe-storage";
+import { useAppStore } from "@/lib/store/useAppStore";
+import { getCurrentSellerIdSync } from "@/lib/store/useSellerIdentityStore";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
+import { currentOperatorActorSync } from "@/lib/store/useShopTeamStore";
+import {
+  buildDaySummary,
+  canCorrect,
+  canShop,
+  countedProblem,
+  defaultOpeningFloat,
+  itemKeyFor,
+  lineProblem,
+  linesTotal,
+  newId,
+  openDayOf,
+  PAYMENTS,
+  round2,
+  SOURCES,
+  windowStart,
+} from "@/lib/sales/rules";
+import type { QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
+
+// The sales book (ROADMAP.md §16 phase 6a). Every action checks WHO is acting (a
+// seller session, and the operator at the shop's phone: owner or attendant) and
+// refuses otherwise. There is deliberately no action that deletes anything: a
+// same-day mistake is voided, a closed day's mistake is corrected with a new
+// entry, an item that is no longer sold is archived. A test fails if a
+// delete-style action is ever added (lib/store/useOrdersAudit.test.ts).
+
+export type SalesError =
+  | "forbidden"
+  | "invalid"
+  | "empty"
+  | "no_open_day"
+  | "day_already_open"
+  | "day_closed"
+  | "not_found"
+  | "reason_required"
+  | "note_required"
+  | "not_correctable"
+  | "name_taken";
+
+export type SalesOutcome<T extends object = object> = ({ ok: true } & T) | { ok: false; error: SalesError };
+
+export type NewSaleInput = {
+  lines: { itemKey: string; quantity: number; unitPriceGHS?: number }[]; // unitPriceGHS defaults to the list price
+  payment: SalePayment;
+  source: SaleSource;
+  note?: string;
+  soldAt?: number; // only when entered after the fact; defaults to now
+  // A sale entered to put right an earlier one from a closed day (owner only).
+  replacesEntryId?: string;
+};
+
+type SalesState = {
+  entries: SaleEntry[];
+  days: SalesDay[];
+  quickItems: QuickItem[];
+  deviceId: string;
+  hasHydrated: boolean;
+  setHasHydrated: (value: boolean) => void;
+
+  startDay: (openingFloatGHS?: number) => SalesOutcome<{ id: string }>;
+  recordSale: (input: NewSaleInput) => SalesOutcome<{ id: string }>;
+  voidEntry: (entryId: string, reason: string) => SalesOutcome;
+  correctEntry: (entryId: string, reason: string, options?: { cashHandedBackToday?: boolean }) => SalesOutcome<{ id: string }>;
+  closeDay: (input: { countedGHS: number; note?: string }) => SalesOutcome<{ differenceGHS: number }>;
+
+  addQuickItem: (input: { name: string; priceGHS: number; stockCount?: number }) => SalesOutcome<{ id: string }>;
+  updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
+  archiveQuickItem: (id: string) => SalesOutcome;
+
+  // Called by a sync adapter once the server has an entry. Nothing in the
+  // prototype calls it, because there is no server yet.
+  markSynced: (entryIds: string[]) => void;
+};
+
+const MIN_REASON = 3;
+
+function session(): string | null {
+  return useAppStore.getState().activeRole === "sell" ? getCurrentSellerIdSync() : null;
+}
+
+// Puts stock back (positive) or takes it (negative) for a line's item. Products
+// go through the catalogue's own stock rule; quick items are handled in this store.
+function applyStock(set: (fn: (s: SalesState) => Partial<SalesState>) => void, sellerId: string, itemKey: string, delta: number) {
+  if (delta === 0) return;
+  if (itemKey.startsWith("p:")) {
+    useCatalogStore.getState().adjustStock(itemKey.slice(2), delta);
+  } else if (itemKey.startsWith("q:")) {
+    const id = itemKey.slice(2);
+    set((s) => ({
+      quickItems: s.quickItems.map((q) =>
+        q.id === id && q.sellerId === sellerId && q.stockCount !== undefined ? { ...q, stockCount: Math.max(0, q.stockCount + delta) } : q
+      ),
+    }));
+  }
+}
+
+export const useSalesBookStore = create<SalesState>()(
+  persist(
+    (set, get) => ({
+      entries: [],
+      days: [],
+      quickItems: [],
+      deviceId: newId("dev"),
+      hasHydrated: false,
+      setHasHydrated: (value) => set({ hasHydrated: value }),
+
+      startDay: (openingFloatGHS) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "record")) return { ok: false, error: "forbidden" };
+        if (openDayOf(get().days, sellerId)) return { ok: false, error: "day_already_open" };
+        const float = openingFloatGHS ?? defaultOpeningFloat(get().days, sellerId);
+        if (countedProblem(float)) return { ok: false, error: "invalid" };
+        const day: SalesDay = { id: newId("day"), sellerId, openedAt: Date.now(), openedBy: by, openingFloatGHS: float };
+        set((s) => ({ days: [...s.days, day] }));
+        return { ok: true, id: day.id };
+      },
+
+      recordSale: (input) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "record")) return { ok: false, error: "forbidden" };
+        const day = openDayOf(get().days, sellerId);
+        if (!day) return { ok: false, error: "no_open_day" };
+        if (input.lines.length === 0) return { ok: false, error: "empty" };
+        if (!PAYMENTS.includes(input.payment) || !SOURCES.includes(input.source)) return { ok: false, error: "invalid" };
+
+        if (input.replacesEntryId) {
+          if (!canShop(by.role, "correct_closed_day")) return { ok: false, error: "forbidden" };
+          const original = get().entries.find((e) => e.id === input.replacesEntryId && e.sellerId === sellerId);
+          if (!original || original.kind !== "sale") return { ok: false, error: "not_found" };
+        }
+
+        const now = Date.now();
+        const soldAt = input.soldAt ?? now;
+        if (soldAt > now || soldAt < day.openedAt) return { ok: false, error: "invalid" };
+
+        // Work out each line from the item as it is now.
+        const catalog = useCatalogStore.getState().products;
+        const lines: SaleLine[] = [];
+        for (const raw of input.lines) {
+          let name: string;
+          let listPrice: number;
+          let stock: number | undefined;
+          if (raw.itemKey.startsWith("p:")) {
+            const p = catalog.find((x) => x.id === raw.itemKey.slice(2) && x.sellerId === sellerId && x.status !== "draft");
+            if (!p) return { ok: false, error: "not_found" };
+            name = p.name;
+            listPrice = p.priceGHS;
+            stock = p.stockCount;
+          } else if (raw.itemKey.startsWith("q:")) {
+            const q = get().quickItems.find((x) => x.id === raw.itemKey.slice(2) && x.sellerId === sellerId && !x.archived);
+            if (!q) return { ok: false, error: "not_found" };
+            name = q.name;
+            listPrice = q.priceGHS;
+            stock = q.stockCount;
+          } else return { ok: false, error: "invalid" };
+
+          const unitPriceGHS = raw.unitPriceGHS ?? listPrice;
+          if (lineProblem({ quantity: raw.quantity, unitPriceGHS })) return { ok: false, error: "invalid" };
+          // The same item twice in one sale is two lines of one item: stock is taken for the total.
+          const alreadyTaken = lines.filter((l) => l.itemKey === raw.itemKey).reduce((s, l) => s + l.stockTaken, 0);
+          const available = stock === undefined ? 0 : Math.max(0, stock - alreadyTaken);
+          lines.push({
+            itemKey: raw.itemKey,
+            name,
+            quantity: raw.quantity,
+            listPriceGHS: listPrice,
+            unitPriceGHS,
+            stockTaken: stock === undefined ? 0 : Math.min(raw.quantity, available),
+          });
+        }
+
+        const entry: SaleEntry = {
+          id: newId("sale"),
+          sellerId,
+          dayId: day.id,
+          kind: "sale",
+          lines,
+          payment: input.payment,
+          source: input.source,
+          totalGHS: linesTotal(lines),
+          soldAt,
+          enteredAt: now,
+          by,
+          deviceId: get().deviceId,
+          sync: "pending",
+          ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}),
+          ...(input.replacesEntryId ? { replacesEntryId: input.replacesEntryId } : {}),
+        };
+        set((s) => ({ entries: [entry, ...s.entries] }));
+        // Stock follows the sale (the same stock rule orders use; it never goes below zero).
+        for (const l of lines) applyStock(set, sellerId, l.itemKey, -l.stockTaken);
+        return { ok: true, id: entry.id };
+      },
+
+      voidEntry: (entryId, reason) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        const entry = get().entries.find((e) => e.id === entryId && e.sellerId === sellerId);
+        if (!entry) return { ok: false, error: "not_found" };
+        if (entry.kind !== "sale" || entry.voided) return { ok: false, error: "invalid" };
+        const day = get().days.find((d) => d.id === entry.dayId);
+        if (!day || day.closed) return { ok: false, error: "day_closed" }; // a closed day is corrected, not voided
+        const mine = entry.by.role === by.role && entry.by.id === by.id;
+        if (!canShop(by.role, mine ? "void_own_open_day" : "void_any_open_day")) return { ok: false, error: "forbidden" };
+        if (reason.trim().length < MIN_REASON) return { ok: false, error: "reason_required" };
+
+        set((s) => ({
+          entries: s.entries.map((e) => (e.id === entryId ? { ...e, voided: { at: Date.now(), by, reason: reason.trim() } } : e)),
+        }));
+        for (const l of entry.lines) applyStock(set, sellerId, l.itemKey, l.stockTaken);
+        return { ok: true };
+      },
+
+      correctEntry: (entryId, reason, options) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "correct_closed_day")) return { ok: false, error: "forbidden" };
+        const { entries, days } = get();
+        const original = entries.find((e) => e.id === entryId && e.sellerId === sellerId);
+        if (!original) return { ok: false, error: "not_found" };
+        if (!canCorrect(original, days, entries)) return { ok: false, error: "not_correctable" };
+        if (reason.trim().length < MIN_REASON) return { ok: false, error: "reason_required" };
+        // The correction is written in today's book, so a day has to be open.
+        const day = openDayOf(days, sellerId);
+        if (!day) return { ok: false, error: "no_open_day" };
+
+        const now = Date.now();
+        const correction: SaleEntry = {
+          id: newId("fix"),
+          sellerId,
+          dayId: day.id,
+          kind: "correction",
+          lines: original.lines,
+          payment: original.payment,
+          source: original.source,
+          totalGHS: -original.totalGHS,
+          soldAt: now,
+          enteredAt: now,
+          by,
+          deviceId: get().deviceId,
+          sync: "pending",
+          correctsEntryId: original.id,
+          reason: reason.trim(),
+          ...(options?.cashHandedBackToday ? { cashHandedBackToday: true } : {}),
+        };
+        set((s) => ({ entries: [correction, ...s.entries] }));
+        for (const l of original.lines) applyStock(set, sellerId, l.itemKey, l.stockTaken);
+        return { ok: true, id: correction.id };
+      },
+
+      closeDay: ({ countedGHS, note }) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "close_day")) return { ok: false, error: "forbidden" };
+        const day = openDayOf(get().days, sellerId);
+        if (!day) return { ok: false, error: "no_open_day" };
+        if (countedProblem(countedGHS)) return { ok: false, error: "invalid" };
+
+        const now = Date.now();
+        const summary = buildDaySummary({
+          day,
+          entries: get().entries,
+          orders: useOrdersStore.getState().orders,
+          cashEntries: useCashLedgerStore.getState().entries,
+          now,
+          from: windowStart(day, get().days),
+        });
+        const differenceGHS = round2(countedGHS - summary.expectedCashGHS);
+        if (differenceGHS !== 0 && (note ?? "").trim().length < MIN_REASON) return { ok: false, error: "note_required" };
+
+        set((s) => ({
+          days: s.days.map((d) =>
+            d.id === day.id
+              ? {
+                  ...d,
+                  closed: {
+                    at: now,
+                    by,
+                    countedGHS,
+                    expectedCashGHS: summary.expectedCashGHS,
+                    differenceGHS,
+                    ...(note?.trim() ? { note: note.trim() } : {}),
+                    summary,
+                  },
+                }
+              : d
+          ),
+        }));
+        return { ok: true, differenceGHS };
+      },
+
+      addQuickItem: ({ name, priceGHS, stockCount }) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "add_quick_item")) return { ok: false, error: "forbidden" };
+        const clean = name.trim().replace(/\s+/g, " ");
+        if (clean.length < 1 || clean.length > 60) return { ok: false, error: "invalid" };
+        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
+        if (stockCount !== undefined && (!Number.isInteger(stockCount) || stockCount < 0)) return { ok: false, error: "invalid" };
+        const taken = get().quickItems.some((q) => q.sellerId === sellerId && !q.archived && q.name.toLowerCase() === clean.toLowerCase());
+        if (taken) return { ok: false, error: "name_taken" };
+        const item: QuickItem = {
+          id: newId("qi"),
+          sellerId,
+          name: clean,
+          priceGHS,
+          ...(stockCount !== undefined ? { stockCount } : {}),
+          createdAt: Date.now(),
+          createdBy: by,
+        };
+        set((s) => ({ quickItems: [...s.quickItems, item] }));
+        return { ok: true, id: item.id };
+      },
+
+      updateQuickItem: (id, patch) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        if (!canShop(currentOperatorActorSync().role, "edit_quick_item")) return { ok: false, error: "forbidden" };
+        const item = get().quickItems.find((q) => q.id === id && q.sellerId === sellerId && !q.archived);
+        if (!item) return { ok: false, error: "not_found" };
+        const name = patch.name === undefined ? item.name : patch.name.trim().replace(/\s+/g, " ");
+        const priceGHS = patch.priceGHS ?? item.priceGHS;
+        if (name.length < 1 || name.length > 60) return { ok: false, error: "invalid" };
+        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
+        if (patch.stockCount !== undefined && (!Number.isInteger(patch.stockCount) || patch.stockCount < 0)) return { ok: false, error: "invalid" };
+        const clash = get().quickItems.some((q) => q.id !== id && q.sellerId === sellerId && !q.archived && q.name.toLowerCase() === name.toLowerCase());
+        if (clash) return { ok: false, error: "name_taken" };
+        set((s) => ({
+          quickItems: s.quickItems.map((q) =>
+            q.id === id ? { ...q, name, priceGHS, ...(patch.stockCount !== undefined ? { stockCount: patch.stockCount } : {}) } : q
+          ),
+        }));
+        return { ok: true };
+      },
+
+      archiveQuickItem: (id) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const by = currentOperatorActorSync();
+        if (!canShop(by.role, "edit_quick_item")) return { ok: false, error: "forbidden" };
+        if (!get().quickItems.some((q) => q.id === id && q.sellerId === sellerId && !q.archived)) return { ok: false, error: "not_found" };
+        set((s) => ({ quickItems: s.quickItems.map((q) => (q.id === id ? { ...q, archived: { at: Date.now(), by } } : q)) }));
+        return { ok: true };
+      },
+
+      markSynced: (entryIds) => {
+        const ids = new Set(entryIds);
+        set((s) => ({ entries: s.entries.map((e) => (ids.has(e.id) ? { ...e, sync: "synced" } : e)) }));
+      },
+    }),
+    {
+      name: "grapplive-sales-book",
+      storage: safeJSONStorage,
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
+    }
+  )
+);
+
+export { itemKeyFor };

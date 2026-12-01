@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SetupChecklist } from "@/components/seller/SetupChecklist";
 import { ShopHealthCard, VerificationCard } from "@/components/seller/TrustCards";
 import { HolidayCard, RunningLowCard } from "@/components/seller/StoreToolsCards";
+import { SalesBookCard } from "@/components/sales/SalesBookCard";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -80,6 +81,8 @@ export default function DashboardPage() {
           <div className="text-[16px] font-semibold text-gl-text">{summary.ordersToday}</div>
         </div>
       </div>
+
+      <SalesBookCard />
 
       <RunningLowCard />
 
