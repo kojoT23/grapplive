@@ -29,6 +29,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentSellerId, useCurrentSellerName } from "@/lib/hooks/useCurrentSellerId";
 import { useBuyerRequestsStore, type BuyerRequest } from "@/lib/store/useBuyerRequestsStore";
 import { useCurrentStoreProfile } from "@/lib/hooks/useCurrentStoreProfile";
+import { useCurrentShopHandle } from "@/lib/hooks/useCurrentShopHandle";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { type CatalogProduct } from "@/lib/mock-data/catalog";
@@ -229,6 +230,7 @@ export default function SellerStorefrontPage() {
   const router = useRouter();
   const currentSellerId = useCurrentSellerId();
   const identityName = useCurrentSellerName();
+  const shopHandle = useCurrentShopHandle();
   const [activeTab, setActiveTab] = useState<ContentTab>("Home");
   const [showEditSheet, setShowEditSheet] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
@@ -307,7 +309,8 @@ export default function SellerStorefrontPage() {
   // as the desktop fallback, since navigator.share isn't implemented in
   // most desktop browsers.
   const handleShare = async () => {
-    const url = `${window.location.origin}/seller/${currentSellerId}`;
+    // The readable link when the seller has chosen one (/s/<handle>), else the plain one.
+    const url = shopHandle ? `${window.location.origin}/s/${shopHandle}` : `${window.location.origin}/seller/${currentSellerId}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: storeName, url });
@@ -482,6 +485,14 @@ export default function SellerStorefrontPage() {
         >
           <IconBroadcast size={14} />
           Schedule a live session
+        </Link>
+
+        <Link
+          href="/storefront/share"
+          className="flex items-center justify-center gap-1.5 w-full bg-white text-gl-text text-xs font-semibold py-2.5 rounded-lg mb-3 border border-gl-border-strong active:bg-gl-bg-muted transition-colors"
+        >
+          <IconShare size={14} />
+          Shop link and orders by source
         </Link>
 
         <div className="grid grid-cols-3 gap-2 mb-3">

@@ -1,3 +1,4 @@
+import type { ReferralSource } from "@/lib/seller/referral";
 import type { DeliveryDetails } from "@/lib/mock-data/deliveryDetails";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
 
@@ -88,6 +89,10 @@ export type OrderGroup = {
   buyerNote?: string;
   isResellerOrder?: boolean;
   resellerMarkupGHS?: number;
+  // Which platform the buyer came from, when they opened this seller's shop through a
+  // tagged link (?ref=instagram) in the last 7 days before ordering (ROADMAP.md §16
+  // phase 6b). Absent for orders without one.
+  referredBy?: ReferralSource;
   riderName?: string;
   etaMinutes?: number;
   // Delivery cost for this seller's part of the order, and how much of it the

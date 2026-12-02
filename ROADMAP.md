@@ -1101,9 +1101,41 @@ attendant sees the expected cash before counting. A sale's time can't be set on 
 once counted. A correction needs a day to be open. Handles, link previews and source tags
 (6b) are next.
 
+*Phase 6b notes (shop links).* Built: a **shop handle** on the seller record (`handle`,
+plus `handleHistory`): unique, 3 to 30 lowercase letters, numbers and hyphens, with
+reserved words blocked (route names, official-sounding words, and anything containing
+"grapplive" or "grappstore"). The seller picks it on **`/storefront/share`** (a "Shop link
+and orders by source" button on My storefront), offered from their shop name; the sample
+sellers already have theirs (`ama-fashion-house`, `adjoa-beauty`, `kojo-electronics`).
+The link is **`/s/<handle>`**. A sample seller's handle redirects on the server (307) to
+`/seller/<id>`, which is what link previews follow; any other handle is looked up in the
+browser. **Changing a handle** keeps the old one as a redirect and nobody else can take
+it (the seller can take it back); 3 changes in 30 days; owner only, so an attendant is
+locked out. **Link previews:** Open Graph and Twitter tags plus a 1200x630 picture drawn
+by Next's built-in `next/og` (no package) for the sample sellers' shop pages and product
+pages (name, price, where it delivers); any other link gets the general GRAPPlive card.
+`metadataBase` comes from `NEXT_PUBLIC_SITE_URL`, else Vercel's own address. **Source
+tags:** `?ref=whatsapp|instagram|tiktok|facebook` (short forms like `ig` work, another
+plain word counts as "other", junk is ignored), kept through the `/s/` redirect. A shop or
+product page remembers the tag on the buyer's device (last tagged visit per shop, good for
+7 days); an order from that shop then carries it (`referredBy` on the order group), and
+the seller sees **orders by source** on the share screen (cancelled and voided left out;
+no tag counts as "direct"), with one copyable link per platform. Walked in a browser as a
+buyer, the seller, an attendant and a brand-new seller, and from a second "device".
+*Not done:* a **QR code** (it needs a package; the smallest candidate is `uqr`, about
+79 KB unpacked with no dependencies; waiting for a go-ahead before adding it). A handle a
+seller chose on their own phone is only known to that phone (the server can't know it
+yet), and a brand-new seller's public shop page doesn't exist yet, so their link ends at
+"Seller not found" until sellers live on a server. Previews exist only for the sample
+sellers and products. The tag is remembered on the buyer's device, so orders are credited
+correctly in this one-browser prototype but need the backend to work across phones. Only
+orders are counted by source (not visits), the last tagged visit wins, and there is no
+UTM support. Live-session links aren't tagged or previewed. The sales book's "where it was
+sold" (6a) and these app-order sources are separate numbers.
+
 **Phase 6 — Seller tools for sales outside the app**
 - ✅ 6a: a sales book with stock that follows sales, offline entry, and a daily close (see the notes above).
-- 6b: a shop handle field on the seller record, link previews, and source tags for sample sellers.
+- ✅ 6b: a shop handle field on the seller record, link previews, and source tags for sample sellers (see the notes above; the QR code is waiting for a go-ahead).
 
 **Phase 7 — Riders and Ops**
 - Waze and Apple Maps links next to Google Maps; rider ID photo upload with staff
@@ -1151,6 +1183,12 @@ look into each one)
   stock comes back; restocking on a refund after delivery; a per-product low-stock level;
   stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
   holiday; scheduled and shop-wide sales; grouping the dashboard cards.
+- *Shop links:* a QR code (decide on `uqr`); sellers stored on a server, so handles and
+  public shop pages work for everyone and not only the sample sellers (and the 3-changes-
+  a-month limit is enforced there); previews and source tags for live-session links;
+  counting visits as well as orders; a view that puts the sales book's sources next to the
+  app-order sources; keeping the reserved-word list up to date as routes are added; setting
+  `NEXT_PUBLIC_SITE_URL` once there is a real domain.
 - *Sales book:* a service worker so the app opens with no signal, and a real upload of
   waiting entries once there is a backend; attendants signing in on their own phones with
   roles enforced by the server (the PIN is only a lock for a shared phone); locking shared

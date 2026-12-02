@@ -6,6 +6,23 @@ import { SellerLiveBanner } from "./SellerLiveBanner";
 import { SellerProductGrid } from "./SellerProductGrid";
 import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { SellerHolidayBanner } from "@/components/ui/SellerHolidayBanner";
+import { ReferralCapture } from "@/components/seller/ReferralCapture";
+import { sellerPreview } from "@/lib/seo/previews";
+import type { Metadata } from "next";
+
+// The link preview when this page is shared (title, text and, from opengraph-image.tsx,
+// a picture). A shop the server doesn't know gets the general GRAPPlive preview.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const preview = sellerPreview(id);
+  if (!preview) return {};
+  return {
+    title: preview.title,
+    description: preview.description,
+    openGraph: { title: preview.title, description: preview.description, type: "website", siteName: "GRAPPlive" },
+    twitter: { card: "summary_large_image", title: preview.title, description: preview.description },
+  };
+}
 
 export default async function SellerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,6 +47,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
 
   return (
     <div className="pb-6">
+      <ReferralCapture sellerId={seller.id} />
       <div className="relative w-full h-28 gl-shimmer overflow-hidden">
         <svg className="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" preserveAspectRatio="none">
           <defs>

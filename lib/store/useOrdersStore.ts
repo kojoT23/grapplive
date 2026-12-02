@@ -25,6 +25,7 @@ import { getSellerJoinedAtSync } from "@/lib/store/useSellerIdentityStore";
 import { formatWhen } from "@/lib/utils/formatWhen";
 import { isSellerIdVerifiedSync } from "@/lib/store/useVerificationStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { referralFor } from "@/lib/store/useReferralStore";
 
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
@@ -231,6 +232,7 @@ export const useOrdersStore = create<OrdersState>()(
               deliveryFeeChargedGHS: fee.chargedToBuyerGHS,
               riderPayGHS: splitDeliveryFee(currentPricing(), fee.feeGHS).riderGHS,
               deliverySlot: input.deliverySlot,
+              ...(referralFor(input.sellerId) ? { referredBy: referralFor(input.sellerId) } : {}),
               buyerNote: input.paymentMethod === "direct_momo" ? "Payment sent — awaiting confirmation" : undefined,
               history: [entry(initialStatus, initialLabel, buyerPhone ? { role: "buyer", id: buyerPhone } : { role: "system" })],
             };

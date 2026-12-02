@@ -35,6 +35,11 @@ export type SellerIdentity = {
   // What they said best describes them at signup. A hint only; absent on
   // identities created before it was asked.
   sellerType?: SellerType;
+  // The readable part of their shop link, /s/<handle> (ROADMAP.md §16 phase 6b).
+  // Absent until chosen; a sample seller then uses their sample handle. Changing it
+  // appends the old one to `handleHistory`, which stays as redirects.
+  handle?: string;
+  handleHistory?: { handle: string; changedAt: number }[];
 };
 
 type SellerIdentityState = {

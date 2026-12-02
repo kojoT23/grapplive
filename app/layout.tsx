@@ -3,11 +3,16 @@ import "./globals.css";
 import { AuthPromptModal } from "@/components/ui/AuthPromptModal";
 import { NotificationWiring } from "@/components/notifications/NotificationWiring";
 import { ShopTimers } from "@/components/system/ShopTimers";
+import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo/previews";
 
 export const metadata: Metadata = {
+  // Lets link previews use full web addresses (ROADMAP.md §16 phase 6b).
+  metadataBase: new URL(siteUrl()),
   title: "GRAPPlive",
-  description: "Buy it. Try it. Zoom it. Live.",
+  description: SITE_TAGLINE,
   manifest: "/manifest.json",
+  openGraph: { siteName: SITE_NAME, type: "website", title: "GRAPPlive", description: SITE_TAGLINE },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
