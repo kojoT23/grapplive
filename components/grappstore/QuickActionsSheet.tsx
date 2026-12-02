@@ -17,10 +17,18 @@ export function QuickActionsSheet({
     router.push(href);
   };
 
+  // The closed sheet is hidden with `visibility`, not only by sliding it off the
+  // screen. Sliding relies on the CSS `translate` property, which older Android
+  // browsers don't understand: there the sheet never slid away and sat on top of the
+  // bottom bar, looking stuck open. `visibility` works everywhere; it also takes the
+  // closed sheet's buttons out of the tab order and away from screen readers. The
+  // transition keeps it visible until the slide-out has finished.
   return (
     <div
-      className={`fixed inset-0 z-40 flex items-end justify-center transition-colors ${
-        isOpen ? "bg-black/45 pointer-events-auto" : "bg-transparent pointer-events-none"
+      aria-hidden={!isOpen}
+      inert={!isOpen}
+      className={`fixed inset-0 z-40 flex items-end justify-center transition-[background-color,visibility] duration-300 ${
+        isOpen ? "bg-black/45 pointer-events-auto visible" : "bg-transparent pointer-events-none invisible"
       }`}
       onClick={onClose}
     >

@@ -1183,6 +1183,14 @@ look into each one)
   stock comes back; restocking on a refund after delivery; a per-product low-stock level;
   stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
   holiday; scheduled and shop-wide sales; grouping the dashboard cards.
+- *Browser support:* the app uses modern web features (Tailwind 4 expects Chrome 111,
+  Safari 16.4 or Firefox 128, or newer), and older Android phones are common in Ghana.
+  On one older phone the GrappStore quick actions sheet stayed open over the bottom bar,
+  because it hid itself with a CSS property that browser doesn't know (fixed for that
+  sheet; it now also hides with `visibility`, which every browser understands). Decide
+  the oldest browsers GRAPPlive supports, try each release on an old low-cost Android
+  phone, and when someone's browser is too old tell them kindly to update it (a short
+  notice, not a broken page).
 - *Shop links:* a QR code (decide on `uqr`); sellers stored on a server, so handles and
   public shop pages work for everyone and not only the sample sellers (and the 3-changes-
   a-month limit is enforced there); previews and source tags for live-session links;
