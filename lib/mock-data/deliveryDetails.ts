@@ -17,9 +17,10 @@ export type DeliveryDetails = {
   pin?: DeliveryPin; // only when the buyer shared their location
 };
 
-export function isValidPin(pin: DeliveryPin | undefined): pin is DeliveryPin {
+// (A missing pin can arrive as undefined or, from stored data, null; neither may crash a screen.)
+export function isValidPin(pin: DeliveryPin | null | undefined): pin is DeliveryPin {
   return (
-    pin !== undefined &&
+    pin != null &&
     Number.isFinite(pin.lat) &&
     Number.isFinite(pin.lng) &&
     Math.abs(pin.lat) <= 90 &&
@@ -32,6 +33,8 @@ export function isValidPin(pin: DeliveryPin | undefined): pin is DeliveryPin {
 export function mapsDirectionsLink(pin: DeliveryPin): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${pin.lat},${pin.lng}`;
 }
+// (Waze and Apple Maps links, and the same Google link built from a place, are in
+// lib/maps/links.ts.)
 
 export const EMPTY_DELIVERY_DETAILS: DeliveryDetails = {
   name: "",

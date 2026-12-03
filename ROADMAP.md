@@ -1055,6 +1055,10 @@ holiday mode doesn't stop `placeOrder` itself (the screens and checkout do) or p
 live sessions; one sale per product, no sale scheduled for later and no shop-wide
 campaigns; the seller dashboard now has several cards and could use grouping.
 
+**Phase 6 — Seller tools for sales outside the app** *(built in two patches: 6a sales book, 6b shop links)*
+- ✅ 6a: a sales book with stock that follows sales, offline entry, and a daily close.
+- ✅ 6b: a shop handle field on the seller record, link previews, and source tags for sample sellers (the QR code is waiting for a go-ahead).
+
 *Phase 6a notes (sales book).* Built: **`/sales`** (a card on the dashboard) is where a
 seller writes down sales made outside the app, in person or on WhatsApp, Instagram or
 TikTok. Fast entry: tap items from the shop's list (its products, plus **quick items**,
@@ -1133,13 +1137,24 @@ orders are counted by source (not visits), the last tagged visit wins, and there
 UTM support. Live-session links aren't tagged or previewed. The sales book's "where it was
 sold" (6a) and these app-order sources are separate numbers.
 
-**Phase 6 — Seller tools for sales outside the app**
-- ✅ 6a: a sales book with stock that follows sales, offline entry, and a daily close (see the notes above).
-- ✅ 6b: a shop handle field on the seller record, link previews, and source tags for sample sellers (see the notes above; the QR code is waiting for a go-ahead).
+**Phase 7 — Riders and Ops** *(in three patches: 7a map links, 7b rider ID review, 7c status and ETA text)*
+- ✅ 7a: Waze and Apple Maps links next to Google Maps.
+- 7b: rider ID photo upload with staff review.
+- 7c: status and ETA text only (no live map yet).
 
-**Phase 7 — Riders and Ops**
-- Waze and Apple Maps links next to Google Maps; rider ID photo upload with staff
-  review; status and ETA text only (no live map yet).
+*Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
+each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
+on Apple devices** (iPhone, iPad, Mac), because an Apple Maps link does nothing useful on
+Android or Windows. The links are plain links built in `lib/maps/links.ts` (no package, no
+key). The customer's exact pin is used when they shared one; otherwise a search by
+landmark and area, and by shop name and area for the pickup, always narrowed to Ghana. The
+Google links are the same as before. Each button is at least 40 px tall. Also fixed: a
+delivery whose `pin` was `null` (stored data can hold that) crashed the rider's job screen;
+a missing pin of either kind is now treated as "no pin". Walked in a browser as a rider on
+desktop, an iPhone and an Android phone. *Not done:* no in-app map, no live tracking, no
+choice remembered ("always open Waze"); the pickup is found by search because sellers have
+no saved pin yet (a pin for a shop is on the revisit list); on a phone with no map app the
+link opens the web version.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
@@ -1197,6 +1212,8 @@ look into each one)
   counting visits as well as orders; a view that puts the sales book's sources next to the
   app-order sources; keeping the reserved-word list up to date as routes are added; setting
   `NEXT_PUBLIC_SITE_URL` once there is a real domain.
+- *Maps:* let a seller save the exact spot of their shop so riders get a pin instead of
+  a search; remember which map app a rider prefers.
 - *Sales book:* a service worker so the app opens with no signal, and a real upload of
   waiting entries once there is a backend; attendants signing in on their own phones with
   roles enforced by the server (the PIN is only a lock for a shared phone); locking shared

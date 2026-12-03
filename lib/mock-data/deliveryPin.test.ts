@@ -19,6 +19,7 @@ describe("location pin", () => {
   it("is valid only with real coordinates", () => {
     expect(isValidPin(pin)).toBe(true);
     expect(isValidPin(undefined)).toBe(false);
+    expect(isValidPin(null)).toBe(false); // stored data can hold null; it must never crash a rider's screen
     expect(isValidPin({ ...pin, lat: 95 })).toBe(false);
     expect(isValidPin({ ...pin, lng: NaN })).toBe(false);
   });

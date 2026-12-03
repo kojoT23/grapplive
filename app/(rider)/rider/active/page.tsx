@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconCash, IconNavigation, IconPhone } from "@tabler/icons-react";
+import { IconCash, IconPhone } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { riderTabs } from "@/lib/nav/rider-tabs";
 import { halfFeeGHS } from "@/lib/delivery/earnings";
-import { isValidPin, mapsDirectionsLink } from "@/lib/mock-data/deliveryDetails";
+import { isValidPin } from "@/lib/mock-data/deliveryDetails";
+import { NavigateLinks } from "@/components/rider/NavigateLinks";
+import { pinTarget, searchTarget } from "@/lib/maps/links";
 import { useDeliveryStore, activeDeliveryFor } from "@/lib/store/useDeliveryStore";
 import {
   NEXT_STEP,
@@ -31,10 +33,6 @@ const stepTitle: Partial<Record<DeliveryStatus, string>> = {
   at_dropoff: "Confirm delivery",
   returning: "Return the parcel to the seller",
 };
-
-function mapsLink(query: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${query}, Ghana`)}`;
-}
 
 function whatsappLink(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, "")}`;
@@ -167,14 +165,7 @@ export default function RiderActivePage() {
         <div className="text-xs text-gl-text-secondary mb-0.5">Pickup · {active.pickupKm} km</div>
         <div className="text-[12px] font-semibold text-gl-text">{active.sellerName}</div>
         <div className="text-xs text-gl-text-secondary mb-2">{active.pickupArea}</div>
-        <a
-          href={mapsLink(`${active.sellerName} ${active.pickupArea}`)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
-        >
-          <IconNavigation size={14} /> Navigate
-        </a>
+        <NavigateLinks target={searchTarget(`${active.sellerName} ${active.pickupArea}`)} place={`the seller, ${active.sellerName}`} />
       </div>
 
       {active.status !== "returning" && (
@@ -215,19 +206,13 @@ export default function RiderActivePage() {
         <div className="text-xs text-gl-text-secondary mt-1 mb-2">
           {active.customerPhone || "No customer phone on this order"}
         </div>
+        <div className="mb-2">
+          <NavigateLinks
+            target={isValidPin(active.pin) ? pinTarget(active.pin) : searchTarget(`${active.landmark ?? ""} ${active.dropoffArea}`)}
+            place="the customer"
+          />
+        </div>
         <div className="flex gap-4">
-          <a
-            href={
-              isValidPin(active.pin)
-                ? mapsDirectionsLink(active.pin)
-                : mapsLink(`${active.landmark ?? ""} ${active.dropoffArea}`.trim())
-            }
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
-          >
-            <IconNavigation size={14} /> Navigate
-          </a>
           {active.customerPhone && (
             <>
               <a
