@@ -6,6 +6,7 @@ import { useRiderIdentityStore } from "./useRiderIdentityStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { etaTarget, minutesLeft, type Delivery } from "@/lib/mock-data/deliveries";
 import type { Order } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const BUYER = "+233501234567";
 const store = () => useDeliveryStore.getState();
@@ -33,6 +34,7 @@ function riderId() {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId("+233509999999", { name: "Kwesi", vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, true);
   return id;
 }

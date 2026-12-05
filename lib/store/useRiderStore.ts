@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import type { CashOut } from "@/lib/mock-data/cash";
 import { isStaffSession } from "@/lib/store/useAppStore";
+import { isRiderIdApprovedSync } from "@/lib/store/useRiderIdStore";
 
 // Per-rider working state, keyed by rider id (see useRiderIdentityStore):
 // online/offline, and the rider's cash-out requests. (Earnings themselves
@@ -37,8 +38,8 @@ export const useRiderStore = create<RiderState>()(
       setHasHydrated: (value) => set({ hasHydrated: value }),
       setOnline: (riderId, online) =>
         set((state) =>
-          online && state.suspendedByRider[riderId]
-            ? state // a suspended rider can't go online
+          online && (state.suspendedByRider[riderId] || !isRiderIdApprovedSync(riderId))
+            ? state // a suspended rider, or one whose ID staff haven't approved, can't go online
             : { onlineByRider: { ...state.onlineByRider, [riderId]: online } }
         ),
       isSuspended: (riderId) => get().suspendedByRider[riderId] === true,

@@ -28,6 +28,7 @@ import {
 import { useAppStore } from "@/lib/store/useAppStore";
 import { DirectMomoPayCard } from "@/components/orders/DirectMomoPayCard";
 import { AfterDelivery } from "@/components/orders/AfterDelivery";
+import { IdVerifiedTag } from "@/components/rider/IdVerifiedTag";
 
 const ALL_STEPS: { status: OrderStatus; fallbackLabel: string }[] = [
   { status: "awaiting_confirmation", fallbackLabel: "Order placed" },
@@ -411,7 +412,10 @@ export default function BuyerOrderDetailPage() {
             </div>
             <div className="flex items-center justify-between mb-2.5">
               <div>
-                <div className="text-[12px] font-semibold text-gl-text">{delivery.riderName}</div>
+                <div className="text-[12px] font-semibold text-gl-text">
+                  {delivery.riderName}
+                  <IdVerifiedTag riderId={delivery.riderId} />
+                </div>
                 <div className="text-xs text-gl-text-secondary">
                   {delivery.status === "at_dropoff"
                     ? "Your rider has arrived"

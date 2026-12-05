@@ -14,6 +14,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { riderRecipient } from "@/lib/mock-data/notifications";
 import { useNow } from "@/lib/hooks/useNow";
 import { useRiderStore } from "@/lib/store/useRiderStore";
+import { useRiderIdStatus } from "@/lib/hooks/useRiderIdStatus";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import {
@@ -50,6 +51,7 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
     else if (result === "busy") setMessage("Finish your current delivery first.");
     else if (result === "offline") setMessage("Go online to accept jobs.");
     else if (result === "suspended") setMessage("Your account is suspended. Contact GRAPPlive support.");
+    else if (result === "id_not_verified") setMessage("Your ID hasn't been approved yet. Open your profile to check.");
     else if (result === "cash_limit")
       setMessage("You're holding too much cash. Hand it over (Earnings tab) before taking new jobs.");
     else setMessage("This job is no longer available.");
@@ -115,13 +117,17 @@ export default function RiderJobsPage() {
   const statusHydrated = useRiderStore((s) => s.hasHydrated);
   const cashEntries = useCashLedgerStore((s) => s.entries);
   const ledgerHydrated = useCashLedgerStore((s) => s.hasHydrated);
-  const online = useRiderStore((s) => (rider ? s.onlineByRider[rider.id] === true : false));
+  const storedOnline = useRiderStore((s) => (rider ? s.onlineByRider[rider.id] === true : false));
+  const { status: idStatus, latest: idLatest, hydrated: idHydrated } = useRiderIdStatus(rider?.id);
+  // A rider whose ID staff haven't approved is never shown as online and can't go online.
+  const idApproved = idStatus === "approved";
+  const online = storedOnline && idApproved;
   const setOnline = useRiderStore((s) => s.setOnline);
   const suspended = useRiderStore((s) => (rider ? s.suspendedByRider[rider.id] === true : false));
   const restoreOffer = useDeliveryStore((s) => s.restoreOffer);
   const now = useNow();
 
-  if (isChecking || !riderHydrated || !deliveriesHydrated || !statusHydrated || !ledgerHydrated) {
+  if (isChecking || !riderHydrated || !deliveriesHydrated || !statusHydrated || !ledgerHydrated || !idHydrated) {
     return (
       <div className="flex items-center justify-center min-h-dvh">
         <div className="text-[12px] text-gl-text-secondary">Loading…</div>
@@ -180,12 +186,14 @@ export default function RiderJobsPage() {
               ? "Finish your delivery to change this"
               : online
                 ? `Looking for requests in ${rider.area}`
-                : "Go online to receive delivery requests"}
+                : idApproved
+                  ? "Go online to receive delivery requests"
+                  : "Verify your ID to go online"}
           </div>
         </div>
         <button
           onClick={() => setOnline(rider.id, !online)}
-          disabled={Boolean(active) || suspended}
+          disabled={Boolean(active) || suspended || !idApproved}
           aria-pressed={online}
           className={`text-xs font-semibold px-3.5 py-1.5 rounded-full transition-colors disabled:opacity-40 ${
             online ? "bg-gl-green text-white" : "bg-gl-bg-muted text-gl-text active:bg-gl-border"
@@ -194,6 +202,21 @@ export default function RiderJobsPage() {
           {online ? "Online" : "Go online"}
         </button>
       </div>
+
+      {!idApproved && !suspended && (
+        <Link href="/rider/verify" className="block mx-3 md:mx-5 mb-3 border border-gl-amber rounded-lg px-3 py-2.5 active:opacity-90">
+          <div className="text-xs font-semibold text-gl-text">
+            {idStatus === "pending" ? "Your ID is waiting for review" : idStatus === "rejected" ? "Your ID wasn't approved" : "Verify your ID to start delivering"}
+          </div>
+          <div className="text-xs text-gl-text-secondary">
+            {idStatus === "pending"
+              ? "You can go online as soon as GRAPPlive staff approve it."
+              : idStatus === "rejected"
+                ? `${idLatest?.note ?? "Staff couldn't approve it."} Tap to send it again.`
+                : "Send a photo of your ID and a selfie. You can go online once GRAPPlive staff approve it."}
+          </div>
+        </Link>
+      )}
 
       {suspended && (
         <div className="mx-3 md:mx-5 mb-3 border border-gl-red rounded-lg px-3 py-2.5">

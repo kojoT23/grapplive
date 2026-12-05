@@ -17,16 +17,18 @@ import { PricingBoard } from "@/components/ops/PricingBoard";
 import { RevenueBoard } from "@/components/ops/RevenueBoard";
 import { OrdersAuditBoard } from "@/components/ops/OrdersAuditBoard";
 import { VerificationBoard } from "@/components/ops/VerificationBoard";
+import { RiderIdBoard } from "@/components/ops/RiderIdBoard";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
+import { useRiderIdStore } from "@/lib/store/useRiderIdStore";
 import { DeliveriesBoard } from "@/components/ops/DeliveriesBoard";
 import { CashBoard } from "@/components/ops/CashBoard";
 import { RidersBoard } from "@/components/ops/RidersBoard";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { STAFF_RECIPIENT } from "@/lib/mock-data/notifications";
 
-type Tab = "deliveries" | "cash" | "disputes" | "orders" | "verification" | "riders" | "revenue" | "pricing";
+type Tab = "deliveries" | "cash" | "disputes" | "orders" | "verification" | "riderIds" | "riders" | "revenue" | "pricing";
 
 // GRAPPlive staff's view across every seller and rider: which deliveries and
 // cash trails are stuck, what happened on a delivery and who did it, and the
@@ -47,10 +49,12 @@ export default function GrappStoreOpsPage() {
   const pricingHydrated = usePricingStore((s) => s.hasHydrated);
   const ordersHydrated = useOrdersStore((s) => s.hasHydrated);
   const verificationHydrated = useVerificationStore((s) => s.hasHydrated);
+  const riderIdHydrated = useRiderIdStore((s) => s.hasHydrated);
+  const riderIdPending = useRiderIdStore((s) => s.submissions.filter((x) => x.status === "pending").length);
   const now = useNow();
   const [tab, setTab] = useState<Tab>("deliveries");
 
-  if (isChecking || !deliveriesHydrated || !ledgerHydrated || !ridersHydrated || !statusHydrated || !disputesHydrated || !refundsHydrated || !pricingHydrated || !ordersHydrated || !verificationHydrated) {
+  if (isChecking || !deliveriesHydrated || !ledgerHydrated || !ridersHydrated || !statusHydrated || !disputesHydrated || !refundsHydrated || !pricingHydrated || !ordersHydrated || !verificationHydrated || !riderIdHydrated) {
     return (
       <div className="flex items-center justify-center min-h-dvh">
         <div className="text-[12px] text-gl-text-secondary">Loading…</div>
@@ -78,6 +82,7 @@ export default function GrappStoreOpsPage() {
     { value: "disputes", label: "Disputes", count: disputeAttentionCount },
     { value: "orders", label: "Orders" },
     { value: "verification", label: "Verification" },
+    { value: "riderIds", label: "Rider IDs", count: riderIdPending },
     { value: "riders", label: "Riders" },
     { value: "revenue", label: "Revenue" },
     { value: "pricing", label: "Pricing" },
@@ -136,6 +141,7 @@ export default function GrappStoreOpsPage() {
       {tab === "cash" && <CashBoard />}
       {tab === "orders" && <OrdersAuditBoard />}
       {tab === "verification" && <VerificationBoard />}
+      {tab === "riderIds" && <RiderIdBoard />}
       {tab === "disputes" && <DisputesBoard />}
       {tab === "riders" && <RidersBoard />}
       {tab === "revenue" && <RevenueBoard />}

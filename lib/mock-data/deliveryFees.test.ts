@@ -11,6 +11,7 @@ import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { availableToCashOut, keptFromCash, totalEarned } from "@/lib/delivery/earnings";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const item = { productId: "p1", itemName: "Dress", priceGHS: 100, quantity: 2 }; // GHS 200 of items
 const input = (paymentMethod: PaymentMethod, sellerId = "s1") => ({
@@ -62,6 +63,7 @@ describe("delivery fees on orders, deliveries and earnings", () => {
     const id = useRiderIdentityStore
       .getState()
       .getOrCreateRiderId("+233509999999", { name: "Kwesi", vehicle: "motorbike", area: "Accra" });
+    approveRiderIdForTests(id);
     useRiderStore.getState().setOnline(id, true);
     return id;
   }

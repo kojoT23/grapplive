@@ -231,7 +231,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
         ) : (
           <>
             <ul className="space-y-2 mb-2">
-              {cart.map((l, i) => {
+              {cart.map((l) => {
                 const short = l.stock !== undefined && l.quantity > l.stock;
                 return (
                   <li key={l.itemKey}>

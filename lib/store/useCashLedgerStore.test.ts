@@ -22,6 +22,7 @@ import {
 import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const ledger = () => useCashLedgerStore.getState();
 const deliveries = () => useDeliveryStore.getState();
@@ -49,6 +50,7 @@ function makeRider(phone: string, name: string) {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, true);
   return id;
 }

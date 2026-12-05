@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -7,6 +8,8 @@ import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { riderTabs } from "@/lib/nav/rider-tabs";
 import { riderVehicles } from "@/lib/store/useRiderIdentityStore";
+import { useRiderIdStatus } from "@/lib/hooks/useRiderIdStatus";
+import { riderIdStatusLabels } from "@/lib/mock-data/riderId";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -21,6 +24,7 @@ export default function RiderProfilePage() {
   const router = useRouter();
   const { isChecking } = useRequireAuth("deliver");
   const { rider, hasHydrated } = useCurrentRider();
+  const { status: idStatus } = useRiderIdStatus(rider?.id);
   const addRole = useAppStore((s) => s.addRole);
   const logout = useAppStore((s) => s.logout);
 
@@ -55,6 +59,13 @@ export default function RiderProfilePage() {
             value={riderVehicles.find((v) => v.value === rider.vehicle)?.label ?? rider.vehicle}
           />
           <Row label="Area" value={rider.area} />
+          <Link href="/rider/verify" className="flex justify-between items-center py-2.5 active:opacity-60">
+            <span className="text-xs text-gl-text-secondary">ID check</span>
+            <span className={`text-[12px] font-semibold ${idStatus === "approved" ? "text-gl-green" : "text-gl-brand"}`}>
+              {riderIdStatusLabels[idStatus]}
+              {idStatus === "approved" ? "" : " ›"}
+            </span>
+          </Link>
         </div>
       )}
 

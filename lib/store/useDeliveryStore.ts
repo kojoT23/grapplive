@@ -19,6 +19,7 @@ import {
 } from "@/lib/mock-data/deliveries";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
+import { isRiderIdApprovedSync } from "@/lib/store/useRiderIdStore";
 import { isStaffSession } from "@/lib/store/useAppStore";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
@@ -59,7 +60,7 @@ export type NewDeliveryInput = {
   feePaidInCash?: boolean;
 };
 
-export type AcceptResult = "ok" | "gone" | "busy" | "offline" | "unknown_rider" | "cash_limit" | "suspended";
+export type AcceptResult = "ok" | "gone" | "busy" | "offline" | "unknown_rider" | "cash_limit" | "suspended" | "id_not_verified";
 export type StaffResult = "ok" | "invalid" | "forbidden";
 export type StepResult = "ok" | "invalid";
 export type CompleteResult = "ok" | "wrong_otp" | "locked" | "invalid";
@@ -305,6 +306,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         const rider = getRiderByIdSync(riderId);
         if (!rider) return "unknown_rider";
         if (useRiderStore.getState().isSuspended(riderId)) return "suspended";
+        if (!isRiderIdApprovedSync(riderId)) return "id_not_verified";
         if (!useRiderStore.getState().isOnline(riderId)) return "offline";
 
         const { deliveries } = get();
@@ -522,6 +524,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         const rider = getRiderByIdSync(riderId);
         if (!rider) return "unknown_rider";
         if (useRiderStore.getState().isSuspended(riderId)) return "suspended";
+        if (!isRiderIdApprovedSync(riderId)) return "id_not_verified";
         // A claim is a promise to turn up, so the same unhanded-cash rule applies.
         if (heldTotal(useCashLedgerStore.getState().entries, riderId) >= CASH_HOLD_LIMIT_GHS) {
           return "cash_limit";

@@ -1139,7 +1139,7 @@ sold" (6a) and these app-order sources are separate numbers.
 
 **Phase 7 — Riders and Ops** *(in three patches: 7a map links, 7b rider ID review, 7c status and ETA text)*
 - ✅ 7a: Waze and Apple Maps links next to Google Maps.
-- 7b: rider ID photo upload with staff review.
+- ✅ 7b: rider ID photo upload with staff review.
 - 7c: status and ETA text only (no live map yet).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
@@ -1155,6 +1155,30 @@ desktop, an iPhone and an Android phone. *Not done:* no in-app map, no live trac
 choice remembered ("always open Waze"); the pickup is found by search because sellers have
 no saved pin yet (a pin for a shop is on the revisit list); on a phone with no map app the
 link opens the web version.
+
+*Phase 7b notes (rider ID check).* Built: a rider **can't go online, accept a job or claim a
+scheduled job until staff have approved their ID** (`useRiderStore.setOnline`,
+`useDeliveryStore.acceptOffer` and `claimScheduled`, which return `id_not_verified`; a rider
+who was already online is shown as offline). The rider applies on **`/rider/verify`** (a
+banner on the home screen and a row on the profile lead there): kind of ID (Ghana Card,
+driver's licence, passport or voter ID), the name as on the ID, the last 4 characters, a
+photo of the ID and a selfie, each shrunk in the browser to about 100-450 KB. Staff review in
+**Ops, "Rider IDs"** (a count on the tab): the typed details beside the rider's profile name
+(with a hint when the two names look different), both photos, approve or reject (a reason is
+required). A rejected rider sees the reason and applies again. **The photos are removed once
+staff decide** (on approval; on rejection, as soon as the rider applies again) and the record
+says so; the decision, who, when and why stay for good (the one deliberate exception to "nothing
+is deleted", because the photos are personal data). Buyers see **"ID verified"** next to the
+rider's name on their order. If the browser's storage is full the rider is told, and nothing
+is half-saved. Only the rider can apply, only staff can decide, and the stores check this.
+Walked in a browser as a rider, staff, the rider again, staff again and a buyer. *Not done:*
+the photos live only in the browser that took them, so staff can only review them on that
+same browser until there is a server; real ID checks (Ghana Card and a selfie through a
+provider) wait for the backend; the name hint is simple, not a match. Nothing is checked about
+the ID number beyond its last 4 characters. The "ID verified" tag is on the buyer's order only
+(not yet on the seller's screens or the job offer). No expiry or re-check, no vehicle papers,
+no limit on how many times a rider can apply again. Because the photos are removed after a
+decision, a decision can't be re-checked against them later.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
@@ -1198,6 +1222,12 @@ look into each one)
   stock comes back; restocking on a refund after delivery; a per-product low-stock level;
   stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
   holiday; scheduled and shop-wide sales; grouping the dashboard cards.
+- *Rider ID:* real ID and selfie checks through a provider once there is a backend, with the
+  photos kept in private storage and a retention rule decided with the data-protection check
+  (the browser-only photos and the removal after a decision are the prototype version of
+  this); a second staff member for approvals; ID expiry and re-checks; vehicle papers;
+  limiting repeated applications; showing "ID verified" on the seller's screens and the job
+  offer too.
 - *Browser support:* the app uses modern web features (Tailwind 4 expects Chrome 111,
   Safari 16.4 or Firefox 128, or newer), and older Android phones are common in Ghana.
   On one older phone the GrappStore quick actions sheet stayed open over the bottom bar,

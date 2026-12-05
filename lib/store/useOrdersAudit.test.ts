@@ -10,6 +10,7 @@ import { useReviewsStore } from "@/lib/store/useReviewsStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { useShopTeamStore } from "@/lib/store/useShopTeamStore";
+import { useRiderIdStore } from "@/lib/store/useRiderIdStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { actorText, type PaymentMethod } from "@/lib/mock-data/orders";
 import { statementLines } from "@/lib/pricing/statements";
@@ -178,6 +179,7 @@ describe("the never-delete rule", () => {
     verification: useVerificationStore,
     salesBook: useSalesBookStore, // phase 6a: voided or corrected, never removed
     shopTeam: useShopTeamStore, // an attendant who leaves is disabled, not removed
+    riderId: useRiderIdStore, // decisions are records; only the ID photos are removed, by design
   };
 
   for (const [name, store] of Object.entries(stores)) {

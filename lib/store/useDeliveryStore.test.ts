@@ -14,6 +14,7 @@ import { useLocationStore } from "./useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { OTP_MAX_ATTEMPTS, estimateTrip, failureReasonsFor } from "@/lib/mock-data/deliveries";
 import type { Order } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const GROUP = "o99-g1";
 
@@ -44,6 +45,7 @@ function makeRider(phone: string, name: string, online = true) {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, online);
   return id;
 }

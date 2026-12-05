@@ -13,6 +13,7 @@ import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { canRequestAgain, deliveryNeedsSeller } from "@/lib/mock-data/deliveries";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod, OrderStatus } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const BUYER = "+233501234567";
 const G = "o1-g1";
@@ -43,6 +44,7 @@ function makeRider(phone = "+233501111111", name = "Kwesi") {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, true);
   return id;
 }

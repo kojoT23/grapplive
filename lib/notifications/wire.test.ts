@@ -27,6 +27,7 @@ import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const BUYER = "+233501234567";
 const G = "o1-g1";
@@ -61,6 +62,7 @@ function makeRider(phone = "+233501111111", name = "Kwesi", opts: { area?: strin
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: opts.area ?? "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, opts.online ?? true);
   return id;
 }

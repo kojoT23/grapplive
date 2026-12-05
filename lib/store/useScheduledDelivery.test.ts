@@ -25,6 +25,7 @@ import {
 } from "@/lib/mock-data/deliverySlots";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 // Mon 10 Nov 2026, 9:00 local. Tomorrow is "2026-11-11".
 const TODAY = new Date(2026, 10, 10, 9, 0).getTime();
@@ -59,6 +60,7 @@ function makeRider(phone = "+233501111111", name = "Kwesi", online = false) {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, online);
   return id;
 }

@@ -22,6 +22,7 @@ import { CASH_HOLD_LIMIT_GHS, type CashEntry } from "@/lib/mock-data/cash";
 import type { Delivery } from "@/lib/mock-data/deliveries";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
+import { approveRiderIdForTests } from "@/lib/testing/riderId";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -57,6 +58,7 @@ function rider(phone = "+233501111111", name = "Kwesi", online = true) {
   const id = useRiderIdentityStore
     .getState()
     .getOrCreateRiderId(phone, { name, vehicle: "motorbike", area: "Accra" });
+  approveRiderIdForTests(id);
   useRiderStore.getState().setOnline(id, online);
   return id;
 }
@@ -343,6 +345,7 @@ describe("staff operations", () => {
       expect(useRiderStore.getState().staffSetSuspended(r, true)).toBe("ok");
       expect(useRiderStore.getState().isOnline(r)).toBe(false);
 
+      approveRiderIdForTests(r);
       useRiderStore.getState().setOnline(r, true);
       expect(useRiderStore.getState().isOnline(r)).toBe(false);
       expect(store().acceptOffer(id, r)).toBe("suspended");
@@ -354,6 +357,7 @@ describe("staff operations", () => {
       asStaff();
       useRiderStore.getState().staffSetSuspended(r, true);
       expect(useRiderStore.getState().staffSetSuspended(r, false)).toBe("ok");
+      approveRiderIdForTests(r);
       useRiderStore.getState().setOnline(r, true);
       expect(useRiderStore.getState().isOnline(r)).toBe(true);
     });
