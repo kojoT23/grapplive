@@ -62,10 +62,10 @@ export default function HomePage() {
           <Link
             key={seller.id}
             href={`/seller/${seller.id}`}
-            className="text-center shrink-0 w-[52px] md:w-16 transition-transform active:scale-95"
+            className="text-center shrink-0 w-[72px] md:w-20 transition-transform active:scale-95"
           >
             <div className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 border-[1.5px] border-gl-brand overflow-hidden gl-shimmer" />
-            <div className="text-xs text-gl-text-secondary">{seller.name}</div>
+            <div className="text-xs text-gl-text-secondary leading-tight break-words">{seller.name}</div>
           </Link>
         ))}
       </div>

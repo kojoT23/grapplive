@@ -1,9 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthPromptModal } from "@/components/ui/AuthPromptModal";
 import { NotificationWiring } from "@/components/notifications/NotificationWiring";
 import { ShopTimers } from "@/components/system/ShopTimers";
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo/previews";
+
+// One font for the whole app, served from our own files (ROADMAP.md §16 phase 7d). Without
+// it the app drew in whatever the phone's system font was, so a phone with a decorative
+// system font showed GRAPPlive in handwriting. It is a file in the app, not a Google Fonts
+// link: nothing to fetch at build time, no extra request to another site, no new package.
+// Only the Latin letters are shipped (48 KB); the rare letter outside them (such as the
+// Twi ɔ and ɛ) is drawn by the system font, one letter at a time.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   // Lets link previews use full web addresses (ROADMAP.md §16 phase 6b).
@@ -25,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${inter.variable}`}>
       <body className="min-h-full font-sans bg-gl-page-bg">
         <div className="max-w-[480px] md:max-w-[720px] mx-auto min-h-dvh bg-white relative">
           {children}

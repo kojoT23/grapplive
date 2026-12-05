@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { ghanaLocalDigits } from "@/lib/auth/phone";
 
 export default function SignupPhonePage() {
   const router = useRouter();
@@ -11,15 +12,16 @@ export default function SignupPhonePage() {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
 
-  const isValid = /^\d{9,10}$/.test(value.replace(/\s/g, ""));
+  // Nine digits after +233; a leading 0 (024 123 4567) is dropped, not saved.
+  const local = ghanaLocalDigits(value);
 
   const handleSubmit = () => {
-    if (!isValid) {
+    if (local === null) {
       setError("Enter a valid phone number");
       return;
     }
     setError("");
-    setPhone(`+233${value.replace(/\s/g, "")}`);
+    setPhone(`+233${local}`);
     router.push("/auth/otp");
   };
 
@@ -42,6 +44,8 @@ export default function SignupPhonePage() {
         <input
           type="tel"
           inputMode="numeric"
+          autoComplete="tel-national"
+          aria-label="Phone number"
           placeholder="24 123 4567"
           value={value}
           onChange={(e) => setValue(e.target.value)}

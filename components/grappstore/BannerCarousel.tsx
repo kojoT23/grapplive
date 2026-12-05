@@ -115,7 +115,7 @@ export function BannerCarousel() {
             // unpredictable tap behavior. Each CTA is its own link instead.
             <div
               key={slide.id}
-              className="w-full shrink-0 snap-center min-h-[180px] md:min-h-[220px] px-5 py-7 flex items-center justify-between relative overflow-hidden shadow-sm shadow-black/10"
+              className="w-full shrink-0 snap-center snap-always min-h-[180px] md:min-h-[220px] px-5 py-7 flex items-center justify-between relative overflow-hidden shadow-sm shadow-black/10"
               style={{ background: slide.background }}
             >
               <div className="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-white/10" />

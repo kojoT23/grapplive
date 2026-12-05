@@ -1137,10 +1137,11 @@ orders are counted by source (not visits), the last tagged visit wins, and there
 UTM support. Live-session links aren't tagged or previewed. The sales book's "where it was
 sold" (6a) and these app-order sources are separate numbers.
 
-**Phase 7 — Riders and Ops** *(in three patches: 7a map links, 7b rider ID review, 7c status and ETA text)*
+**Phase 7 — Riders and Ops** *(in three patches: 7a map links, 7b rider ID review, 7c status and ETA text; 7d is a polish patch that was done between 7a and 7b)*
 - ✅ 7a: Waze and Apple Maps links next to Google Maps.
 - ✅ 7b: rider ID photo upload with staff review.
 - ✅ 7c: status and ETA text only (no live map yet).
+- ✅ 7d: polish found by walking the app on a phone (font, price row, labelled tab bars, code screen).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1201,6 +1202,29 @@ display text such as "Today, 9:00 AM" and not a real time; the 10 and 30 minute 
 fixed numbers; nobody is messaged when a delivery runs late; Ops has no new "late" attention
 rule (only the existing ones); the buyer's home screen order card is unchanged; and without live
 location nothing can say "your rider is 2 km away".
+
+*Phase 7d notes (phone polish).* Found by looking at screenshots of the live app on an Android phone. Built:
+**one app font**, Inter, kept as a file in the app (`app/fonts`, 48 KB, Latin letters only, no new package, nothing fetched at
+build time or from another site). Before, the app drew in whatever the phone's system font was, so a phone with a
+decorative system font showed all of GRAPPlive in handwriting; any letter outside the file (such as the Twi ɔ and ɛ) is drawn by the system font.
+**Product cards:** the old price and "Save 30%" now sit on their own row under the price and cart button; next to the
+button they wrapped onto two lines each on a phone-width card. **Labelled tab bars:** every tab (buyer, seller, rider and
+GrappStore) shows its name under the icon and the current page is marked for screen readers (`aria-current`); the raised
+"+" button in the GrappStore bar is deliberate and left as it was.
+On the seller bar the box icon meant Orders and the bag meant Products, the reverse of what most people expect, so the
+labels matter. The bar is 61px tall, inside the `pb-16` every page leaves; GrappStore pages leave `pb-24` so the raised
+button does not cover the last cards. **Meet the sellers:** each name has room for "Electronics" and wraps long names, so
+neighbours no longer run together. **Code screen:** the 4-digit code submits by itself, accepts digits only, asks the phone
+for the SMS code (`one-time-code`), shows the number as `+233 24 123 4567`, has "Resend code" after 30 seconds and "Change
+number". **A real bug fixed on the sign-in screen:** "024 123 4567" (the usual way to type a Ghana number) saved
+`+2330241234567`, which is not a number; the leading 0 is now dropped (`lib/auth/phone.ts`, tested). Also: the seller
+dashboard banner says "No orders need your attention" instead of "You're all caught up", which sat under an unfinished
+setup checklist and read as a contradiction; carousel slides always stop on a slide (`snap-always`). Walked at 360px wide
+in a browser (no sideways overflow on sign-in, code, home, GrappStore or the dashboard). *Not done:* **browsing before
+signing in** (the whole app starts at the phone screen; letting people browse and asking for the number at checkout
+changes the session flow, so it needs a decision first); a WhatsApp code option (needs the backend); the empty live tiles,
+grey avatars and placeholder photos stay as phase 2 decided; the dashboard card grouping stays on the revisit list.
+The font was checked on one phone width; a screen-reader pass of the new labels was not done.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,

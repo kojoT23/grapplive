@@ -64,7 +64,7 @@ export default function DashboardPage() {
         <div className="mx-3 md:mx-5 my-2.5 bg-gl-green-soft-bg rounded-lg p-3 flex items-center gap-2">
           <IconCircleCheck size={18} className="text-gl-green" />
           <div className="text-[12px] font-semibold text-gl-green-soft-text">
-            You&apos;re all caught up
+            No orders need your attention
           </div>
         </div>
       )}

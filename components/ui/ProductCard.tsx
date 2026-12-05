@@ -152,22 +152,11 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
         </div>
       ) : null}
 
-      <div className="flex items-end justify-between gap-1">
-        <div>
-          <div className="text-[15px] font-bold text-gl-text tracking-tight">GHS {product.priceGHS}</div>
-          {product.originalPriceGHS ? (
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-gl-text-muted line-through">
-                GHS {product.originalPriceGHS}
-              </span>
-              {product.discountPercent ? (
-                <span className="text-xs font-semibold text-gl-green">
-                  Save {product.discountPercent}%
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+      {/* The old price and the saving sit on their own full-width row under the price and
+          the cart button. Squeezed next to the button they wrapped onto two lines each
+          ("GHS / 124", "Save / 30%") on a phone-width card (ROADMAP.md §16 phase 7d). */}
+      <div className="flex items-center justify-between gap-1">
+        <div className="text-[15px] font-bold text-gl-text tracking-tight">GHS {product.priceGHS}</div>
         <button
           onClick={handleQuickAdd}
           className="w-9 h-9 rounded-full bg-gl-brand flex items-center justify-center transition-transform duration-150 ease-out hover:scale-110 active:scale-90 shrink-0"
@@ -176,6 +165,14 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
           <IconShoppingCartPlus size={16} className="text-white" />
         </button>
       </div>
+      {product.originalPriceGHS ? (
+        <div className="flex flex-wrap items-center gap-x-1.5 whitespace-nowrap mt-0.5">
+          <span className="text-xs text-gl-text-muted line-through">GHS {product.originalPriceGHS}</span>
+          {product.discountPercent ? (
+            <span className="text-xs font-semibold text-gl-green">Save {product.discountPercent}%</span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 
