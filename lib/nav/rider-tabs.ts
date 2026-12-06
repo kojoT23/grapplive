@@ -1,9 +1,15 @@
-import { IconHistory, IconMotorbike, IconRoute, IconUser, IconWallet } from "@tabler/icons-react";
+import {
+  AccountIcon,
+  HistoryIcon,
+  MotorbikeIcon,
+  RouteIcon,
+  WalletIcon,
+} from "@/components/ui/icons/TabIcons";
 
 export const riderTabs = [
-  { href: "/rider", icon: IconMotorbike, label: "Jobs" },
-  { href: "/rider/active", icon: IconRoute, label: "Active" },
-  { href: "/rider/history", icon: IconHistory, label: "History" },
-  { href: "/rider/earnings", icon: IconWallet, label: "Earnings" },
-  { href: "/rider/profile", icon: IconUser, label: "Profile" },
+  { href: "/rider", icon: MotorbikeIcon, label: "Jobs" },
+  { href: "/rider/active", icon: RouteIcon, label: "Active" },
+  { href: "/rider/history", icon: HistoryIcon, label: "History" },
+  { href: "/rider/earnings", icon: WalletIcon, label: "Earnings" },
+  { href: "/rider/profile", icon: AccountIcon, label: "Profile" },
 ];

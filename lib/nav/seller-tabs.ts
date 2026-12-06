@@ -1,15 +1,15 @@
 import {
-  IconLayoutDashboard,
-  IconPackage,
-  IconShoppingBag,
-  IconUsers,
-  IconWallet,
-} from "@tabler/icons-react";
+  BagIcon,
+  CustomersIcon,
+  DashboardIcon,
+  PackageIcon,
+  WalletIcon,
+} from "@/components/ui/icons/TabIcons";
 
 export const sellerTabs = [
-  { href: "/dashboard", icon: IconLayoutDashboard, label: "Dashboard" },
-  { href: "/orders", icon: IconPackage, label: "Orders" },
-  { href: "/products", icon: IconShoppingBag, label: "Products" },
-  { href: "/customers", icon: IconUsers, label: "Customers" },
-  { href: "/payouts", icon: IconWallet, label: "Payouts" },
+  { href: "/dashboard", icon: DashboardIcon, label: "Dashboard" },
+  { href: "/orders", icon: PackageIcon, label: "Orders" },
+  { href: "/products", icon: BagIcon, label: "Products" },
+  { href: "/customers", icon: CustomersIcon, label: "Customers" },
+  { href: "/payouts", icon: WalletIcon, label: "Payouts" },
 ];

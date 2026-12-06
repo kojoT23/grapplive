@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import type { Icon as TablerIcon } from "@tabler/icons-react";
-import { IconHome, IconCategory, IconPlus, IconPackage, IconUser } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
+import { AccountIcon, CategoriesIcon, HomeIcon, PackageIcon, type TabIcon } from "@/components/ui/icons/TabIcons";
 
 const leftTabs = [
-  { href: "/grappstore", icon: IconHome, label: "Home" },
-  { href: "/grappstore/categories", icon: IconCategory, label: "Categories" },
+  { href: "/grappstore", icon: HomeIcon, label: "Home" },
+  { href: "/grappstore/categories", icon: CategoriesIcon, label: "Categories" },
 ];
 
 const rightTabs = [
-  { href: "/grappstore/orders", icon: IconPackage, label: "Orders" },
-  { href: "/grappstore/account", icon: IconUser, label: "Account" },
+  { href: "/grappstore/orders", icon: PackageIcon, label: "Orders" },
+  { href: "/grappstore/account", icon: AccountIcon, label: "Account" },
 ];
 
 // Same labelled tabs as the other bars (ROADMAP.md §16 phase 7d). The raised "+" button in
@@ -23,7 +23,7 @@ function NavTab({
   isActive,
 }: {
   href: string;
-  icon: TablerIcon;
+  icon: TabIcon;
   label: string;
   isActive: boolean;
 }) {
@@ -31,9 +31,15 @@ function NavTab({
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className="flex-1 min-w-0 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-lg transition-colors active:bg-gl-bg-muted"
+      className="flex-1 min-w-0 flex flex-col items-center gap-0.5 px-1 py-1 rounded-lg transition-colors active:bg-gl-bg-muted"
     >
-      <Icon size={22} className={isActive ? "text-gl-brand" : "text-gl-text-muted"} />
+      <span
+        className={`h-7 w-12 rounded-full flex items-center justify-center transition-colors ${
+          isActive ? "bg-gl-brand-soft-bg text-gl-brand" : "text-gl-text-muted"
+        }`}
+      >
+        <Icon size={22} />
+      </span>
       <span
         className={`max-w-full truncate text-xs leading-4 ${
           isActive ? "font-semibold text-gl-brand" : "text-gl-text-muted"

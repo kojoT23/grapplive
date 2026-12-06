@@ -1142,6 +1142,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7b: rider ID photo upload with staff review.
 - ✅ 7c: status and ETA text only (no live map yet).
 - ✅ 7d: polish found by walking the app on a phone (font, price row, labelled tab bars, code screen).
+- ✅ 7e: two-tone tab bar icons and a soft pill behind the current tab.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1225,6 +1226,17 @@ signing in** (the whole app starts at the phone screen; letting people browse an
 changes the session flow, so it needs a decision first); a WhatsApp code option (needs the backend); the empty live tiles,
 grey avatars and placeholder photos stay as phase 2 decided; the dashboard card grouping stays on the revisit list.
 The font was checked on one phone width; a screen-reader pass of the new labels was not done.
+
+*Phase 7e notes (tab bar icons).* Reference screens from two Qatar shopping apps showed what "modern, a bit 3D" means in
+practice: chunky two-tone icons and a soft tinted shape behind the current tab. Built as **plain inline SVG**
+(`components/ui/icons/TabIcons.tsx`, under 1 KB each, no image files, no new package, original drawings): every icon is one
+solid shape plus a lighter layer of the same colour, so one text colour themes it (current tab brand orange, the rest muted
+grey). The box (Orders) has three shaded faces for depth. The buyer, seller, rider and GrappStore bars all use them, and the
+current tab gets a brand-tinted pill behind its icon (and `aria-current` from 7d). The bar is 63px tall, still inside `pb-16`.
+The GrappStore "+" is untouched. *Not done:* the sheet icons (photo search, scan, track order, request an item) and the
+home category circles keep their current look; category photos in the style of the reference apps need real product
+photos, so they wait for real content as phase 2 decided. Checked in a browser at 360px wide on the buyer, seller and
+GrappStore bars; the rider bar's two new icons (bike, route) were checked drawn large, not in the live rider screens.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
