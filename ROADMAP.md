@@ -1143,6 +1143,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7c: status and ETA text only (no live map yet).
 - ✅ 7d: polish found by walking the app on a phone (font, price row, labelled tab bars, code screen).
 - ✅ 7e: two-tone tab bar icons and a soft pill behind the current tab.
+- ✅ 7f: sign-in and code screens laid out like the big shopping apps (logo, big heading, big field and button).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1237,6 +1238,16 @@ The GrappStore "+" is untouched. *Not done:* the sheet icons (photo search, scan
 home category circles keep their current look; category photos in the style of the reference apps need real product
 photos, so they wait for real content as phase 2 decided. Checked in a browser at 360px wide on the buyer, seller and
 GrappStore bars; the rider bar's two new icons (bike, route) were checked drawn large, not in the live rider screens.
+
+*Phase 7f notes (sign-in look).* The sign-in screen now follows the layout people know from big shopping apps, taken from
+a reference screenshot: the **logo block** (a drawn GRAPPlive mark, "GRAPP" in black and "live" in brand orange, the tagline),
+a large heading, one big phone field with a phone icon and the +233 prefix, and one big button (`components/auth/AuthHeader.tsx`,
+`components/ui/BrandMark.tsx`). The button is pale until the nine digits are complete, so there is no error to hit after tapping
+it; while typing, a hint says what is missing. Enter on the keyboard sends the code. The code screen uses the same header and
+sizes. Left out on purpose: the reference's OTP/Password switch (there is no password in GRAPPlive), a "Remember me" box (the
+session is already kept on the phone), a language picker, and a "Contact customer service" link (there is no support
+number or page to point to yet). *To do when real:* swap the drawn mark for the real logo file; add the support contact.
+Checked in a browser at 360 and 320px wide (no sideways scroll; at 320px tall the sign-in page scrolls a little).
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,

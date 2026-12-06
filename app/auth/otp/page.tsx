@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { formatGhanaPhone } from "@/lib/auth/phone";
 import { useSecondsUntil } from "@/lib/hooks/useSecondsUntil";
+import { AuthHeader } from "@/components/auth/AuthHeader";
 
 // The code is 4 digits (ROADMAP.md §16 phase 7d): the screen submits by itself on the
 // fourth, so nobody has to find the Verify button above the keyboard. When a real SMS
@@ -50,10 +51,14 @@ export default function OtpPage() {
   };
 
   return (
-    <div className="px-5 pt-7 pb-5">
-      <h2 className="text-[13px] font-semibold text-gl-text mb-1">Enter the code</h2>
-      <p className="text-xs text-gl-text-secondary mb-4">
-        Sent to {phone ? formatGhanaPhone(phone) : "your number"} · any code works in this prototype
+    <div className="min-h-dvh flex flex-col px-6 pt-14 pb-6">
+      <AuthHeader compact />
+
+      <h1 className="mt-9 text-center text-2xl font-extrabold tracking-tight text-gl-text">Enter the code</h1>
+      <p className="mt-2 text-center text-sm text-gl-text-secondary">
+        Sent to {phone ? formatGhanaPhone(phone) : "your number"}
+        <br />
+        <span className="text-xs text-gl-text-muted">Any code works in this prototype</span>
       </p>
 
       <input
@@ -67,30 +72,30 @@ export default function OtpPage() {
         aria-invalid={error ? true : undefined}
         value={code}
         onChange={(e) => handleChange(e.target.value)}
-        className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[16px] tracking-[6px] text-center text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
+        className="mt-8 h-14 w-full rounded-xl border border-gl-border-strong bg-white px-4 text-center text-xl font-bold tracking-[10px] text-gl-text outline-none transition-colors placeholder:font-normal placeholder:text-gl-text-muted focus:border-gl-brand focus:ring-2 focus:ring-gl-brand-soft-bg"
       />
       {error ? (
-        <p role="alert" className="text-xs text-gl-red mb-3">
+        <p role="alert" className="mt-2 text-xs text-gl-red">
           {error}
         </p>
       ) : (
-        <p role="status" className="text-xs text-gl-green mb-4 min-h-4">
+        <p role="status" className="mt-2 min-h-4 text-xs text-gl-green">
           {resentNote ? "We sent you a new code" : ""}
         </p>
       )}
 
       <button
         onClick={() => submit(code)}
-        className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold mb-4 transition-transform active:scale-[0.98] active:opacity-90"
+        className="mt-4 h-14 w-full rounded-xl bg-gl-brand text-base font-bold text-white transition-transform active:scale-[0.98]"
       >
         Verify
       </button>
 
-      <div className="flex items-center justify-between text-xs">
+      <div className="mt-5 flex items-center justify-between text-sm">
         <button
           onClick={handleResend}
           disabled={!canResend}
-          className="font-semibold text-gl-brand disabled:text-gl-text-muted disabled:font-normal"
+          className="font-semibold text-gl-brand disabled:font-normal disabled:text-gl-text-muted"
         >
           {canResend || secondsLeft === null
             ? "Resend code"
