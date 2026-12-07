@@ -72,7 +72,7 @@ export default function OtpPage() {
         aria-invalid={error ? true : undefined}
         value={code}
         onChange={(e) => handleChange(e.target.value)}
-        className="mt-8 h-14 w-full rounded-xl border border-gl-border-strong bg-white px-4 text-center text-xl font-bold tracking-[10px] text-gl-text outline-none transition-colors placeholder:font-normal placeholder:text-gl-text-muted focus:border-gl-brand focus:ring-2 focus:ring-gl-brand-soft-bg"
+        className="field-bare mt-8 h-14 w-full rounded-xl border border-gl-border-strong bg-white px-4 text-center text-xl font-bold tracking-[10px] text-gl-text outline-none transition-colors placeholder:font-normal placeholder:text-gl-text-muted focus:border-gl-brand focus:ring-2 focus:ring-gl-brand-soft-bg"
       />
       {error ? (
         <p role="alert" className="mt-2 text-xs text-gl-red">

@@ -53,6 +53,12 @@ input, select, textarea {
   outline-offset: 2px;
 }
 
+/* A field that is drawn inside its own focus ring (the sign-in fields) hides the page-wide
+   outline above, so there is one ring, not two. */
+input.field-bare:focus-visible {
+  outline: none;
+}
+
 /* Buttons shouldn't show a text-selection highlight on tap */
 button {
   -webkit-tap-highlight-color: transparent;

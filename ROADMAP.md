@@ -1144,6 +1144,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7d: polish found by walking the app on a phone (font, price row, labelled tab bars, code screen).
 - ✅ 7e: two-tone tab bar icons and a soft pill behind the current tab.
 - ✅ 7f: sign-in and code screens laid out like the big shopping apps (logo, big heading, big field and button).
+- ✅ 7g: the sign-in page rebuilt piece by piece after the reference shop app (language chip, close, OTP/Password switch, Remember Me, Sign up link, support line).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1248,6 +1249,21 @@ sizes. Left out on purpose: the reference's OTP/Password switch (there is no pas
 session is already kept on the phone), a language picker, and a "Contact customer service" link (there is no support
 number or page to point to yet). *To do when real:* swap the drawn mark for the real logo file; add the support contact.
 Checked in a browser at 360 and 320px wide (no sideways scroll; at 320px tall the sign-in page scrolls a little).
+
+*Phase 7g notes (sign-in page, every piece).* The sign-in page now has every element of the reference login screen:
+**language chip** (round Ghana flag and EN; English is the only language, the list says more are coming), **close** button
+(goes to `/home`, where a signed-out visitor can already browse), the logo block, the **heading** ("Login to your account",
+"Welcome back! Please enter your details"), **"Sign in with"** between two lines, the **OTP / Password** switch, the phone
+field (phone icon, `+233`, a "Phone number" placeholder) with the hint under it, a **Remember Me** box, the big **Login**
+button (pale until the number is complete), **"Don't have an account? Sign up"**, and **"Need Support? Contact customer
+service"** on a white card with rounded bottom corners over a grey strip that holds the Terms line. Login and Sign up are the
+same steps underneath (number, then code), so tapping Sign up only changes the words (heading, button, "Already have an
+account? Login"). *Honest about what does nothing yet:* the **Password** tab shows the password field (with show/hide) but
+there are no passwords, so it says so and still ends with a code by SMS; **Remember Me** is a box only (the session is
+already kept on the phone); **Contact customer service** says "coming soon" until a number is set in
+`lib/config/support.ts` (then it opens a WhatsApp chat). Also: the page-wide keyboard focus outline is hidden on fields that
+draw their own ring (`field-bare`), so a focused sign-in field shows one ring, not two. Checked in a browser at 360 and 320px wide
+(no sideways scroll), including Enter to send the code, the Sign up and Password views, the language list, and Close.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
