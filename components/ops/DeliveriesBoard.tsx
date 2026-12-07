@@ -9,6 +9,7 @@ import {
   type Delivery,
 } from "@/lib/mock-data/deliveries";
 import { slotLabel } from "@/lib/mock-data/deliverySlots";
+import { deliverySummary } from "@/lib/delivery/statusText";
 import { actorLabels, deliveryAttention, deliveryTimeline, opsStatusLabels } from "@/lib/delivery/ops";
 
 type Filter = "attention" | "open" | "active" | "scheduled" | "all";
@@ -35,6 +36,7 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
   const [message, setMessage] = useState("");
 
   const reasons = deliveryAttention(delivery, nowMs);
+  const progress = deliverySummary(delivery, "staff", nowMs);
   const canIntervene = STAFF_CAN_INTERVENE.includes(delivery.status);
   const needsReturnConfirm = delivery.status === "returned" && delivery.returnConfirmedAt === undefined;
   const run = (result: "ok" | "invalid" | "forbidden") => {
@@ -60,6 +62,11 @@ function DeliveryCard({ delivery, nowMs }: { delivery: Delivery; nowMs: number }
           #{delivery.id} · {delivery.riderName ?? "no rider yet"} · started {formatWhen(delivery.createdAt)}
           {delivery.slot ? ` · 📅 ${slotLabel(delivery.slot)}` : ""}
         </div>
+        {(progress.eta || progress.updated || progress.stale) && (
+          <div className={`text-xs mt-0.5 ${progress.eta?.tone === "late" || progress.stale ? "text-gl-amber" : "text-gl-text-secondary"}`}>
+            {[progress.eta?.text, progress.updated, progress.stale].filter(Boolean).join(" · ")}
+          </div>
+        )}
         {reasons.map((r) => (
           <div key={r} className="text-xs font-semibold text-gl-amber mt-1">
             ⚠ {r}

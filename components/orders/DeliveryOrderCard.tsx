@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useNow } from "@/lib/hooks/useNow";
+import { deliverySummary, statusHeadline } from "@/lib/delivery/statusText";
 import type { FlatOrderGroup } from "@/lib/mock-data/orders";
 import { groupTotal } from "@/lib/mock-data/orders";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -9,7 +11,6 @@ import {
   ACTIVE_DELIVERY_STATUSES,
   CANCELLABLE_BY_SELLER,
   canRequestAgain,
-  deliveryStatusLabels,
   failureReasonLabels,
   type Delivery,
 } from "@/lib/mock-data/deliveries";
@@ -43,6 +44,7 @@ export function DeliveryOrderCard({
   actingSellerId: string;
   onRequestDelivery: (id: string) => void;
 }) {
+  const now = useNow();
   const reofferDelivery = useDeliveryStore((s) => s.reofferDelivery);
   const cancelDelivery = useDeliveryStore((s) => s.cancelDelivery);
   const confirmParcelReceived = useDeliveryStore((s) => s.confirmParcelReceived);
@@ -83,8 +85,11 @@ export function DeliveryOrderCard({
     detail = `${delivery.failureReason ? failureReasonLabels[delivery.failureReason] : "The attempt failed"}. You can request a rider again.`;
   } else if (inProgress && delivery && status !== "scheduled") {
     heading = group.status === "out_for_delivery" ? "OUT FOR DELIVERY" : "RIDER ASSIGNED";
-    detail = `${delivery.riderName} · ${deliveryStatusLabels[delivery.status]}`;
+    detail = `${delivery.riderName} · ${statusHeadline(delivery.status, "seller")}`;
   }
+
+  // While a rider is on the job: the estimated arrival, when it last changed, and a nudge if it has gone quiet.
+  const progress = inProgress && delivery && status !== "scheduled" ? deliverySummary(delivery, "seller", now) : null;
 
   const canCancel = delivery !== undefined && CANCELLABLE_BY_SELLER.includes(delivery.status);
 
@@ -98,6 +103,11 @@ export function DeliveryOrderCard({
       <div className="text-xs text-gl-text mb-0.5">{items}</div>
       <div className="text-xs text-gl-text-secondary">GHS {total.toLocaleString("en-GH")}</div>
       <div className="text-xs text-gl-text-secondary mt-1">{detail}</div>
+      {progress?.eta && (
+        <div className={`text-xs mt-0.5 ${progress.eta.tone === "late" ? "text-gl-amber font-semibold" : "text-gl-text-secondary"}`}>{progress.eta.text}</div>
+      )}
+      {progress?.updated && <div className="text-xs text-gl-text-muted mt-0.5">{progress.updated}</div>}
+      {progress?.stale && <div className="text-xs text-gl-amber font-semibold mt-0.5">{progress.stale}</div>}
 
       {delivery?.status === "offered" && (
         <button

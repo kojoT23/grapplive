@@ -12,7 +12,6 @@ import {
   ACTIVE_DELIVERY_STATUSES,
   deliveryStatusLabels,
   failureReasonLabels,
-  minutesLeft,
   type Delivery,
 } from "@/lib/mock-data/deliveries";
 import { useNow } from "@/lib/hooks/useNow";
@@ -29,6 +28,7 @@ import { useAppStore } from "@/lib/store/useAppStore";
 import { DirectMomoPayCard } from "@/components/orders/DirectMomoPayCard";
 import { AfterDelivery } from "@/components/orders/AfterDelivery";
 import { IdVerifiedTag } from "@/components/rider/IdVerifiedTag";
+import { deliverySummary } from "@/lib/delivery/statusText";
 
 const ALL_STEPS: { status: OrderStatus; fallbackLabel: string }[] = [
   { status: "awaiting_confirmation", fallbackLabel: "Order placed" },
@@ -280,7 +280,8 @@ export default function BuyerOrderDetailPage() {
       : stepsForOrder;
 
   const deliveryDetails = orders.find((o) => o.id === group.orderId)?.deliveryDetails;
-  const etaMinutesLeft = delivery ? minutesLeft(delivery, now) : null;
+  // The status, the estimated arrival and when it last changed, in one place (ROADMAP.md §16 phase 7c).
+  const progress = delivery ? deliverySummary(delivery, "buyer", now) : null;
   const riderForDelivery =
     delivery?.riderId ? getRiderByIdSync(delivery.riderId) : undefined;
   const deliveryInProgress =
@@ -416,15 +417,11 @@ export default function BuyerOrderDetailPage() {
                   {delivery.riderName}
                   <IdVerifiedTag riderId={delivery.riderId} />
                 </div>
-                <div className="text-xs text-gl-text-secondary">
-                  {delivery.status === "at_dropoff"
-                    ? "Your rider has arrived"
-                    : etaMinutesLeft === null
-                      ? ""
-                      : etaMinutesLeft > 0
-                        ? `Estimated arrival in about ${etaMinutesLeft} min`
-                        : "Arriving any moment now"}
+                <div className={`text-xs ${progress?.eta?.tone === "late" ? "text-gl-amber font-semibold" : "text-gl-text-secondary"}`}>
+                  {progress?.eta?.text ?? ""}
                 </div>
+                {progress?.updated && <div className="text-xs text-gl-text-muted">{progress.updated}</div>}
+                {progress?.stale && <div className="text-xs text-gl-amber font-semibold">{progress.stale}</div>}
               </div>
               {riderForDelivery && (
                 <a

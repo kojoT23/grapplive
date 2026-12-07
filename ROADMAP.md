@@ -1140,7 +1140,7 @@ sold" (6a) and these app-order sources are separate numbers.
 **Phase 7 — Riders and Ops** *(in three patches: 7a map links, 7b rider ID review, 7c status and ETA text)*
 - ✅ 7a: Waze and Apple Maps links next to Google Maps.
 - ✅ 7b: rider ID photo upload with staff review.
-- 7c: status and ETA text only (no live map yet).
+- ✅ 7c: status and ETA text only (no live map yet).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1179,6 +1179,28 @@ the ID number beyond its last 4 characters. The "ID verified" tag is on the buye
 (not yet on the seller's screens or the job offer). No expiry or re-check, no vehicle papers,
 no limit on how many times a rider can apply again. Because the photos are removed after a
 decision, a decision can't be re-checked against them later.
+
+*Phase 7c notes (status and ETA text).* Built: one place (`lib/delivery/statusText.ts`)
+writes the words for where a delivery is, when it should arrive and when it last changed, so a
+buyer, a seller and Ops staff read the same facts in wording that suits each. The buyer's
+labels are unchanged; the seller gets their own end of the story ("Rider is on the way to
+collect it", "On the way to the customer", not "On the way to you"); staff get the short Ops
+names. The estimate **counts down from the moment the rider set off** ("Estimated arrival in
+about 18 min" for the buyer, "About 18 min until it reaches the customer" for the seller,
+"ETA in about 18 min" for staff), says "Arriving any moment now" for 10 minutes, and then
+**says plainly that it is late** ("Taking longer than expected (25 min past the estimate). You
+can call your rider.") instead of "any moment now" for ever. A rider on a job with **no status
+change for 30 minutes** gets "No update for 30 min", worded for each reader, and every delivery
+with a rider shows **"Updated N min ago"** (the time of its last status change). It appears on
+the buyer's tracking card, the seller's and GrappStore's delivery cards, and the Ops delivery
+rows (late and quiet ones in amber). There is no map and no live location: the text only says
+what the times show, and "updated" means the last status change, not where the rider is.
+Walked in a browser as a buyer, a seller and staff. *Not done:* an order the seller delivers
+themselves (no rider) still shows the old fixed "ETA 25 min", because order history only holds
+display text such as "Today, 9:00 AM" and not a real time; the 10 and 30 minute limits are
+fixed numbers; nobody is messaged when a delivery runs late; Ops has no new "late" attention
+rule (only the existing ones); the buyer's home screen order card is unchanged; and without live
+location nothing can say "your rider is 2 km away".
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
@@ -1222,6 +1244,10 @@ look into each one)
   stock comes back; restocking on a refund after delivery; a per-product low-stock level;
   stopping `placeOrder` itself for a shop on holiday; pausing live sessions during a
   holiday; scheduled and shop-wide sales; grouping the dashboard cards.
+- *Delivery status:* a real time on every order status change (not just display text), so a
+  seller's own deliveries get the same countdown; tune the late and quiet limits with real
+  trips; tell the seller and staff when a delivery is late; "your rider is 2 km away" and an
+  in-app map once there is live location; status messages by SMS or WhatsApp.
 - *Rider ID:* real ID and selfie checks through a provider once there is a backend, with the
   photos kept in private storage and a retention rule decided with the data-protection check
   (the browser-only photos and the removal after a decision are the prototype version of
