@@ -5,6 +5,7 @@ import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
 import { spotlightSellers, liveSessions, categories } from "@/lib/mock-data/home";
 import { catalogProducts } from "@/lib/mock-data/catalog";
+import { SellerRing } from "@/components/feed/SellerRing";
 import { HomeLocationButton } from "./HomeLocationButton";
 import { HomeNotificationBell } from "./HomeNotificationBell";
 import { HomeActiveOrder } from "./HomeActiveOrder";
@@ -64,7 +65,7 @@ export default function HomePage() {
             href={`/seller/${seller.id}`}
             className="text-center shrink-0 w-[72px] md:w-20 transition-transform active:scale-95"
           >
-            <div className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 border-[1.5px] border-gl-brand overflow-hidden gl-shimmer" />
+            <SellerRing sellerId={seller.id} className="w-[46px] h-[46px] md:w-14 md:h-14 rounded-full mx-auto mb-1 border-[1.5px] overflow-hidden gl-shimmer" />
             <div className="text-xs text-gl-text-secondary leading-tight break-words">{seller.name}</div>
           </Link>
         ))}

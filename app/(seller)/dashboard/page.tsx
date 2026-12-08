@@ -13,6 +13,7 @@ import { SetupChecklist } from "@/components/seller/SetupChecklist";
 import { ShopHealthCard, VerificationCard } from "@/components/seller/TrustCards";
 import { HolidayCard, RunningLowCard } from "@/components/seller/StoreToolsCards";
 import { SalesBookCard } from "@/components/sales/SalesBookCard";
+import { PostToFeedCard } from "@/components/feed/PostToFeedCard";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -83,6 +84,7 @@ export default function DashboardPage() {
       </div>
 
       <SalesBookCard />
+      <PostToFeedCard />
 
       <RunningLowCard />
 

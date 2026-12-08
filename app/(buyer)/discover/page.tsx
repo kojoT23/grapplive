@@ -1,99 +1,110 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { IconHeart, IconHeartFilled, IconMessageCircle, IconShare } from "@tabler/icons-react";
-import { getProductById } from "@/lib/mock-data/catalog";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useNow } from "@/lib/hooks/useNow";
+import { useSellerNameResolver } from "@/lib/hooks/useSellerNameResolver";
+import { useFeedStore } from "@/lib/store/useFeedStore";
+import { useFollowingStore } from "@/lib/store/useFollowingStore";
+import { useLiveSessionStore } from "@/lib/store/useLiveSessionStore";
+import { sampleFeedPosts } from "@/lib/mock-data/feedPosts";
+import { buildFeed, sessionStart, type FeedSession } from "@/lib/feed/feed";
+import { FeedCard } from "@/components/feed/FeedCards";
+import { TabBar } from "@/components/ui/TabBar";
+import { buyerTabs } from "@/lib/nav/buyer-tabs";
 
-// ROADMAP.md §9.1: this page is still a single static mockup story, not
-// a real feed — that larger question (build it out vs. retire it) wasn't
-// settled, so the page itself is untouched. What WAS a clear call: the
-// "1.2k" / "86" engagement counts next to Heart/Comment were hardcoded,
-// fabricated numbers, not tied to anything real — exactly the
-// "unnecessary social gamification" AGENTS.md §35 warns against. Removed
-// them rather than build out a fake-but-bigger version. Heart is now a
-// genuinely honest per-viewer toggle (makes no claim about anyone else's
-// behavior); Share reuses the real native-share pattern already built
-// for the storefront; Comment has no onClick — there's no comment system
-// to honestly back it, so it stays a plain icon rather than a dead
-// button pretending otherwise.
+// Discover (ROADMAP.md §16 phase 7h): a feed made of what sellers already do on TikTok,
+// Instagram and Facebook: live sessions they scheduled, 24-hour drops, and links to their own
+// posts tied to products. GRAPPlive hosts no video; every "Watch" opens the seller's own post
+// or profile. Nothing is counted or invented.
+type Tab = "all" | "following";
+
 export default function DiscoverPage() {
-  const router = useRouter();
-  const featuredProduct = getProductById("p2");
-  const [liked, setLiked] = useState(false);
+  const now = useNow();
+  const nameOf = useSellerNameResolver();
+  const [tab, setTab] = useState<Tab>("all");
 
-  const handleShare = async () => {
-    const url = `${window.location.origin}/discover`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "GRAPPlive", url });
-      } catch {
-        // User dismissed the native share sheet — not an error.
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      // Clipboard blocked — nothing more useful to do client-side.
-    }
-  };
+  const storePosts = useFeedStore((s) => s.posts);
+  const sessionsBySeller = useLiveSessionStore((s) => s.sessions);
+  const followed = useFollowingStore((s) => s.sellerIds);
+  const feedHydrated = useFeedStore((s) => s.hasHydrated);
+  const liveHydrated = useLiveSessionStore((s) => s.hasHydrated);
+  const followingHydrated = useFollowingStore((s) => s.hasHydrated);
+  const ready = feedHydrated && liveHydrated && followingHydrated && now > 0;
+
+  const sessions = useMemo<FeedSession[]>(
+    () =>
+      Object.values(sessionsBySeller).flatMap((s) => {
+        const start = sessionStart(s.date, s.time);
+        return start === null
+          ? []
+          : [{ sellerId: s.sellerId, sellerName: nameOf(s.sellerId), platform: s.platform, start, productId: s.productId, productName: s.productName }];
+      }),
+    [sessionsBySeller, nameOf]
+  );
+  const posts = useMemo(() => [...sampleFeedPosts, ...storePosts], [storePosts]);
+  const items = useMemo(
+    () => buildFeed({ sessions, posts, now, followedIds: tab === "following" ? followed : undefined }),
+    [sessions, posts, now, tab, followed]
+  );
 
   return (
-    <div className="bg-[#1A1A18] min-h-dvh relative">
-      <div className="absolute top-2.5 left-0 right-0 flex justify-center gap-5 text-xs">
-        <span className="text-white/55">Following</span>
-        <span className="text-white font-semibold border-b-[1.5px] border-white pb-0.5">
-          Discover
-        </span>
-      </div>
-
-      <div className="absolute left-3 bottom-[130px] max-w-[200px]">
-        <div className="flex items-center gap-1.5 mb-1.5">
-          <div className="w-[22px] h-[22px] rounded-full overflow-hidden gl-shimmer" />
-          <span className="text-xs text-white font-semibold">Adjoa Beauty</span>
+    <div className="min-h-dvh bg-gl-bg-muted pb-16">
+      <header className="sticky top-0 z-10 border-b border-gl-border bg-white px-4 pb-3 pt-4">
+        <h1 className="text-xl font-extrabold tracking-tight text-gl-text">Discover</h1>
+        <div role="tablist" aria-label="Feed" className="mt-3 flex gap-1 rounded-xl bg-gl-bg-muted p-1">
+          {(["all", "following"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={`h-10 flex-1 rounded-lg text-sm font-semibold transition-colors ${
+                tab === t ? "bg-white text-gl-text shadow-sm" : "text-gl-text-secondary"
+              }`}
+            >
+              {t === "all" ? "For you" : "Following"}
+            </button>
+          ))}
         </div>
-        <div className="text-xs text-white/85">Restocked the shea butter set today ✨</div>
-      </div>
+      </header>
 
-      <div className="absolute right-3 bottom-[130px] flex flex-col gap-3.5 items-center">
-        <button
-          onClick={() => setLiked((v) => !v)}
-          className="text-center active:scale-90 transition-transform"
-        >
-          {liked ? (
-            <IconHeartFilled size={22} className="text-gl-brand mx-auto" />
-          ) : (
-            <IconHeart size={22} className="text-white mx-auto" />
-          )}
-        </button>
-        <button aria-label="Comments" className="text-center active:scale-90 transition-transform">
-          <IconMessageCircle size={20} className="text-white mx-auto" />
-        </button>
-        <button onClick={handleShare} aria-label="Share" className="active:scale-90 transition-transform">
-          <IconShare size={20} className="text-white" />
-        </button>
-      </div>
-
-      {featuredProduct && (
-        <button
-          onClick={() => router.push(`/product/${featuredProduct.id}`)}
-          className="absolute left-3 right-3 bottom-3 bg-white rounded-lg p-2 flex items-center gap-2 active:bg-gl-bg-muted transition-colors"
-        >
-          <div className="w-8 h-8 rounded-md shrink-0 overflow-hidden gl-shimmer" />
-          <div className="flex-1 text-left">
-            <div className="text-xs text-gl-text">{featuredProduct.name}</div>
-            <div className="text-xs font-semibold text-gl-text">
-              GHS {featuredProduct.priceGHS}
-            </div>
+      <div className="space-y-3 px-3 pb-6 pt-3">
+        {!ready ? (
+          <div className="space-y-3" aria-hidden="true">
+            {[0, 1].map((i) => (
+              <div key={i} className="h-72 rounded-xl border border-gl-border bg-white p-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-10 w-10 rounded-full gl-shimmer" />
+                  <div className="h-3 w-32 rounded gl-shimmer" />
+                </div>
+                <div className="mt-3 h-44 rounded-xl gl-shimmer" />
+              </div>
+            ))}
           </div>
-          <span className="bg-gl-brand text-white text-xs font-semibold px-3 py-1.5 rounded-md">
-            Shop
-          </span>
-        </button>
-      )}
+        ) : items.length === 0 ? (
+          <div className="rounded-xl border border-gl-border bg-white px-5 py-10 text-center">
+            <p className="text-base font-semibold text-gl-text">
+              {tab === "following" && followed.length === 0 ? "You aren\u2019t following anyone yet" : "Nothing here right now"}
+            </p>
+            <p className="mt-1.5 text-sm text-gl-text-secondary">
+              {tab === "following"
+                ? followed.length === 0
+                  ? "Follow shops to see their live sessions, drops and posts here."
+                  : "None of the shops you follow have a live session, drop or post right now."
+                : "Live sessions, 24-hour drops and posts from sellers show up here."}
+            </p>
+            <Link href="/home" className="mt-4 inline-block text-sm font-bold text-gl-brand">
+              Browse shops
+            </Link>
+          </div>
+        ) : (
+          items.map((item) => <FeedCard key={item.key} item={item} now={now} />)
+        )}
+      </div>
 
-      <div className="h-dvh" />
+      <TabBar tabs={buyerTabs} activeHref="/discover" />
     </div>
   );
 }

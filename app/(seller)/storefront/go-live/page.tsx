@@ -168,6 +168,10 @@ export default function GoLivePage() {
             GRAPPlive doesn&apos;t host video — when it&apos;s time, start the broadcast
             yourself on {platformInfo.label}. This is just your reminder and pinned product.
           </div>
+          <div className="text-xs text-gl-text-secondary px-4 mt-2">
+            It also shows in Discover, with a button for buyers to add it to their calendar, then
+            &quot;live now&quot; when it starts and a recap for a day after.
+          </div>
         </div>
 
         <div className="border border-gl-border rounded-lg p-3 mb-2">

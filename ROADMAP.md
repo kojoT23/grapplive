@@ -1145,6 +1145,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7e: two-tone tab bar icons and a soft pill behind the current tab.
 - ✅ 7f: sign-in and code screens laid out like the big shopping apps (logo, big heading, big field and button).
 - ✅ 7g: the sign-in page rebuilt piece by piece after the reference shop app (language chip, close, OTP/Password switch, Remember Me, Sign up link, support line).
+- ✅ 7h: Feed v1 on Discover: scheduled lives, 24-hour drops and links to sellers' own posts, all without hosting video.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1264,6 +1265,28 @@ already kept on the phone); **Contact customer service** says "coming soon" unti
 `lib/config/support.ts` (then it opens a WhatsApp chat). Also: the page-wide keyboard focus outline is hidden on fields that
 draw their own ring (`field-bare`), so a focused sign-in field shows one ring, not two. Checked in a browser at 360 and 320px wide
 (no sideways scroll), including Enter to send the code, the Sign up and Password views, the language list, and Close.
+
+*Phase 7h notes (Feed v1 on Discover).* **The decision:** GRAPPlive does not host or stream video (too expensive); sellers keep going live on
+their own TikTok, Instagram or Facebook, and the feed is built from what they already do there. Discover is now a real feed ("For you" and
+"Following") instead of one static mock-up. **Three kinds of item** (`lib/feed/feed.ts`, pure and tested): (1) a **live session** the seller
+scheduled in Go live: an announcement with **Add to calendar** (a real `.ics` file, so the phone's own calendar rings 15 minutes before even
+with the app closed; `lib/feed/calendar.ts`), then **Live now** with a Watch button (it opens the existing hand-off page, which opens the seller's
+real profile), then a **recap** for a day where the pinned product can still be bought; (2) a **drop**: a photo, a short line and an optional
+product, which stays for 24 hours; (3) a **link post**: the seller pastes a link to one of their own TikTok, Instagram or Facebook posts and
+ties up to 3 products to it (`parsePostLink` only accepts https links on those platforms' own domains, never look-alikes or other schemes).
+Sellers post from **Dashboard > Post to Discover** (`/storefront/post`), where they also see and delete their posts. Order: live now, then
+what starts next, then everything else newest first; at most 40 items. The **ring** around a seller on the home screen is now real: orange
+only while they are live or have a fresh drop. **Rules kept:** no counts anywhere (a heart is private to the person who tapped it, nothing says
+how many watch, like or comment), nothing invented, and photos are shrunk to 720px before saving; only 12 photos and 40 posts are kept on the
+phone (an old drop is removed first, an old link post only loses its cover). **Assumptions to know:** "live now" lasts 2 hours after the start
+time because the seller never says when they finish; posts and sessions are saved on the phone like the rest of the prototype, so one shared
+feed across phones needs the backend (Phase 8); two sample link posts (Ama's Fashion House on TikTok, Kojo Electronics on Instagram, never
+saved or deletable) keep Discover from being empty the first time. **Not done:** comments and live chat (they need the backend, and stay out
+until real); buyer photos after delivery and creator or affiliate links (still deferred); opening a seller's TikTok straight on their live
+page (`tiktok.com/@handle/live` is untested, and Instagram and Facebook have no stable live link), so Watch opens the profile; the two
+"Live now" tiles on the home screen are still the sample placeholders from phase 2 and are not yet fed by this. Checked in a browser at
+360px wide: seller posts a drop and a link (bad links refused, a fourth product refused), buyer sees live now, going live, drop and link
+cards, the calendar file downloads, a heart survives a reload, and Following shows the empty message.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
