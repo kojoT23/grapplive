@@ -82,27 +82,36 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
 
   const badge = product.verifiedTier ? badgeConfig[product.verifiedTier] : null;
   const BadgeIcon = badge?.icon;
-  const linkBase = product.sourceType === "grapplive" ? "/grappstore/product" : "/product";
+  const isOfficial = product.sourceType === "grapplive";
+  const linkBase = isOfficial ? "/grappstore/product" : "/product";
   // Unique per card so multiple cards on one page don't collide on the
   // SVG pattern id.
   const weaveId = `pc-weave-${product.id}`;
 
+  // Two card families, one component. GRAPPlive sellers' cards are square-photo and borderless;
+  // GrappStore (the official store) cards are taller, carry a thin border and keep the solid
+  // orange cart button. Every row inside a card has a fixed height (name 2 lines, seller or
+  // rating line, price row, old-price row) so cards in one grid row always line up, whether or
+  // not a product has a rating or a discount (ROADMAP.md §16 phase 7i).
   const imageBlock = (
-    <div className={`h-[120px] md:h-[160px] relative overflow-hidden ${imageSrc ? "bg-white" : "gl-shimmer"}`}>
+    <div
+      className={`relative overflow-hidden ${isOfficial ? "aspect-[4/5]" : "aspect-square"} ${
+        imageSrc ? "bg-white" : "bg-gl-page-bg"
+      }`}
+    >
       {imageSrc ? (
         <Image
           src={imageSrc}
           alt={product.name}
           fill
           sizes="200px"
-          className="object-cover transition-transform duration-400 ease-out group-hover:scale-110"
+          className="object-cover transition-transform duration-400 ease-out group-hover:scale-105"
           unoptimized
         />
       ) : (
-        // A quiet woven texture instead of a flat gray "loading" look —
-        // a placeholder that still reads as this store's aesthetic
-        // (ankara/kente-adjacent) rather than generic UI chrome.
-        <svg className="absolute inset-0 w-full h-full opacity-[0.06] pointer-events-none" preserveAspectRatio="none">
+        // A quiet woven texture on a soft warm tint (no animated grey block), so a product
+        // without a photo yet still reads as this store's look (ankara/kente-adjacent).
+        <svg className="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" preserveAspectRatio="none">
           <defs>
             <pattern id={weaveId} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="12" stroke="currentColor" strokeWidth="1.5" />
@@ -113,23 +122,24 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
         </svg>
       )}
       {badge && BadgeIcon ? (
-        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-xs font-semibold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
-          <BadgeIcon size={9} className={badge.iconClass} />
+        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+          <BadgeIcon size={10} className={badge.iconClass} />
           {badge.label}
         </span>
       ) : null}
       {soldToday ? (
-        <span className="absolute bottom-2 left-2 bg-black/70 text-white text-xs font-medium px-1.5 py-0.5 rounded-md">
+        <span className="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] font-medium px-1.5 py-0.5 rounded-md">
           {soldToday} sold today
         </span>
       ) : null}
       <button
         onClick={handleToggleWishlist}
-        className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center transition-transform duration-150 ease-out hover:scale-110 active:scale-90"
+        className="absolute bottom-1.5 right-1.5 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center transition-transform duration-150 ease-out active:scale-90"
         aria-label="Toggle wishlist"
+        aria-pressed={isWishlisted}
       >
         <IconHeart
-          size={15}
+          size={16}
           className={isWishlisted ? "text-gl-brand fill-gl-brand" : "text-gl-text-secondary"}
         />
       </button>
@@ -137,82 +147,100 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
   );
 
   const detailsBlock = (
-    <div className="px-2.5 py-2.5">
-      <div className="text-[11.5px] text-gl-text leading-snug line-clamp-2 mb-1.5 min-h-[28px]">
-        {product.name}
+    <div className="px-2.5 pt-2 pb-2.5">
+      {/* Name: always two lines tall, so the rows below start at the same height on every card. */}
+      <div className="text-[13px] text-gl-text leading-[18px] line-clamp-2 h-9">{product.name}</div>
+
+      {/* One fixed line: the official store's label, or the seller and their rating. */}
+      <div className="h-4 mt-1 flex items-center gap-1 text-xs text-gl-text-secondary min-w-0">
+        {isOfficial ? (
+          <>
+            <IconShieldCheck size={12} className="text-gl-green shrink-0" />
+            <span className="truncate">GrappStore official</span>
+          </>
+        ) : (
+          <>
+            {product.rating != null ? (
+              <>
+                <IconStarFilled size={11} className="text-gl-amber shrink-0" />
+                <span className="shrink-0">
+                  {product.rating.toFixed(1)}
+                  {product.reviewCount ? ` (${product.reviewCount})` : ""}
+                </span>
+                <span aria-hidden="true">·</span>
+              </>
+            ) : null}
+            <span className="truncate">{product.sellerName}</span>
+          </>
+        )}
       </div>
 
-      {product.rating != null ? (
-        <div className="flex items-center gap-1 mb-1.5">
-          <IconStarFilled size={10} className="text-gl-amber" />
-          <span className="text-xs text-gl-text-secondary">
-            {product.rating.toFixed(1)}
-            {product.reviewCount ? ` (${product.reviewCount})` : ""}
-          </span>
-        </div>
-      ) : null}
-
-      {/* The old price and the saving sit on their own full-width row under the price and
-          the cart button. Squeezed next to the button they wrapped onto two lines each
-          ("GHS / 124", "Save / 30%") on a phone-width card (ROADMAP.md §16 phase 7d). */}
-      <div className="flex items-center justify-between gap-1">
-        <div className="text-[15px] font-bold text-gl-text tracking-tight">GHS {product.priceGHS}</div>
+      <div className="flex items-center justify-between gap-1 mt-1.5">
+        <div className="text-base font-bold text-gl-brand tracking-tight">GHS {product.priceGHS}</div>
         <button
           onClick={handleQuickAdd}
-          className="w-9 h-9 rounded-full bg-gl-brand flex items-center justify-center transition-transform duration-150 ease-out hover:scale-110 active:scale-90 shrink-0"
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform duration-150 ease-out active:scale-90 shrink-0 ${
+            isOfficial ? "bg-gl-brand text-white" : "bg-gl-brand-soft-bg text-gl-brand"
+          }`}
           aria-label="Add to cart"
         >
-          <IconShoppingCartPlus size={16} className="text-white" />
+          <IconShoppingCartPlus size={17} />
         </button>
       </div>
-      {product.originalPriceGHS ? (
-        <div className="flex flex-wrap items-center gap-x-1.5 whitespace-nowrap mt-0.5">
-          <span className="text-xs text-gl-text-muted line-through">GHS {product.originalPriceGHS}</span>
-          {product.discountPercent ? (
-            <span className="text-xs font-semibold text-gl-green">Save {product.discountPercent}%</span>
-          ) : null}
-        </div>
-      ) : null}
+
+      {/* The old price and the saving have a row of their own that is always there (empty when
+          there is no discount), so a discounted card is no taller than a plain one. */}
+      <div className="h-4 mt-0.5 flex items-center gap-x-1.5 whitespace-nowrap overflow-hidden">
+        {product.originalPriceGHS ? (
+          <>
+            <span className="text-xs text-gl-text-muted line-through">GHS {product.originalPriceGHS}</span>
+            {product.discountPercent ? (
+              <span className="text-xs font-semibold text-gl-green">Save {product.discountPercent}%</span>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 
+  const cardShape = isOfficial
+    ? "bg-white rounded-xl border border-gl-border"
+    : "bg-white rounded-2xl";
+
   if (flipOnHover) {
+    // Both faces sit in the same grid cell, so the card is as tall as its front face
+    // (no fixed pixel height to get wrong when the photo shape changes).
     return (
-      <Link
-        href={`${linkBase}/${product.id}`}
-        className="group block [perspective:1000px] h-[230px]"
-      >
-        <div className="relative w-full h-full transition-transform duration-500 ease-out [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
-          <div className="absolute inset-0 bg-white rounded-lg overflow-hidden border border-gl-border [backface-visibility:hidden]">
+      <Link href={`${linkBase}/${product.id}`} className="group block [perspective:1000px]">
+        <div className="grid transition-transform duration-500 ease-out [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+          <div className={`col-start-1 row-start-1 overflow-hidden [backface-visibility:hidden] ${cardShape}`}>
             {imageBlock}
             {detailsBlock}
           </div>
-          <div className="absolute inset-0 bg-gl-brand rounded-lg p-3 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div className="col-start-1 row-start-1 bg-gl-brand rounded-xl p-3 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <div>
-              <div className="text-[12px] font-semibold text-white leading-snug line-clamp-3 mb-2">
+              <div className="text-[13px] font-semibold text-white leading-snug line-clamp-3 mb-2">
                 {product.name}
               </div>
               {product.rating != null ? (
                 <div className="flex items-center gap-1 mb-1.5">
-                  <IconStarFilled size={10} className="text-white" />
+                  <IconStarFilled size={11} className="text-white" />
                   <span className="text-xs text-white/85">
                     {product.rating.toFixed(1)}
                     {product.reviewCount ? ` (${product.reviewCount})` : ""}
                   </span>
                 </div>
               ) : null}
-              <div className="text-[15px] font-bold text-white">GHS {product.priceGHS}</div>
+              <div className="text-base font-bold text-white">GHS {product.priceGHS}</div>
               {product.originalPriceGHS ? (
-                <div className="text-xs text-white/70 line-through">
-                  GHS {product.originalPriceGHS}
-                </div>
+                <div className="text-xs text-white/70 line-through">GHS {product.originalPriceGHS}</div>
               ) : null}
             </div>
             <button
               onClick={handleQuickAdd}
-              className="w-full bg-white text-gl-brand text-xs font-semibold py-2 rounded-md transition-transform duration-150 ease-out active:scale-95 flex items-center justify-center gap-1.5"
+              className="w-full bg-white text-gl-brand text-xs font-semibold py-2.5 rounded-md transition-transform duration-150 ease-out active:scale-95 flex items-center justify-center gap-1.5"
             >
-              <IconShoppingCartPlus size={13} />
+              <IconShoppingCartPlus size={14} />
               Add to cart
             </button>
           </div>
@@ -224,11 +252,10 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
   return (
     <Link
       href={`${linkBase}/${product.id}`}
-      className="group bg-white rounded-lg overflow-hidden border border-gl-border relative block transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] active:translate-y-0"
+      className={`group overflow-hidden relative block transition-transform duration-200 ease-out active:scale-[0.98] ${cardShape}`}
     >
       {imageBlock}
       {detailsBlock}
     </Link>
   );
 }
-

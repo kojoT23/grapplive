@@ -1146,6 +1146,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7f: sign-in and code screens laid out like the big shopping apps (logo, big heading, big field and button).
 - ✅ 7g: the sign-in page rebuilt piece by piece after the reference shop app (language chip, close, OTP/Password switch, Remember Me, Sign up link, support line).
 - ✅ 7h: Feed v1 on Discover: scheduled lives, 24-hour drops and links to sellers' own posts, all without hosting video.
+- ✅ 7i: even, lighter product cards (fixed rows so every card in a row is the same height, square photo for sellers, taller photo and a thin border for GrappStore).
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1287,6 +1288,8 @@ page (`tiktok.com/@handle/live` is untested, and Instagram and Facebook have no 
 "Live now" tiles on the home screen are still the sample placeholders from phase 2 and are not yet fed by this. Checked in a browser at
 360px wide: seller posts a drop and a link (bad links refused, a fourth product refused), buyer sees live now, going live, drop and link
 cards, the calendar file downloads, a heart survives a reload, and Following shows the empty message.
+
+*Phase 7i notes (product cards).* The cards were uneven because the rating row and the old-price row only appeared on some products, so a discounted card was taller than a plain one, and they felt heavy (a border and a lift on every card, a solid orange cart button, five accents on a card about 170px wide). Now each card has fixed rows (name two lines, a seller-and-rating line, price, and a reserved old-price row), so cards in a row always match (measured at 360px: all cards in a grid 298px tall on Categories, 339px on GrappStore). **Two families kept:** GRAPPlive sellers' cards have a square photo, no border and a soft tinted cart button; GrappStore cards have a taller 4:5 photo, a thin border, the solid orange cart button and a "GrappStore official" line. The price is the one brand-coloured item; the placeholder is a soft tint with the woven texture instead of an animated grey block; the heart and cart buttons are 36px; the hover lift is gone and the GrappStore flip now takes its height from the front face. *Not done:* "Top seller" still shows on every sample product because the sample data marks them all that way (it should come from the shop health score once there is real data); the small horizontal cards at the top of GrappStore are a different component and were not changed; a product with no photo yet still shows the placeholder.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
