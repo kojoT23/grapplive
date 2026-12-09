@@ -148,4 +148,46 @@ describe("useCatalogStore", () => {
       expect(useCatalogStore.getState().products.some((p) => p.id === id)).toBe(false);
     });
   });
+
+  describe("subcategory (ROADMAP.md §16 phase 7m)", () => {
+    it("keeps a sub-category that belongs to the product's category", () => {
+      const id = useCatalogStore
+        .getState()
+        .addProduct(baseInput({ category: "phones", subcategory: "earbuds" }));
+      const product = useCatalogStore.getState().products.find((p) => p.id === id);
+      expect(product?.subcategory).toBe("earbuds");
+    });
+
+    it("drops a sub-category from a different category or one that doesn't exist", () => {
+      const a = useCatalogStore
+        .getState()
+        .addProduct(baseInput({ category: "beauty", subcategory: "earbuds" }));
+      const b = useCatalogStore
+        .getState()
+        .addProduct(baseInput({ category: "beauty", subcategory: "nope" }));
+      const products = useCatalogStore.getState().products;
+      expect(products.find((p) => p.id === a)?.subcategory).toBeUndefined();
+      expect(products.find((p) => p.id === b)?.subcategory).toBeUndefined();
+    });
+
+    it("on update, clears the old sub-category when the category changes without a new one", () => {
+      const id = useCatalogStore
+        .getState()
+        .addProduct(baseInput({ category: "phones", subcategory: "earbuds" }));
+      useCatalogStore.getState().updateProduct(id, baseInput({ category: "beauty" }));
+      const product = useCatalogStore.getState().products.find((p) => p.id === id);
+      expect(product?.category).toBe("beauty");
+      expect(product?.subcategory).toBeUndefined();
+    });
+
+    it("on update, can set a sub-category and then clear it", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ category: "beauty" }));
+      useCatalogStore
+        .getState()
+        .updateProduct(id, baseInput({ category: "beauty", subcategory: "skincare" }));
+      expect(useCatalogStore.getState().products.find((p) => p.id === id)?.subcategory).toBe("skincare");
+      useCatalogStore.getState().updateProduct(id, baseInput({ category: "beauty" }));
+      expect(useCatalogStore.getState().products.find((p) => p.id === id)?.subcategory).toBeUndefined();
+    });
+  });
 });

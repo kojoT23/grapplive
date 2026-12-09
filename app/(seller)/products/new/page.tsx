@@ -7,6 +7,7 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { ProductImageUploader } from "@/components/ui/ProductImageUploader";
+import { CategoryFields } from "@/components/seller/CategoryFields";
 import type { ProductCategory, ProductStatus } from "@/lib/mock-data/catalog";
 
 // No "out_of_stock" option here on purpose — it's not a manual choice,
@@ -19,18 +20,6 @@ const statusOptions: { value: ProductStatus; label: string }[] = [
   { value: "paused", label: "Paused" },
 ];
 
-const categoryOptions: { value: ProductCategory; label: string }[] = [
-  { value: "fashion", label: "Fashion" },
-  { value: "phones", label: "Phones" },
-  { value: "home", label: "Home" },
-  { value: "beauty", label: "Beauty" },
-  { value: "women", label: "Women" },
-  { value: "men", label: "Men" },
-  { value: "children", label: "Children" },
-  { value: "accessories", label: "Accessories" },
-  { value: "electronics", label: "Electronics" },
-];
-
 export default function NewProductPage() {
   const { isChecking } = useRequireAuth("sell");
   const router = useRouter();
@@ -41,6 +30,7 @@ export default function NewProductPage() {
   const [stock, setStock] = useState("");
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [category, setCategory] = useState<ProductCategory>("fashion");
+  const [subcategory, setSubcategory] = useState("");
   const [scheduledDelivery, setScheduledDelivery] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -64,6 +54,7 @@ export default function NewProductPage() {
       stockCount: Number(stock),
       status,
       category,
+      subcategory: subcategory || undefined,
       scheduledDelivery: scheduledDelivery || undefined,
       images: images.length > 0 ? images : undefined,
     });
@@ -134,20 +125,14 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      <label className="block mb-6">
-        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Category</span>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as ProductCategory)}
-          className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[12px] text-gl-text outline-none bg-white"
-        >
-          {categoryOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CategoryFields
+        category={category}
+        subcategory={subcategory}
+        onChange={(nextCategory, nextSub) => {
+          setCategory(nextCategory);
+          setSubcategory(nextSub);
+        }}
+      />
 
       <ScheduledDeliveryToggle value={scheduledDelivery} onChange={setScheduledDelivery} />
 

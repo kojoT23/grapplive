@@ -7,6 +7,7 @@ import {
   type ProductCategory,
   type ProductStatus,
 } from "@/lib/mock-data/catalog";
+import { getSubCategory } from "@/lib/mock-data/categoryTree";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { getCurrentSellerIdSync, useSellerIdentityStore, DEMO_SELLER_ID } from "@/lib/store/useSellerIdentityStore";
 import { isOnSale, saleEndsAtFrom, saleProblem, salePrice } from "@/lib/seller/storeTools";
@@ -36,6 +37,7 @@ export type NewCatalogProductInput = {
   stockCount: number;
   status: ProductStatus;
   category: ProductCategory;
+  subcategory?: string;
   scheduledDelivery?: boolean;
   isResellerItem?: boolean;
   resellerMarkupGHS?: number;
@@ -65,6 +67,13 @@ type CatalogState = {
   endSale: (productId: string) => void;
   expireSales: (now: number) => void;
 };
+
+// ROADMAP.md §16 phase 7m: a sub-category only counts if it really sits under the product's
+// main category. Checked on every write (add and update), whichever form or future API sent
+// it, so a product can never end up under a tile that doesn't belong to its category.
+function normalizeSubcategory(category: ProductCategory, subcategory?: string): string | undefined {
+  return subcategory && getSubCategory(category, subcategory) ? subcategory : undefined;
+}
 
 const productCounter = 100;
 
@@ -155,6 +164,7 @@ export const useCatalogStore = create<CatalogState>()(
           id,
           ...sellerTemplate(),
           ...input,
+          subcategory: normalizeSubcategory(input.category, input.subcategory),
           status: normalizeStatus(input.status, input.stockCount),
         };
         set((state) => ({ products: [newProduct, ...state.products] }));
@@ -174,6 +184,7 @@ export const useCatalogStore = create<CatalogState>()(
                   ...(p.saleEndsAt !== undefined
                     ? { priceGHS: p.priceGHS, originalPriceGHS: p.originalPriceGHS, discountPercent: p.discountPercent, salePrevious: p.salePrevious }
                     : {}),
+                  subcategory: normalizeSubcategory(input.category, input.subcategory),
                   status: normalizeStatus(input.status, input.stockCount),
                 }
               : p

@@ -12,6 +12,7 @@ import { useNow } from "@/lib/hooks/useNow";
 import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { ProductImageUploader } from "@/components/ui/ProductImageUploader";
+import { CategoryFields } from "@/components/seller/CategoryFields";
 import type { ProductCategory, ProductStatus } from "@/lib/mock-data/catalog";
 
 // "Out of stock" is included here only so an already-out_of_stock
@@ -25,18 +26,6 @@ const statusOptions: { value: ProductStatus; label: string }[] = [
   { value: "draft", label: "Draft" },
   { value: "out_of_stock", label: "Out of stock" },
   { value: "paused", label: "Paused" },
-];
-
-const categoryOptions: { value: ProductCategory; label: string }[] = [
-  { value: "fashion", label: "Fashion" },
-  { value: "phones", label: "Phones" },
-  { value: "home", label: "Home" },
-  { value: "beauty", label: "Beauty" },
-  { value: "women", label: "Women" },
-  { value: "men", label: "Men" },
-  { value: "children", label: "Children" },
-  { value: "accessories", label: "Accessories" },
-  { value: "electronics", label: "Electronics" },
 ];
 
 export default function EditProductPage() {
@@ -55,6 +44,7 @@ export default function EditProductPage() {
   const [stock, setStock] = useState("");
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [category, setCategory] = useState<ProductCategory>("fashion");
+  const [subcategory, setSubcategory] = useState("");
   const [scheduledDelivery, setScheduledDelivery] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -73,6 +63,7 @@ export default function EditProductPage() {
       setStock(String(product.stockCount ?? 0));
       setStatus(product.status);
       setCategory(product.category);
+      setSubcategory(product.subcategory ?? "");
       setScheduledDelivery(product.scheduledDelivery ?? false);
       setImages(product.images ?? []);
     }
@@ -108,6 +99,7 @@ export default function EditProductPage() {
       stockCount: Number(stock),
       status,
       category,
+      subcategory: subcategory || undefined,
       scheduledDelivery: scheduledDelivery || undefined,
       images: images.length > 0 ? images : undefined,
       isResellerItem: product.isResellerItem,
@@ -204,20 +196,14 @@ export default function EditProductPage() {
         </div>
       </div>
 
-      <label className="block mb-6">
-        <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Category</span>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as ProductCategory)}
-          className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[12px] text-gl-text outline-none bg-white"
-        >
-          {categoryOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CategoryFields
+        category={category}
+        subcategory={subcategory}
+        onChange={(nextCategory, nextSub) => {
+          setCategory(nextCategory);
+          setSubcategory(nextSub);
+        }}
+      />
 
       <ScheduledDeliveryToggle value={scheduledDelivery} onChange={setScheduledDelivery} />
 
