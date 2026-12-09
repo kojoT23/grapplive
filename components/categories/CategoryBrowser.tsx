@@ -15,7 +15,7 @@ import {
   IconToolsKitchen2,
   type Icon,
 } from "@tabler/icons-react";
-import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
+import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import {
   categoryTree,
   FEATURED_ID,
@@ -23,7 +23,7 @@ import {
   getFeaturedEntries,
   type CategoryEntry,
 } from "@/lib/mock-data/categoryTree";
-import { catalogProducts, type ProductCategory } from "@/lib/mock-data/catalog";
+import type { ProductCategory } from "@/lib/mock-data/catalog";
 
 // Categories page body (ROADMAP.md §16 phase 7k): a rail of main categories on the left, the
 // picked one's sub-categories as round tiles on the right, then its products underneath.
@@ -75,13 +75,6 @@ export function CategoryBrowser() {
 
   const entries = useMemo(
     () => (activeId === FEATURED_ID ? getFeaturedEntries() : getEntriesFor(activeId)),
-    [activeId],
-  );
-  const products = useMemo(
-    () =>
-      activeId === FEATURED_ID
-        ? catalogProducts
-        : catalogProducts.filter((p) => p.category === activeId),
     [activeId],
   );
   const activeLabel =
@@ -163,17 +156,10 @@ export function CategoryBrowser() {
         <h2 className="px-3 pb-2 text-[14px] font-semibold text-gl-text">
           {activeId === FEATURED_ID ? "Trending items" : `${activeLabel} items`}
         </h2>
-        {products.length === 0 ? (
-          <p className="px-3 py-6 text-center text-xs text-gl-text-secondary">
-            No products in this category yet.
-          </p>
-        ) : (
-          <PagedProductGrid
-            key={activeId}
-            products={products}
-            gridClassName="grid grid-cols-2 gap-2 px-2"
-          />
-        )}
+        <LiveProductGrid
+          category={activeId === FEATURED_ID ? undefined : activeId}
+          gridClassName="grid grid-cols-2 gap-2 px-2"
+        />
       </div>
     </div>
   );

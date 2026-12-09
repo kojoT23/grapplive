@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
-import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
-import { getProductsByCategory, getProductsBySubcategory } from "@/lib/mock-data/catalog";
+import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import { getMainCategory, getSubCategory } from "@/lib/mock-data/categoryTree";
 
 function capitalize(str: string) {
@@ -24,9 +23,6 @@ export default async function CategoryPage({
   const subCategory = subSlug ? getSubCategory(slug, subSlug) : undefined;
 
   const mainLabel = getMainCategory(slug)?.label ?? capitalize(slug);
-  const products = subCategory
-    ? getProductsBySubcategory(slug, subCategory.slug)
-    : getProductsByCategory(slug);
 
   return (
     <div className="pb-6">
@@ -54,13 +50,7 @@ export default async function CategoryPage({
         </div>
       ) : null}
 
-      {products.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">
-          No products in this category yet.
-        </div>
-      ) : (
-        <PagedProductGrid products={products} />
-      )}
+      <LiveProductGrid category={slug} subcategory={subCategory?.slug} />
     </div>
   );
 }

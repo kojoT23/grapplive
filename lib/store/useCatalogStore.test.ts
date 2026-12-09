@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useCatalogStore, type NewCatalogProductInput } from "./useCatalogStore";
+import { useCatalogStore, migrateCatalogState, type NewCatalogProductInput } from "./useCatalogStore";
 import { useAppStore } from "./useAppStore";
 import { useSellerIdentityStore, DEMO_SELLER_ID } from "./useSellerIdentityStore";
 import { catalogProducts } from "@/lib/mock-data/catalog";
@@ -188,6 +188,32 @@ describe("useCatalogStore", () => {
       expect(useCatalogStore.getState().products.find((p) => p.id === id)?.subcategory).toBe("skincare");
       useCatalogStore.getState().updateProduct(id, baseInput({ category: "beauty" }));
       expect(useCatalogStore.getState().products.find((p) => p.id === id)?.subcategory).toBeUndefined();
+    });
+  });
+
+  describe("migrateCatalogState (phase 7n)", () => {
+    it("fills a missing sub-category on a saved sample product", () => {
+      const saved = { products: [{ ...catalogProducts[0], subcategory: undefined }] };
+      const out = migrateCatalogState(saved, 0) as { products: { subcategory?: string }[] };
+      expect(out.products[0].subcategory).toBe(catalogProducts[0].subcategory);
+    });
+
+    it("leaves a sub-category the seller already set, and products that aren't samples", () => {
+      const saved = {
+        products: [
+          { ...catalogProducts[0], subcategory: "dresses" },
+          { ...catalogProducts[1], id: "p150", subcategory: undefined },
+        ],
+      };
+      const out = migrateCatalogState(saved, 0) as { products: { id: string; subcategory?: string }[] };
+      expect(out.products[0].subcategory).toBe("dresses");
+      expect(out.products[1].subcategory).toBeUndefined();
+    });
+
+    it("does nothing when already at version 1 or when there is nothing saved", () => {
+      const saved = { products: [{ ...catalogProducts[0], subcategory: undefined }] };
+      expect(migrateCatalogState(saved, 1)).toBe(saved);
+      expect(migrateCatalogState(null, 0)).toBeNull();
     });
   });
 });

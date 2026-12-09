@@ -75,6 +75,25 @@ function normalizeSubcategory(category: ProductCategory, subcategory?: string): 
   return subcategory && getSubCategory(category, subcategory) ? subcategory : undefined;
 }
 
+// ROADMAP.md §16 phase 7n: the store is saved in the browser and, once saved, replaces the
+// built-in sample products. Samples saved before phase 7l have no `subcategory`, so their
+// Categories tiles would stay empty forever. Version 1 fills it in from the built-in samples,
+// matched by id, and only where it is missing (a seller's own edit is never overwritten).
+export function migrateCatalogState(persisted: unknown, fromVersion: number): unknown {
+  const state = persisted as { products?: CatalogProduct[] } | null;
+  if (fromVersion >= 1 || !state || !Array.isArray(state.products)) return persisted;
+  const samples = new Map(catalogProducts.map((p) => [p.id, p]));
+  return {
+    ...state,
+    products: state.products.map((p) => {
+      const sample = samples.get(p.id);
+      return p.subcategory === undefined && sample?.subcategory
+        ? { ...p, subcategory: sample.subcategory }
+        : p;
+    }),
+  };
+}
+
 const productCounter = 100;
 
 function nextProductId(existing: CatalogProduct[]): string {
@@ -238,6 +257,8 @@ export const useCatalogStore = create<CatalogState>()(
     }),
     {
       name: "grapplive-catalog",
+      version: 1,
+      migrate: (persisted, version) => migrateCatalogState(persisted, version) as CatalogState,
       storage: safeJSONStorage,
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

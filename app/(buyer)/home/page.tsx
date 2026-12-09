@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
-import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
+import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
 import { spotlightSellers, liveSessions } from "@/lib/mock-data/home";
-import { catalogProducts } from "@/lib/mock-data/catalog";
 import { SellerRing } from "@/components/feed/SellerRing";
 import { HomeHeader } from "./HomeHeader";
 import { HomeActiveOrder } from "./HomeActiveOrder";
@@ -111,7 +110,7 @@ export default function HomePage() {
       </div>
 
       <div className="pb-3">
-        <PagedProductGrid products={catalogProducts} />
+        <LiveProductGrid emptyText="No products yet." />
       </div>
 
       <TabBar tabs={buyerTabs} activeHref="/home" />
