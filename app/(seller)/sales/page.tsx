@@ -12,7 +12,7 @@ import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useNow } from "@/lib/hooks/useNow";
 import { useLiveDaySummary } from "@/lib/hooks/useDaySummary";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
-import { defaultOpeningFloat, ghs, isStaleDay, openDayOf } from "@/lib/sales/rules";
+import { defaultOpeningFloat, ghs, isStaleDay, lastCountedGHS, openDayOf, openingDifference } from "@/lib/sales/rules";
 import type { SaleEntry } from "@/lib/sales/types";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
@@ -30,6 +30,12 @@ function StartDayCard({ sellerId }: { sellerId: string }) {
   const startDay = useSalesBookStore((s) => s.startDay);
   const [float, setFloat] = useState(() => String(defaultOpeningFloat(useSalesBookStore.getState().days, sellerId)));
   const [error, setError] = useState("");
+  const days = useSalesBookStore((s) => s.days);
+
+  // A note, not a block: the till can honestly differ from the last count (a deposit, change put in).
+  const lastCounted = lastCountedGHS(days, sellerId);
+  const entered = float.trim() === "" ? NaN : Number(float);
+  const difference = Number.isFinite(entered) ? openingDifference(entered, lastCounted) : undefined;
 
   const start = () => {
     const value = float.trim() === "" ? NaN : Number(float);
@@ -54,6 +60,11 @@ function StartDayCard({ sellerId }: { sellerId: string }) {
         }}
         className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-gl-text outline-none mb-2 focus:border-gl-brand"
       />
+      {difference !== undefined && difference !== 0 && lastCounted !== undefined && (
+        <p className="text-xs text-gl-text-secondary mb-2" role="status">
+          Your last close counted {ghs(lastCounted)}. You are starting with {ghs(Math.abs(difference))} {difference > 0 ? "more" : "less"}. That is fine if you added or took out cash; it will show in today&apos;s report.
+        </p>
+      )}
       {error && (
         <p className="text-xs text-gl-red mb-2" role="alert">
           {error}

@@ -1102,8 +1102,8 @@ such as notifications aren't locked for attendants. No "on credit" sales, no lin
 Customers list, no receipts. Cash is counted as one total (no notes and coins) and the
 attendant sees the expected cash before counting. A sale's time can't be set on screen
 (the field exists for entries written later). A quick item's stock can't be turned off
-once counted. A correction needs a day to be open. Handles, link previews and source tags
-(6b) are next.
+once counted. A correction needs a day to be open. (Handles, link previews and source tags
+were built next, as 6b.)
 
 *Phase 6b notes (shop links).* Built: a **shop handle** on the seller record (`handle`,
 plus `handleHistory`): unique, 3 to 30 lowercase letters, numbers and hyphens, with
@@ -1152,6 +1152,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7l: Sub-category tiles now filter: products can carry a `subcategory`, and a tile opens `/category/<main>?sub=<slug>` showing just that sub-category.
 - ✅ 7m: Sellers pick a sub-category when they add or edit a product, so real listings appear under the Categories tiles.
 - ✅ 7n: Buyer pages now show seller-added products: Home, Categories and the category page read the live product store (live products only); saved sample products get their sub-category filled in.
+- ✅ 7o: Sales book: a note when the cash a day starts with differs from what the last close counted, on the start card and in the day's report.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1305,6 +1306,8 @@ cards, the calendar file downloads, a heart survives a reload, and Following sho
 *Phase 7m notes (sub-category picker).* The add-product and edit-product forms had the same category dropdown pasted twice; both now use one `CategoryFields` component: the main category, then a sub-category dropdown filled from `lib/mock-data/categoryTree.ts` (so the seller sees the same list the buyer's Categories page uses), with "Not set" allowed. Changing the main category clears the sub-category. The category labels in the form now match the buyer page ("Kids" not "Children", "Phones & Gadgets", "Home & Kitchen", "Beauty & Care"). `useCatalogStore` checks on every add and update that the sub-category really sits under the product's category and drops it if not, so a product can't end up under the wrong tile whichever form or future API wrote it (4 new tests). *Not done:* products a seller made before this keep no sub-category until edited; the sub-category is optional, so a product left on "Not set" shows under its main category only; Go Live and the GrappStore product form were not touched.
 
 *Phase 7n notes (make seller products show).* Two bugs made 7l and 7m look broken. (1) Home, Categories and `/category/[slug]` read the built-in sample products (`catalogProducts`), not `useCatalogStore`, where a seller's add and edit are saved, so a product a seller added never appeared there (only the seller's own profile page read the store). New `components/ui/LiveProductGrid.tsx` reads the store and shows live products only (drafts, paused and out-of-stock stay with the seller), filtered by category and sub-category; it shows the built-in samples until the store has loaded, so there is no empty flash. Home, the Categories right pane and the category page use it. (2) The store is saved in the browser and, once saved, replaces the built-in samples, so anyone who had opened the app before 7l kept samples with no sub-category and every tile stayed empty. The store is now version 1 with `migrateCatalogState`, which fills in the sub-category on saved sample products by id (never over a seller's own value; 3 tests). **A new product starts as Draft:** set it to Live or buyers will not see it. *Not done:* Search, Discover and the seller profile's own count still read what they read before; out-of-stock products are hidden from these lists (they were shown before only because the samples were never out of stock); the GrappStore side is unchanged.
+
+*Phase 7o notes (sales book, opening cash).* The one sales-book extra kept after the 6a review. When a day starts, the card compares the cash entered with what the last close counted and, if they differ, says so in plain words ("Your last close counted GHS 95. You are starting with GHS 25 more."). It is a note, not a block: cash can honestly change overnight (a deposit, change put in). The day remembers the last close's count (`lastCountedGHS`, copied when it opens) and its summary carries `openingDifferenceGHS`, so the day's report and the closed-day report show "GHS 25 more than the last close counted" under the opening cash; a day that matches, a first-ever day, and days opened before this show nothing. Old closed days are untouched (they never had the figure). Rules in `lib/sales/rules.ts` (`lastCountedGHS`, `openingDifference`), 6 new tests. *Still deferred, as agreed:* credit sales, linking sales to the Customers list, receipts. Also fixed the stale line in the 6a notes that said 6b was next.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,

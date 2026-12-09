@@ -39,6 +39,11 @@ export function DaySummaryView({ summary }: { summary: DaySummary }) {
 
       <section className="border border-gl-border rounded-lg p-3" aria-label="Cash">
         <Row label="Cash at the start of the day" value={ghs(summary.openingFloatGHS)} />
+        {summary.openingDifferenceGHS !== undefined && summary.openingDifferenceGHS !== 0 && (
+          <p className="text-xs text-gl-text-secondary mb-1">
+            {ghs(Math.abs(summary.openingDifferenceGHS))} {summary.openingDifferenceGHS > 0 ? "more" : "less"} than the last close counted.
+          </p>
+        )}
         <Row label="Cash sales" value={ghs(summary.cashSalesGHS)} />
         {summary.cashHandedBackGHS > 0 && <Row label="Cash handed back (corrections)" value={`-${ghs(summary.cashHandedBackGHS)}`} />}
         <Row label="Cash you should have" value={ghs(summary.expectedCashGHS)} strong />

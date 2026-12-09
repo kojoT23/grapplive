@@ -13,6 +13,7 @@ import {
   canShop,
   countedProblem,
   defaultOpeningFloat,
+  lastCountedGHS,
   itemKeyFor,
   lineProblem,
   linesTotal,
@@ -120,7 +121,15 @@ export const useSalesBookStore = create<SalesState>()(
         if (openDayOf(get().days, sellerId)) return { ok: false, error: "day_already_open" };
         const float = openingFloatGHS ?? defaultOpeningFloat(get().days, sellerId);
         if (countedProblem(float)) return { ok: false, error: "invalid" };
-        const day: SalesDay = { id: newId("day"), sellerId, openedAt: Date.now(), openedBy: by, openingFloatGHS: float };
+        const lastCounted = lastCountedGHS(get().days, sellerId);
+        const day: SalesDay = {
+          id: newId("day"),
+          sellerId,
+          openedAt: Date.now(),
+          openedBy: by,
+          openingFloatGHS: float,
+          ...(lastCounted !== undefined ? { lastCountedGHS: lastCounted } : {}),
+        };
         set((s) => ({ days: [...s.days, day] }));
         return { ok: true, id: day.id };
       },

@@ -7,6 +7,8 @@ import {
   correctionsToDay,
   countedProblem,
   defaultOpeningFloat,
+  lastCountedGHS,
+  openingDifference,
   actorLabel,
   hashPin,
   isCorrected,
@@ -304,5 +306,27 @@ describe("corrections", () => {
     const later = correctionsToDay(closedDay, [old, fix, repl, sale({ id: "unrelated" })]);
     expect(later.entries.map((e) => e.id).sort()).toEqual(["fix", "repl"]);
     expect(later.netGHS).toBe(-5);
+  });
+});
+
+describe("opening cash against the last close (phase 7o)", () => {
+  const mk = (id: string, at: number, counted: number, sellerId = "s1") =>
+    day({ id, sellerId, closed: { at, by: OWNER, countedGHS: counted, expectedCashGHS: counted, differenceGHS: 0, summary: summary([]) } });
+  it("knows the last close's count, and that a new seller has none", () => {
+    expect(lastCountedGHS([], "s1")).toBeUndefined();
+    expect(lastCountedGHS([mk("a", 10, 80), mk("b", 20, 95), mk("x", 30, 500, "s2")], "s1")).toBe(95);
+  });
+  it("is more, less or exactly the same, to the pesewa", () => {
+    expect(openingDifference(120, 95)).toBe(25);
+    expect(openingDifference(90, 95)).toBe(-5);
+    expect(openingDifference(95, 95)).toBe(0);
+    expect(openingDifference(0.3, 0.1)).toBe(0.2);
+  });
+  it("is undefined when there was no last close to compare with", () => {
+    expect(openingDifference(100, undefined)).toBeUndefined();
+  });
+  it("shows in the day's summary only when there is something to compare", () => {
+    expect(summary([], { d: day({ openingFloatGHS: 120, lastCountedGHS: 95 }) }).openingDifferenceGHS).toBe(25);
+    expect(summary([], { d: day({ openingFloatGHS: 120 }) }).openingDifferenceGHS).toBeUndefined();
   });
 });

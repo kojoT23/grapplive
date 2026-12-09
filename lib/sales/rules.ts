@@ -128,8 +128,18 @@ export function windowStart(day: SalesDay, days: SalesDay[]): number {
 export const closedDays = (days: SalesDay[], sellerId: string): SalesDay[] =>
   days.filter((d) => d.sellerId === sellerId && d.closed).sort((a, b) => (b.closed?.at ?? 0) - (a.closed?.at ?? 0));
 
+// What the last close counted, or undefined for a seller who has never closed a day.
+export const lastCountedGHS = (days: SalesDay[], sellerId: string): number | undefined => closedDays(days, sellerId)[0]?.closed?.countedGHS;
+
 // The next day starts with the cash counted at the last close.
-export const defaultOpeningFloat = (days: SalesDay[], sellerId: string): number => closedDays(days, sellerId)[0]?.closed?.countedGHS ?? 0;
+export const defaultOpeningFloat = (days: SalesDay[], sellerId: string): number => lastCountedGHS(days, sellerId) ?? 0;
+
+// How the cash a day starts with compares to what the last close counted (phase 7o): positive
+// means more in the till than was left, negative less. Undefined when there is no last close to
+// compare with, and 0 when it matches. A difference is a note, not a block: cash can honestly
+// change overnight (a deposit, change put in).
+export const openingDifference = (openingFloatGHS: number, lastCounted: number | undefined): number | undefined =>
+  lastCounted === undefined ? undefined : round2(openingFloatGHS - lastCounted);
 
 // ---- corrections ----
 
@@ -232,6 +242,9 @@ export function buildDaySummary(input: {
     correctionsGHS,
     correctionsCount: fixes.length,
     openingFloatGHS: day.openingFloatGHS,
+    ...(openingDifference(day.openingFloatGHS, day.lastCountedGHS) !== undefined
+      ? { openingDifferenceGHS: openingDifference(day.openingFloatGHS, day.lastCountedGHS) }
+      : {}),
     cashSalesGHS,
     cashHandedBackGHS,
     expectedCashGHS: round2(day.openingFloatGHS + cashSalesGHS - cashHandedBackGHS),

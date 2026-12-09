@@ -74,6 +74,7 @@ export type DaySummary = {
   correctionsGHS: number; // corrections to earlier days made today (net)
   correctionsCount: number;
   openingFloatGHS: number;
+  openingDifferenceGHS?: number; // opening cash minus what the last close counted; missing when there was no last close
   cashSalesGHS: number;
   cashHandedBackGHS: number;
   expectedCashGHS: number; // float + cash sales - cash handed back
@@ -96,6 +97,10 @@ export type SalesDay = {
   openedAt: number;
   openedBy: ShopActor;
   openingFloatGHS: number;
+  // What the last close counted, copied onto the day when it opened (phase 7o), so the report can
+  // say whether the till started with more or less. Missing on the very first day, and on days
+  // opened before this existed.
+  lastCountedGHS?: number;
   closed?: DayClose;
 };
 

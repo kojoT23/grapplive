@@ -455,3 +455,21 @@ describe("syncing later", () => {
     expect(entry(b).sync).toBe("pending");
   });
 });
+
+describe("opening cash against the last close (phase 7o)", () => {
+  it("records what the last close counted on the next day", () => {
+    openDay(100);
+    expect(book().days[0].lastCountedGHS).toBeUndefined();
+    book().closeDay({ countedGHS: 100 });
+    openDay(130);
+    const next = book().days[1];
+    expect(next.lastCountedGHS).toBe(100);
+    expect(next.openingFloatGHS).toBe(130);
+  });
+  it("records a difference of zero when the till starts where the last close left it", () => {
+    openDay(100);
+    book().closeDay({ countedGHS: 100 });
+    book().startDay();
+    expect(book().days[1].openingFloatGHS).toBe(book().days[1].lastCountedGHS);
+  });
+});
