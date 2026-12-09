@@ -58,6 +58,9 @@ export type CatalogProduct = {
   sellerReplyTime: string;
   origin: ProductOrigin;
   category: ProductCategory;
+  // Sub-category slug from lib/mock-data/categoryTree.ts (ROADMAP.md §16 phase 7l). Optional:
+  // a product without one still shows under its main category, just not under a sub-category.
+  subcategory?: string;
   sellerSocials: SellerSocials;
   verifiedTier: VerifiedTier | null;
   sourceType: ProductSourceType;
@@ -103,6 +106,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~10 min",
     origin: "third_party_seller",
     category: "fashion",
+    subcategory: "traditional-wear",
     sellerSocials: {
       whatsappNumber: "233241234567",
       signalNumber: "233241234567",
@@ -146,6 +150,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~10 min",
     origin: "third_party_seller",
     category: "fashion",
+    subcategory: "traditional-wear",
     sellerSocials: {
       whatsappNumber: "233241234567",
       signalNumber: "233241234567",
@@ -186,6 +191,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~10 min",
     origin: "third_party_seller",
     category: "fashion",
+    subcategory: "traditional-wear",
     sellerSocials: {
       whatsappNumber: "233241234567",
       signalNumber: "233241234567",
@@ -226,6 +232,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~10 min",
     origin: "third_party_seller",
     category: "fashion",
+    subcategory: "headwraps",
     sellerSocials: {
       whatsappNumber: "233241234567",
       signalNumber: "233241234567",
@@ -266,6 +273,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~25 min",
     origin: "third_party_seller",
     category: "phones",
+    subcategory: "earbuds",
     sellerSocials: {
       whatsappNumber: "233201234567",
       signalNumber: "233201234567",
@@ -308,6 +316,7 @@ export const catalogProducts: CatalogProduct[] = [
     sellerReplyTime: "~15 min",
     origin: "verified_producer",
     category: "beauty",
+    subcategory: "skincare",
     sellerSocials: {
       whatsappNumber: "233271234567",
     },
@@ -341,5 +350,9 @@ export function getGrappVerifiedProducts(): CatalogProduct[] {
 
 export function getProductsByCategory(category: string): CatalogProduct[] {
   return catalogProducts.filter((p) => p.category === category);
+}
+
+export function getProductsBySubcategory(category: string, subcategory: string): CatalogProduct[] {
+  return catalogProducts.filter((p) => p.category === category && p.subcategory === subcategory);
 }
 

@@ -48,7 +48,7 @@ function Tile({ entry }: { entry: CategoryEntry }) {
   const TileIcon = mainIcons[entry.mainId];
   return (
     <Link
-      href={`/category/${entry.mainId}`}
+      href={`/category/${entry.mainId}?sub=${entry.slug}`}
       className="relative flex flex-col items-center gap-1 rounded-lg py-1 text-center transition-transform active:scale-95"
     >
       <span className="relative w-14 h-14 rounded-full bg-gl-brand-soft-bg text-gl-brand flex items-center justify-center overflow-hidden">

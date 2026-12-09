@@ -3,8 +3,8 @@ import type { ProductCategory } from "./catalog";
 // The buyer Categories page (ROADMAP.md §16 phase 7k): a left rail of main categories and,
 // on the right, the sub-categories of the one picked. This is navigation data only — a
 // sub-category is a label that sends the buyer into its main category's product list.
-// Products carry just a main `category` today, so a sub-category cannot filter on its own
-// yet; that needs a `subcategory` field on CatalogProduct (a data-model step, not done here).
+// A product carries a main `category` and, optionally, a `subcategory` slug from this tree
+// (phase 7l); a tile opens `/category/<main>?sub=<slug>`.
 //
 // `hot` marks a sub-category worth pointing at. It is editorial for now (set by hand);
 // later it should come from real sales so it can't go stale.
@@ -74,6 +74,7 @@ export const categoryTree: MainCategory[] = [
       { slug: "traditional-wear", label: "Traditional wear" },
       { slug: "plus-size", label: "Plus size" },
       { slug: "uniforms", label: "Uniforms & workwear" },
+      { slug: "headwraps", label: "Headwraps & scarves" },
     ],
   },
   {
@@ -160,4 +161,10 @@ export function getEntriesFor(mainId: ProductCategory): CategoryEntry[] {
 
 export function getMainCategory(id: string): MainCategory | undefined {
   return categoryTree.find((m) => m.id === id);
+}
+
+// The sub-category with this slug, only if it really sits under that main category, so a
+// made-up or mismatched `?sub=` in the address is ignored instead of showing an empty page.
+export function getSubCategory(mainId: string, slug: string): SubCategory | undefined {
+  return getMainCategory(mainId)?.subs.find((s) => s.slug === slug);
 }

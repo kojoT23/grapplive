@@ -4,8 +4,9 @@ import {
   getEntriesFor,
   getFeaturedEntries,
   getMainCategory,
+  getSubCategory,
 } from "./categoryTree";
-import { getProductsByCategory } from "./catalog";
+import { catalogProducts, getProductsByCategory, getProductsBySubcategory } from "./catalog";
 
 describe("categoryTree", () => {
   it("has unique main category ids", () => {
@@ -41,5 +42,23 @@ describe("categoryTree", () => {
 
   it("returns an empty list for an unknown main category", () => {
     expect(getEntriesFor("nope" as never)).toEqual([]);
+  });
+
+  it("only uses sub-category slugs that exist under the product's own main category", () => {
+    for (const p of catalogProducts) {
+      if (p.subcategory) expect(getSubCategory(p.category, p.subcategory)).toBeDefined();
+    }
+  });
+
+  it("finds a sub-category only under its own main category", () => {
+    expect(getSubCategory("phones", "earbuds")?.label).toBe("Earbuds & headphones");
+    expect(getSubCategory("beauty", "earbuds")).toBeUndefined();
+    expect(getSubCategory("phones", "nope")).toBeUndefined();
+  });
+
+  it("filters products by main category and sub-category together", () => {
+    expect(getProductsBySubcategory("phones", "earbuds").map((p) => p.id)).toEqual(["p2"]);
+    expect(getProductsBySubcategory("phones", "skincare")).toEqual([]);
+    expect(getProductsBySubcategory("fashion", "traditional-wear").length).toBe(3);
   });
 });
