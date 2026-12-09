@@ -5,7 +5,8 @@ import { IconMapPin, IconCurrentLocation, IconX, IconCircleCheck } from "@tabler
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { serviceAreas } from "@/lib/mock-data/serviceAreas";
 
-export function HomeLocationButton() {
+// `onBrand` is for the orange header: white text, a bigger tap area, a long area name cut short.
+export function HomeLocationButton({ onBrand = false }: { onBrand?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const areaName = useLocationStore((s) => s.areaName);
   const status = useLocationStore((s) => s.status);
@@ -23,10 +24,15 @@ export function HomeLocationButton() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-1 text-xs font-semibold text-gl-text active:opacity-60 transition-opacity"
+        aria-label={`Delivery location: ${label}`}
+        className={
+          onBrand
+            ? "flex items-center gap-1 min-h-10 max-w-[96px] shrink-0 text-xs font-semibold text-white active:opacity-60 transition-opacity focus-visible:outline-white"
+            : "flex items-center gap-1 text-xs font-semibold text-gl-text active:opacity-60 transition-opacity"
+        }
       >
-        <IconMapPin size={13} />
-        {label}
+        <IconMapPin size={onBrand ? 18 : 13} className="shrink-0" />
+        <span className={onBrand ? "truncate" : ""}>{label}</span>
       </button>
 
       {isOpen && (

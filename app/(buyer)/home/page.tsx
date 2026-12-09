@@ -1,42 +1,34 @@
 import Link from "next/link";
-import { IconSearch, IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
+import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
-import { spotlightSellers, liveSessions, categories } from "@/lib/mock-data/home";
+import { spotlightSellers, liveSessions } from "@/lib/mock-data/home";
 import { catalogProducts } from "@/lib/mock-data/catalog";
 import { SellerRing } from "@/components/feed/SellerRing";
-import { HomeLocationButton } from "./HomeLocationButton";
-import { HomeNotificationBell } from "./HomeNotificationBell";
+import { HomeHeader } from "./HomeHeader";
 import { HomeActiveOrder } from "./HomeActiveOrder";
 
 export default function HomePage() {
   return (
     <div className="pb-16">
-      <div className="flex items-center gap-2 px-3 md:px-5 pt-2.5 pb-1.5">
-        <Link
-          href="/search"
-          className="flex-1 bg-gl-bg-muted rounded-lg px-2.5 py-2 flex items-center gap-1 text-[12px] text-gl-text-secondary transition-colors active:bg-gl-border"
-        >
-          <IconSearch size={14} />
-          Search GRAPPlive
-        </Link>
-        <HomeLocationButton />
-        <HomeNotificationBell />
+      <HomeHeader />
+
+      {/* The orange carries on under the header, so the header and the page read as one piece. */}
+      <div className="bg-gl-brand rounded-b-3xl px-3 md:px-5 pb-3.5 text-white">
+        <p className="text-[13px] font-semibold">Welcome back — here&apos;s what&apos;s happening</p>
+        {/* What protects a buyer, said once near the top: only Instant Confirm has
+            GRAPPlive holding the money, so that is all this claims. */}
+        <p className="mt-0.5 flex items-start gap-1 text-xs">
+          <IconShieldCheck size={14} className="shrink-0 mt-px" aria-hidden="true" />
+          With Instant Confirm, GRAPPlive holds your payment until your order is delivered.
+        </p>
       </div>
 
-      <p className="px-3 md:px-5 pb-1 pt-1 text-[12px] text-gl-text">
-        Welcome back — here&apos;s what&apos;s happening
-      </p>
+      <div className="pt-2.5">
+        <HomeActiveOrder />
+      </div>
 
-      {/* What protects a buyer, said once near the top: only Instant Confirm has
-          GRAPPlive holding the money, so that is all this claims. */}
-      <p className="px-3 md:px-5 pb-1.5 flex items-center gap-1 text-xs text-gl-text-secondary">
-        <IconShieldCheck size={13} className="text-gl-green shrink-0" aria-hidden="true" />
-        With Instant Confirm, GRAPPlive holds your payment until your order is delivered.
-      </p>
-
-      <HomeActiveOrder />
 
       <div className="h-px bg-gl-border mx-3 md:mx-5 my-2.5" />
 
@@ -116,19 +108,6 @@ export default function HomePage() {
           </div>
           <IconChevronRight size={16} className="relative text-white/80 shrink-0" aria-hidden="true" />
         </Link>
-      </div>
-
-      <div className="flex gap-3.5 md:gap-5 px-3 md:px-5 pb-2.5 overflow-x-auto">
-        {categories.map((cat) => (
-          <Link
-            key={cat}
-            href={`/category/${cat.toLowerCase()}`}
-            className="text-center text-xs text-gl-text-secondary shrink-0 transition-transform active:scale-90"
-          >
-            <div className="w-[38px] h-[38px] md:w-12 md:h-12 rounded-full mx-auto mb-1 overflow-hidden gl-shimmer" />
-            {cat}
-          </Link>
-        ))}
       </div>
 
       <div className="pb-3">

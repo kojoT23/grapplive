@@ -9,5 +9,5 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 export function HomeNotificationBell() {
   const phone = useAppStore((s) => s.phone);
   if (!phone) return null;
-  return <NotificationBell recipient={buyerRecipient(phone)} />;
+  return <NotificationBell recipient={buyerRecipient(phone)} onBrand />;
 }
