@@ -1,40 +1,29 @@
 import Link from "next/link";
+import { IconSearch } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
-import { ProductCard } from "@/components/ui/ProductCard";
+import { CategoryBrowser } from "@/components/categories/CategoryBrowser";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
-import { categories } from "@/lib/mock-data/home";
-import { catalogProducts } from "@/lib/mock-data/catalog";
 
+// Categories (ROADMAP.md §16 phase 7k). A fixed-height page: the search header stays put and
+// the two panes in CategoryBrowser scroll on their own, so the page itself does not scroll.
+// The header is 60px (same search pill as Home, phase 7j) and the tab bar 63px.
 export default function CategoriesPage() {
   return (
-    <div className="pb-16">
-      <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">
-        Categories
-      </h1>
+    <div>
+      <header className="sticky top-0 z-30 h-[60px] bg-gl-brand flex items-center px-3 md:px-5">
+        <Link
+          href="/search"
+          aria-label="Search GRAPPlive"
+          className="flex-1 min-w-0 h-10 bg-white rounded-full pl-4 pr-1 flex items-center justify-between gap-2 text-[13px] text-gl-text-secondary focus-visible:outline-white"
+        >
+          <span className="truncate">Search GRAPPlive</span>
+          <span className="w-14 h-8 rounded-full bg-gl-brand flex items-center justify-center shrink-0" aria-hidden="true">
+            <IconSearch size={18} className="text-white" />
+          </span>
+        </Link>
+      </header>
 
-      <div className="grid grid-cols-2 gap-2 px-3 md:px-5 pb-4">
-        {categories.map((cat) => (
-          <Link
-            key={cat}
-            href={`/category/${cat.toLowerCase()}`}
-            className="bg-gl-bg-muted rounded-lg p-4 text-center transition-transform active:scale-95"
-          >
-            <div className="w-10 h-10 rounded-full mx-auto mb-2 overflow-hidden gl-shimmer" />
-            <div className="text-xs font-semibold text-gl-text">{cat}</div>
-          </Link>
-        ))}
-      </div>
-
-      <div className="h-px bg-gl-border mx-3 md:mx-5 mb-3" />
-
-      <h2 className="px-3 md:px-5 pb-2 text-[12px] font-semibold text-gl-text">
-        All products
-      </h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5 pb-3">
-        {catalogProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <CategoryBrowser />
 
       <TabBar tabs={buyerTabs} activeHref="/categories" />
     </div>
