@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { backOfficeTools, promoteTools, toolsFor } from "./backOffice";
+
+const ids = (tools: { id: string }[]) => tools.map((t) => t.id);
+
+describe("back office tools", () => {
+  it("shows the owner everything", () => {
+    expect(toolsFor(backOfficeTools, "owner")).toEqual(backOfficeTools);
+    expect(toolsFor(promoteTools, "owner")).toEqual(promoteTools);
+  });
+
+  it("shows an attendant only the sales book, never reports, payouts, team, verification or holiday mode", () => {
+    expect(ids(toolsFor(backOfficeTools, "attendant"))).toEqual(["sales-book"]);
+  });
+
+  it("lets an attendant share the shop and its QR code but not post or go live", () => {
+    expect(ids(toolsFor(promoteTools, "attendant"))).toEqual(["share", "qr"]);
+  });
+
+  it("has unique ids and unique destinations in each list", () => {
+    for (const list of [backOfficeTools, promoteTools]) {
+      expect(new Set(ids(list)).size).toBe(list.length);
+      expect(new Set(list.map((t) => t.href)).size).toBe(list.length);
+    }
+  });
+
+  it("only points at pages that exist in the app", async () => {
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    for (const tool of [...backOfficeTools, ...promoteTools]) {
+      const path = tool.href.split("#")[0];
+      expect(existsSync(join(process.cwd(), "app", "(seller)", path, "page.tsx")), tool.href).toBe(true);
+    }
+  });
+});

@@ -10,6 +10,7 @@ import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { changeShopHandle, currentHandleOf, handleOwners } from "@/lib/seller/shopHandle";
 import { handleProblem, handleProblemText, handleTaken, normalizeHandle, suggestHandle, uniqueHandle } from "@/lib/seller/handle";
 import { ordersBySource, referralLabels, REFERRAL_SOURCES, shopLink, type ReferralSource } from "@/lib/seller/referral";
+import { ShopQrCard } from "@/components/seller/ShopQrCard";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { ghs } from "@/lib/sales/rules";
 
@@ -208,6 +209,8 @@ export default function ShareShopPage() {
             </p>
           )}
         </section>
+
+        {handle && !showForm && <ShopQrCard url={shopLink(origin, handle)} name={identity.name} />}
 
         {handle && (
           <section className="border border-gl-border rounded-lg p-3" aria-label="Links for each platform">
