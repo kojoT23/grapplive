@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { IconSearch, IconMessageCircle, IconShoppingCart, IconDots, IconTruckDelivery, IconShieldCheck, IconRotateClockwise, IconPackage } from "@tabler/icons-react";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { BannerCarousel } from "@/components/grappstore/BannerCarousel";
 import { DealsCountdown } from "@/components/grappstore/DealsCountdown";
 import { ShopTheLook } from "@/components/grappstore/ShopTheLook";
@@ -149,17 +150,18 @@ export default function GrappStoreHomePage() {
             <h3 className="text-[13px] font-semibold text-gl-text">Deals of the day</h3>
             <DealsCountdown />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5 pb-4">
-            {dealProducts.map((product) => (
+          <ProductMasonry
+            items={dealProducts}
+            className="px-3 md:px-5 pb-4"
+            renderItem={(product) => (
               <ProductCard
-                key={product.id}
                 product={product}
                 soldToday={soldTodayByProductId[product.id]}
                 imageSrc={productIllustrationByProductId[product.id]}
                 flipOnHover
               />
-            ))}
-          </div>
+            )}
+          />
         </RevealOnScroll>
       )}
 
@@ -173,16 +175,17 @@ export default function GrappStoreHomePage() {
       {discoverProducts.length > 0 && (
         <RevealOnScroll>
           <h3 className="px-3 md:px-5 pb-2 text-[13px] font-semibold text-gl-text">Discover &amp; shop</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5 pb-4">
-            {discoverProducts.map((product) => (
+          <ProductMasonry
+            items={discoverProducts}
+            className="px-3 md:px-5 pb-4"
+            renderItem={(product) => (
               <ProductCard
-                key={product.id}
                 product={product}
                 soldToday={soldTodayByProductId[product.id]}
                 imageSrc={productIllustrationByProductId[product.id]}
               />
-            ))}
-          </div>
+            )}
+          />
         </RevealOnScroll>
       )}
     </div>

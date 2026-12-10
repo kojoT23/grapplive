@@ -158,7 +158,7 @@ export function CategoryBrowser() {
         </h2>
         <LiveProductGrid
           category={activeId === FEATURED_ID ? undefined : activeId}
-          gridClassName="grid grid-cols-2 gap-2 px-2"
+          gridClassName="px-2"
         />
       </div>
     </div>

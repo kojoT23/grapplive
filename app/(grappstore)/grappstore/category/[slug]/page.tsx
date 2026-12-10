@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { getOfficialProductsByCategory } from "@/lib/mock-data/officialCatalog";
 import type { ProductCategory } from "@/lib/mock-data/catalog";
 
@@ -26,11 +27,7 @@ export default async function GrappStoreCategoryPage({ params }: { params: Promi
           No GrappStore products in this category yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductMasonry items={products} className="px-3 md:px-5" renderItem={(product) => <ProductCard product={product} />} />
       )}
     </div>
   );

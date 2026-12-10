@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 
@@ -39,10 +40,6 @@ export function SellerProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </div>
+    <ProductMasonry items={products} className="px-3 md:px-5" renderItem={(product) => <ProductCard product={product} />} />
   );
 }

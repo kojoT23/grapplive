@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconArrowLeft, IconShieldCheck, IconPackage, IconStar, IconInfoCircle } from "@tabler/icons-react";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { getGrappVerifiedProducts } from "@/lib/mock-data/catalog";
 
 export default function GrappVerifiedPage() {
@@ -43,11 +44,7 @@ export default function GrappVerifiedPage() {
           No GRAPP Verified products yet — check back soon.
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5 pb-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductMasonry items={products} className="px-3 md:px-5 pb-3" renderItem={(product) => <ProductCard product={product} />} />
       )}
 
       <div className="mx-3 md:mx-5 mt-2 p-3 border border-gl-border rounded-lg flex items-start gap-2">

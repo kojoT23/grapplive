@@ -15,6 +15,7 @@ import { useCartStore } from "@/lib/store/useCartStore";
 import { useGrappStoreCartStore } from "@/lib/store/useGrappStoreCartStore";
 import { useAuthGate } from "@/lib/hooks/useAuthGate";
 import type { CatalogProduct, VerifiedTier } from "@/lib/mock-data/catalog";
+import { cardPhotoRatio } from "@/lib/ui/cardLayout";
 
 type BadgeInfo = { label: string; icon: typeof IconShieldCheck; iconClass: string };
 
@@ -88,16 +89,16 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
   // SVG pattern id.
   const weaveId = `pc-weave-${product.id}`;
 
-  // Two card families, one component. GRAPPlive sellers' cards are square-photo and borderless;
-  // GrappStore (the official store) cards are taller, carry a thin border and keep the solid
-  // orange cart button. Every row inside a card has a fixed height (name 2 lines, seller or
-  // rating line, price row, old-price row) so cards in one grid row always line up, whether or
-  // not a product has a rating or a discount (ROADMAP.md §16 phase 7i).
+  // Two card families, one component. GRAPPlive sellers' cards are borderless; GrappStore (the
+  // official store) cards carry a thin border and keep the solid orange cart button. The photo
+  // has its own height per product (lib/ui/cardLayout.ts), which staggers the feed like Taobao's.
+  // The rows under the photo stay fixed (name 2 lines, seller or rating line, price row,
+  // old-price row), so a rating or a discount never changes a card's height (ROADMAP.md §16
+  // phases 7i and 7r).
   const imageBlock = (
     <div
-      className={`relative overflow-hidden ${isOfficial ? "aspect-[4/5]" : "aspect-square"} ${
-        imageSrc ? "bg-white" : "bg-gl-page-bg"
-      }`}
+      className={`relative overflow-hidden ${imageSrc ? "bg-white" : "bg-gl-page-bg"}`}
+      style={{ aspectRatio: `1 / ${cardPhotoRatio(product.id)}` }}
     >
       {imageSrc ? (
         <Image

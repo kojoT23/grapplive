@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconSearch, IconX } from "@tabler/icons-react";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { officialCatalogProducts } from "@/lib/mock-data/officialCatalog";
 
 export default function GrappStoreSearchPage() {
@@ -52,11 +53,7 @@ export default function GrappStoreSearchPage() {
           <div className="px-3 md:px-5 pb-2 text-xs text-gl-text-secondary">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 px-3 md:px-5">
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductMasonry items={results} className="px-3 md:px-5" renderItem={(product) => <ProductCard product={product} />} />
         </>
       )}
     </div>
