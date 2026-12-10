@@ -13,8 +13,8 @@ describe("back office tools", () => {
     expect(ids(toolsFor(backOfficeTools, "attendant"))).toEqual(["sales-book"]);
   });
 
-  it("lets an attendant share the shop and its QR code but not post or go live", () => {
-    expect(ids(toolsFor(promoteTools, "attendant"))).toEqual(["share", "qr"]);
+  it("lets an attendant share the shop, its QR code and a product poster, but not post, go live or share reviews", () => {
+    expect(ids(toolsFor(promoteTools, "attendant"))).toEqual(["share", "qr", "poster"]);
   });
 
   it("has unique ids and unique destinations in each list", () => {

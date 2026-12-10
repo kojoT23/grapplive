@@ -9,9 +9,11 @@ import {
   IconChevronRight,
   IconNotebook,
   IconPencil,
+  IconPhoto,
   IconQrcode,
   IconShare,
   IconShieldCheck,
+  IconStar,
   IconUsersGroup,
   IconWallet,
   type Icon,
@@ -31,6 +33,8 @@ const icons: Record<ToolIconKey, Icon> = {
   post: IconPencil,
   live: IconBroadcast,
   qr: IconQrcode,
+  poster: IconPhoto,
+  review: IconStar,
 };
 
 // A page that is a list of tools (Back office, Promote; ROADMAP.md §16 phase 7p). Shows only

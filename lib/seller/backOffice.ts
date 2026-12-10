@@ -15,7 +15,9 @@ export type ToolIconKey =
   | "share"
   | "post"
   | "live"
-  | "qr";
+  | "qr"
+  | "poster"
+  | "review";
 
 export type HubTool = {
   id: string;
@@ -38,6 +40,8 @@ export const backOfficeTools: HubTool[] = [
 export const promoteTools: HubTool[] = [
   { id: "share", href: "/storefront/share", label: "Share your shop", description: "Your shop link, with a separate link for WhatsApp, Instagram, TikTok and Facebook so you see which one brings orders.", icon: "share", needs: "record" },
   { id: "qr", href: "/storefront/share#qr", label: "Shop QR code", description: "Show it at your stall or put it on a sticker. Customers scan it to open your shop.", icon: "qr", needs: "record" },
+  { id: "poster", href: "/promote/poster", label: "Status poster", description: "Make a ready picture of a product with its price and a QR code, to post on WhatsApp Status or Instagram.", icon: "poster", needs: "record" },
+  { id: "review", href: "/promote/review", label: "Share a customer review", description: "Turn a happy buyer's review into a picture to post.", icon: "review", needs: "view_reports" },
   { id: "post", href: "/storefront/post", label: "Post an update", description: "Put a new item or a 24-hour drop in front of your followers.", icon: "post", needs: "manage_team" },
   { id: "live", href: "/storefront/go-live", label: "Go live or schedule a live", description: "Sell on video and let buyers know when.", icon: "live", needs: "manage_team" },
 ];
