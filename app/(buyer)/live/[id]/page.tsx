@@ -12,6 +12,7 @@ import {
   IconExternalLink,
 } from "@tabler/icons-react";
 import { getSellerById } from "@/lib/mock-data/sellers";
+import { useSellerSocials } from "@/lib/hooks/useSellerSocials";
 import { useLiveSessionStore, type Platform } from "@/lib/store/useLiveSessionStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
@@ -47,6 +48,7 @@ export default function LiveHandoffPage() {
   const now = useNow();
 
   const seller = getSellerById(sellerId);
+  const socials = useSellerSocials(sellerId, seller?.store?.socials);
   const session = useLiveSessionStore((s) => s.sessions[sellerId]);
   const sessionHasHydrated = useLiveSessionStore((s) => s.hasHydrated);
 
@@ -98,7 +100,7 @@ export default function LiveHandoffPage() {
         (() => {
           const info = platformConfig[session.platform];
           const PlatformIcon = info.icon;
-          const handle = seller.store?.socials?.[
+          const handle = socials[
             session.platform === "tiktok"
               ? "tiktokHandle"
               : session.platform === "instagram"

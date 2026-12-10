@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { IconArrowLeft, IconMapPin, IconStar, IconBrandWhatsapp } from "@tabler/icons-react";
+import { IconArrowLeft, IconMapPin, IconStar } from "@tabler/icons-react";
 import { getSellerById } from "@/lib/mock-data/sellers";
+import { SellerChatButton } from "@/components/seller/SellerChatButton";
 import { SellerFollowButton } from "./SellerFollowButton";
 import { SellerLiveBanner } from "./SellerLiveBanner";
 import { SellerProductGrid } from "./SellerProductGrid";
@@ -40,7 +41,6 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
   }
 
   const { store } = seller;
-  const whatsappNumber = seller.products[0]?.sellerSocials.whatsappNumber;
 
   const bannerWeaveId = `seller-banner-weave-${seller.id}`;
   const avatarWeaveId = `seller-avatar-weave-${seller.id}`;
@@ -131,17 +131,7 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
         <div className="flex-1">
           <SellerFollowButton sellerId={seller.id} />
         </div>
-        {whatsappNumber && (
-          <Link
-            href={`https://wa.me/${whatsappNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 flex-1 border border-gl-border rounded-lg text-xs font-semibold text-gl-text active:bg-gl-bg-muted transition-colors"
-          >
-            <IconBrandWhatsapp size={14} className="text-[#25D366]" />
-            Chat
-          </Link>
-        )}
+        <SellerChatButton sellerId={seller.id} productCopy={seller.products[0]?.sellerSocials} />
       </div>
 
       <h2 className="px-3 md:px-5 pb-2 text-[12px] font-semibold text-gl-text">

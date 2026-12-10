@@ -3,6 +3,7 @@
 import { IconBrandWhatsapp } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { useSellerSocials } from "@/lib/hooks/useSellerSocials";
 import { groupPayable, type FlatOrderGroup } from "@/lib/mock-data/orders";
 
 function timeLabel(ms: number) {
@@ -15,9 +16,12 @@ function timeLabel(ms: number) {
 // seller's own device), so the buyer is pointed to the seller on WhatsApp for it.
 export function DirectMomoPayCard({ group }: { group: FlatOrderGroup }) {
   const markBuyerPaid = useOrdersStore((s) => s.markBuyerPaid);
-  const whatsappNumber = useCatalogStore(
-    (s) => s.products.find((p) => p.sellerId === group.sellerId && p.sellerSocials.whatsappNumber)?.sellerSocials.whatsappNumber
+  // The seller's current WhatsApp number (their own record); an older product's copy is only
+  // the last resort.
+  const productCopy = useCatalogStore(
+    (s) => s.products.find((p) => p.sellerId === group.sellerId && p.sellerSocials.whatsappNumber)?.sellerSocials
   );
+  const whatsappNumber = useSellerSocials(group.sellerId, productCopy).whatsappNumber;
   const amount = groupPayable(group).toLocaleString("en-GH");
   const waText = encodeURIComponent(
     `Hi, I placed order ${group.orderId} for GHS ${amount}. Please send me your MoMo number so I can pay.`

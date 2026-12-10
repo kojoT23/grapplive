@@ -26,6 +26,7 @@ import { ProductReviews } from "@/components/ui/ProductReviews";
 import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
 import { useNow } from "@/lib/hooks/useNow";
+import { useSellerSocials } from "@/lib/hooks/useSellerSocials";
 import { holidayText, isOnSale } from "@/lib/seller/storeTools";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
 
@@ -57,6 +58,10 @@ export default function ProductPage() {
   // not just the fixtures that shipped with the app.
   const catalogHasHydrated = useCatalogStore((s) => s.hasHydrated);
   const catalogProducts = useCatalogStore((s) => s.products);
+  // The seller's current contact details (their own record, not a copy on the product). Read
+  // here, above the early returns below, because hooks can't come after them.
+  const listedProduct = catalogProducts.find((p) => p.id === params.id);
+  const socials = useSellerSocials(listedProduct?.sellerId ?? "", listedProduct?.sellerSocials);
 
   if (!catalogHasHydrated) {
     return (
@@ -108,11 +113,11 @@ export default function ProductPage() {
   const images = Array.from({ length: imageCount }, (_, i) => i);
   const selectedColor = product.colorVariants?.[selectedColorIndex];
 
-  const whatsappNumber = product.sellerSocials.whatsappNumber;
-  const signalNumber = product.sellerSocials.signalNumber;
-  const telegramHandle = product.sellerSocials.telegramHandle;
-  const tiktokHandle = product.sellerSocials.tiktokHandle;
-  const instagramHandle = product.sellerSocials.instagramHandle;
+  const whatsappNumber = socials.whatsappNumber;
+  const signalNumber = socials.signalNumber;
+  const telegramHandle = socials.telegramHandle;
+  const tiktokHandle = socials.tiktokHandle;
+  const instagramHandle = socials.instagramHandle;
 
   const callMessage = "Hi, I'd like to request a video call about " + product.name + " before I buy.";
   const whatsappCallUrl = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(callMessage);
