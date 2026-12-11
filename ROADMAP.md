@@ -917,8 +917,7 @@ Track button, and GrappStore and GRAPP Verified in one row instead of two full
 banners. The product page says delivery is free over the minimum with Instant
 Confirm. *Correction to the earlier review:* form inputs were already forced to
 16px in `globals.css`, so iPhone Safari does not zoom into them. *Not done:* the
-Today's Market banner is still the placeholder (fixed countdown); the live tiles and
-images are still placeholders; labels were added to the delivery form only, other
+Today's Market banner and the grey live tiles were placeholders (both removed in phase 7v); images are still placeholders; labels were added to the delivery form only, other
 forms were not audited; the other small tap targets (cart buttons and similar) are
 unchanged; there was no screen-reader test.
 
@@ -1161,6 +1160,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7s: Home search bar with Taobao's icons (scan, camera, microphone, search); real voice search where the browser has it.
 - ✅ 7t: Analytics shows the seller's own last 7 days from their delivered orders and sales book, not the demo shop's sample numbers.
 - ✅ 7u: Buyers see a seller's current WhatsApp and social details from the seller's own record, not a copy on a product.
+- ✅ 7v: Home cards after Taobao: Live, 24-hour drops and Sellers showing products (two small cards each), a row of shortcut icons under them, and Today's Market removed.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1329,6 +1329,8 @@ cards, the calendar file downloads, a heart survives a reload, and Following sho
 
 *Phase 7s notes (search bar icons).* The Home search bar now reads, left to right: scan, the words "Search GRAPPlive", camera, microphone, and the round search button, as on Taobao. **Scan** opens the GrappStore Scan & shop page and **camera** opens the GrappStore Photo search page: both are still the demo pages (the scan page has a Simulate scan button that always finds the same product; photo search shows fixed matches), and both only cover GrappStore products. **Microphone** is real: it uses the browser's own speech recognition (Chrome on Android; needs a connection), listens in en-GH, and opens `/search?q=<words>` with the words filled in; it is hidden where the browser has no speech recognition, and a blocked microphone or no connection gets a short message. The search page reads `q` from the address. Tested in a browser with a stand-in recogniser: the mic shows with support, hides without, and "ankara dress" arrived in the search box; the real microphone was not tried (no device here). *Not done:* real photo search and real scan (need a vision service or a QR/barcode reader; the browser's BarcodeDetector could do QR on Chrome Android); the spoken language is fixed at en-GH (no Twi or other Ghanaian languages); voice search finds products by name and seller only, like typing.
 
+*Phase 7v notes (Home cards and shortcut icons).* **Removed:** the Today's Market banner (a placeholder with a countdown stuck at 02:14:09 and nothing behind it) and the grey Live now tiles (placeholders). GrappStore's own "Deals of the day" countdown is a separate feature and was not touched. **Added:** (1) a row of cards, each holding two small cards, all taken from the same feed as Discover so nothing is invented: *Live* (a session that has started, then the next to start, with the real time), *24-hour drops* (the seller's photo and a real "23h left" countdown), and *Sellers showing products* (links to the seller's own TikTok, Instagram or Facebook post; it opens on that platform). A card with nothing in it is left out, and with nothing at all the section is. On a new phone only the last one shows, from the two sample posts. (2) A **slow photo slide** (`PhotoMotion`, a fade between up to four photos every 3.2 seconds, with no motion for people who asked their phone for less) on the posts card: the post's cover, then the photos of the products it is tied to. It uses photos sellers already uploaded and stores nothing new. (3) A row of **shortcut icons** under the cards: Live, GrappStore, Verified, My orders, Wishlist, Following, Rewards; a test checks that every one opens a page that exists. **The video decision still stands:** GRAPPlive hosts no video, so a seller's "video" is a link out plus the photo slide; a short looping clip recorded in the app needs the backend's media storage (Phase 8) and was not built. *Not done:* sample drops and lives do not exist, so those two cards only show once a seller makes one; the seller-posts card shows a letter instead of a photo when a post has no cover and its products have no photos; the shortcut icons do not have the "short cards" (a small pop-up per icon) that were mentioned, they open pages; no "Deals" grid card yet.
+
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,
   product-or-service, seller handle and type, audit fields, payout hold dates.
@@ -1356,8 +1358,8 @@ look into each one)
 - *Checkout:* a changed-price notice (the cart stores no price to compare); the
   seller's real MoMo number shown to the buyer (needs the backend); an automatic
   cancel when a Direct MoMo seller never confirms; GrappStore's own checkout page.
-- *Accessibility and home:* the Today's Market placeholder (fixed countdown); live
-  tiles and images; labels on forms other than the delivery form; the other small tap
+- *Accessibility and home:* images (the Today's Market placeholder and the grey live
+  tiles were removed in phase 7v); labels on forms other than the delivery form; the other small tap
   targets (cart buttons and similar); a screen-reader test.
 - *Orders and audit:* archive products instead of deleting them; apply the
   never-delete rule to requests once they exist (the sales book already follows it); record the

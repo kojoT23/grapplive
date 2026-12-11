@@ -3,10 +3,12 @@ import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
-import { spotlightSellers, liveSessions } from "@/lib/mock-data/home";
+import { spotlightSellers } from "@/lib/mock-data/home";
 import { SellerRing } from "@/components/feed/SellerRing";
 import { HomeHeader } from "./HomeHeader";
 import { HomeActiveOrder } from "./HomeActiveOrder";
+import { HomeFeedCards } from "@/components/home/HomeFeedCards";
+import { HomeShortcuts } from "@/components/home/HomeShortcuts";
 
 export default function HomePage() {
   return (
@@ -29,22 +31,10 @@ export default function HomePage() {
       </div>
 
 
-      <div className="h-px bg-gl-border mx-3 md:mx-5 my-2.5" />
-
-      <h3 className="px-3 md:px-5 pb-1 text-[13px] font-semibold text-gl-text">Live now</h3>
-      <div className="flex gap-2 md:gap-3 px-3 md:px-5 pb-2.5 overflow-x-auto">
-        {liveSessions.map((session) => (
-          <Link
-            key={session.id}
-            href={`/live/${session.id}`}
-            className="w-20 h-[100px] md:w-28 md:h-[140px] rounded-lg relative shrink-0 transition-transform active:scale-95 gl-shimmer overflow-hidden"
-          >
-            <span className="absolute top-1.5 left-1.5 bg-gl-red text-white text-xs font-semibold px-1.5 py-0.5 rounded gl-live-pulse">
-              LIVE
-            </span>
-          </Link>
-        ))}
-      </div>
+      {/* Cards that each hold two small cards (live, 24-hour drops, sellers' own posts), then a
+          row of shortcut icons, after Taobao's Home (phase 7v). Replaces the grey Live now tiles. */}
+      <HomeFeedCards />
+      <HomeShortcuts />
 
       <div className="h-px bg-gl-border mx-3 md:mx-5 mb-2.5" />
 
@@ -63,16 +53,6 @@ export default function HomePage() {
       </div>
 
       <div className="h-px bg-gl-border mx-3 md:mx-5 mb-2.5" />
-
-      <div className="mx-3 md:mx-5 mb-2.5 bg-gl-brand-soft-bg rounded-lg px-3 py-2.5 flex items-center justify-between">
-        <div>
-          <div className="text-[12px] font-semibold text-gl-text">Today&apos;s Market</div>
-          <div className="text-xs text-gl-text-secondary">Up to 40% off electronics</div>
-        </div>
-        <div className="bg-gl-brand text-white text-xs font-semibold px-2 py-1 rounded">
-          02:14:09
-        </div>
-      </div>
 
       {/* GrappStore entry point — previously missing entirely from the
           marketplace experience (no tab, no link on Home, Account, or
