@@ -34,6 +34,8 @@ import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { type CatalogProduct } from "@/lib/mock-data/catalog";
 import { getReviewsForProducts } from "@/lib/mock-data/reviews";
+import { useReviewsStore } from "@/lib/store/useReviewsStore";
+import { buildStorefrontReviews } from "@/lib/seller/storefrontReviews";
 import { SellerReplyModal } from "@/components/ui/SellerReplyModal";
 import { EditStorefrontSheet } from "@/components/ui/EditStorefrontSheet";
 
@@ -248,7 +250,17 @@ export default function SellerStorefrontPage() {
     ? catalogProducts.filter((p) => p.sellerId === currentSellerId)
     : seller?.products ?? [];
 
-  const sellerReviews = getReviewsForProducts(sellerProducts.map((p) => p.id));
+  // Reviews and rating (ROADMAP.md §16 phase 7w): real buyers' reviews first, then the sample
+  // shop's sample ones; see lib/seller/storefrontReviews.ts. Select the stored list itself (a
+  // stable reference) and build from it here.
+  const allReviews = useReviewsStore((s) => s.reviews);
+  const reviewSummary = buildStorefrontReviews({
+    sellerId: currentSellerId,
+    realReviews: allReviews,
+    sampleReviews: getReviewsForProducts(sellerProducts.map((p) => p.id)),
+    sampleRating: store?.rating,
+    sampleCount: store?.reviewCount,
+  });
 
   // Editable profile state — seeded from the real Store record, real
   // edits (including uploaded images) persist across reloads.
@@ -436,10 +448,10 @@ export default function SellerStorefrontPage() {
                 Member since {store.memberSince}
               </span>
             )}
-            {typeof store?.rating === "number" && (
+            {reviewSummary.rating !== null && (
               <span className="flex items-center gap-1 bg-white/15 text-white text-xs px-2 py-1 rounded-full">
                 <IconStarFilled size={10} />
-                {store.rating} ({fmt(store.reviewCount)})
+                {reviewSummary.rating} ({fmt(reviewSummary.count)})
               </span>
             )}
           </div>
@@ -501,7 +513,7 @@ export default function SellerStorefrontPage() {
             <div className="text-xs text-gl-text-secondary">Live products</div>
           </div>
           <div className="bg-white rounded-lg py-2.5 text-center">
-            <div className="text-[14px] font-semibold text-gl-text">{fmt(totalReviews)}</div>
+            <div className="text-[14px] font-semibold text-gl-text">{fmt(reviewSummary.fromBuyers ? reviewSummary.count : totalReviews)}</div>
             <div className="text-xs text-gl-text-secondary">Total reviews</div>
           </div>
           <div className="bg-white rounded-lg py-2.5 text-center">
@@ -753,31 +765,38 @@ export default function SellerStorefrontPage() {
       {activeTab === "Reviews" && (
         <div className="px-3 md:px-5 pt-3 pb-4">
           <div className="flex items-center gap-2 mb-3">
-            {typeof store?.rating === "number" && (
+            {reviewSummary.rating !== null && (
               <>
-                <span className="text-[20px] font-bold text-gl-text">{store.rating}</span>
+                <span className="text-[20px] font-bold text-gl-text">{reviewSummary.rating}</span>
                 <div>
-                  <StarRow rating={Math.round(store.rating)} />
-                  <div className="text-xs text-gl-text-secondary">{fmt(store.reviewCount)} total reviews</div>
+                  <StarRow rating={Math.round(reviewSummary.rating)} />
+                  <div className="text-xs text-gl-text-secondary">
+                    {fmt(reviewSummary.count)} {reviewSummary.fromBuyers ? "reviews from buyers" : "total reviews"}
+                  </div>
                 </div>
               </>
             )}
           </div>
-          {sellerReviews.length === 0 ? (
+          {reviewSummary.items.length === 0 ? (
             <p className="text-xs text-gl-text-secondary">No reviews yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
-              {sellerReviews.map((review) => {
+              {reviewSummary.items.map((review) => {
                 const product = sellerProducts.find((p) => p.id === review.productId);
                 return (
                   <div key={review.id} className="border-b border-gl-bg-muted pb-3 last:border-b-0">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-semibold text-gl-text">{review.reviewerName}</span>
-                      <span className="text-xs text-gl-text-muted">{review.timeAgo}</span>
+                      <span className="text-xs font-semibold text-gl-text">
+                        {review.name}
+                        {review.verified && <span className="ml-1.5 font-normal text-gl-green">Verified buyer</span>}
+                      </span>
+                      <span className="text-xs text-gl-text-muted">{review.when}</span>
                     </div>
                     <StarRow rating={review.rating} />
                     {product && <p className="text-xs text-gl-text-muted mt-1">On: {product.name}</p>}
-                    <p className="text-[10.5px] text-gl-text-secondary leading-relaxed mt-1.5">{review.comment}</p>
+                    {review.comment.trim() !== "" && (
+                      <p className="text-[10.5px] text-gl-text-secondary leading-relaxed mt-1.5">{review.comment}</p>
+                    )}
                   </div>
                 );
               })}
