@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
+import { IconBuildingStore, IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { LiveProductGrid } from "@/components/ui/LiveProductGrid";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
@@ -63,29 +63,35 @@ export default function HomePage() {
           a seller-trust badge tier; AGENTS.md is explicit these must
           never be conflated. */}
 
-      <div className="mx-3 md:mx-5 mb-2.5 grid grid-cols-2 gap-2">
+      {/* One card, two halves (phase 7x). GrappStore keeps its orange store icon and GRAPP
+          Verified its dark shield, so the two stay told apart. */}
+      <div className="mx-3 md:mx-5 mb-2.5 grid grid-cols-2 divide-x divide-gl-border overflow-hidden rounded-2xl border border-gl-border bg-white">
         <Link
           href="/grappstore"
-          className="bg-gl-brand rounded-lg px-3 py-2.5 flex items-center justify-between gap-1 relative overflow-hidden transition-transform active:scale-[0.98]"
+          className="flex items-center gap-2.5 px-3 py-3 transition-colors active:bg-gl-bg-muted"
         >
-          <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/15" />
-          <div className="relative">
-            <div className="text-[12px] font-medium text-white">GrappStore</div>
-            <div className="text-xs text-white/90">Our own official store</div>
-          </div>
-          <IconChevronRight size={16} className="relative text-white/90 shrink-0" aria-hidden="true" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gl-brand text-white">
+            <IconBuildingStore size={22} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-semibold text-gl-text">GrappStore</span>
+            <span className="block text-xs text-gl-text-secondary leading-tight">Our own official store</span>
+          </span>
+          <IconChevronRight size={16} className="shrink-0 text-gl-text-muted" aria-hidden="true" />
         </Link>
 
         <Link
           href="/verified"
-          className="bg-gl-text rounded-lg px-3 py-2.5 flex items-center justify-between gap-1 relative overflow-hidden transition-transform active:scale-[0.98]"
+          className="flex items-center gap-2.5 px-3 py-3 transition-colors active:bg-gl-bg-muted"
         >
-          <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-gl-brand/25" />
-          <div className="relative">
-            <div className="text-[12px] font-medium text-white">GRAPP Verified</div>
-            <div className="text-xs text-white/80">Trusted sellers</div>
-          </div>
-          <IconChevronRight size={16} className="relative text-white/80 shrink-0" aria-hidden="true" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gl-text text-white">
+            <IconShieldCheck size={22} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-semibold text-gl-text">GRAPP Verified</span>
+            <span className="block text-xs text-gl-text-secondary leading-tight">Trusted sellers</span>
+          </span>
+          <IconChevronRight size={16} className="shrink-0 text-gl-text-muted" aria-hidden="true" />
         </Link>
       </div>
 
