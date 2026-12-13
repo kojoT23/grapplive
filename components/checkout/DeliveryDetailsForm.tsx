@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconMapPin } from "@tabler/icons-react";
+import { IconCheck, IconCopy, IconMapPin, IconMicrophone } from "@tabler/icons-react";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { getCurrentPin, type PinResult } from "@/lib/utils/getCurrentPin";
 import type { DeliveryDetailsForm as FormState } from "@/lib/hooks/useDeliveryDetailsForm";
@@ -15,11 +15,22 @@ const pinErrorMessages: Record<Extract<PinResult, { ok: false }>["reason"], stri
 
 // Name, digital address, landmark and a one-tap "share my current location"
 // — what a rider needs to find the customer. Used by both checkouts.
-export function DeliveryDetailsForm({ form }: { form: FormState }) {
+export function DeliveryDetailsForm({ form, showVoiceSoon = false }: { form: FormState; showVoiceSoon?: boolean }) {
   const areaName = useLocationStore((s) => s.areaName);
+  const [copied, setCopied] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [pinError, setPinError] = useState("");
   const { details, errors } = form;
+
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(details.digitalAddress.trim());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the address is on screen to copy by hand.
+    }
+  };
 
   const handleSharePin = async () => {
     setIsLocating(true);
@@ -58,8 +69,9 @@ export function DeliveryDetailsForm({ form }: { form: FormState }) {
         </p>
       )}
       <label htmlFor="delivery-address" className="block text-xs font-semibold text-gl-text mt-2 mb-1">
-        Digital address <span className="font-normal text-gl-text-secondary">(optional)</span>
+        Digital address (GhanaPostGPS) <span className="font-normal text-gl-text-secondary">(optional)</span>
       </label>
+      <div className="relative">
       <input
         id="delivery-address"
         type="text"
@@ -69,8 +81,19 @@ export function DeliveryDetailsForm({ form }: { form: FormState }) {
         autoCapitalize="characters"
         aria-invalid={Boolean(errors.digitalAddress)}
         aria-describedby={errors.digitalAddress ? "delivery-address-error" : undefined}
-        className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[12px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
+        className="w-full border border-gl-border-strong rounded-lg pl-3 pr-10 py-2 text-[12px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
       />
+      {details.digitalAddress.trim() !== "" && (
+        <button
+          type="button"
+          onClick={copyAddress}
+          aria-label={copied ? "Address copied" : "Copy digital address"}
+          className="absolute right-1 top-0 w-9 h-9 flex items-center justify-center text-gl-text-secondary active:opacity-60"
+        >
+          {copied ? <IconCheck size={14} aria-hidden="true" /> : <IconCopy size={14} aria-hidden="true" />}
+        </button>
+      )}
+      </div>
       {errors.digitalAddress && (
         <p id="delivery-address-error" className="text-xs text-gl-red mb-1">
           {errors.digitalAddress}
@@ -87,6 +110,16 @@ export function DeliveryDetailsForm({ form }: { form: FormState }) {
         rows={2}
         className="w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[12px] text-gl-text outline-none transition-colors focus:border-gl-brand resize-none"
       />
+
+      {showVoiceSoon && (
+        // Voice directions (blueprint Figure 1). A recording is personal data and has to reach
+        // the rider on another phone, so the roadmap keeps voice notes for the backend phase.
+        <div className="mt-2.5 border border-dashed border-gl-border-strong rounded-lg px-3 py-2 flex items-center gap-2" aria-disabled="true">
+          <IconMicrophone size={14} className="text-gl-text-secondary shrink-0" aria-hidden="true" />
+          <span className="flex-1 text-xs text-gl-text-secondary">Voice directions in English, Twi or Ga for your rider</span>
+          <span className="text-xs bg-gl-bg-muted text-gl-text-secondary rounded px-1.5 py-0.5 shrink-0">Soon</span>
+        </div>
+      )}
 
       <div className="mt-2.5">
         {details.pin ? (

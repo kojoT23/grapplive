@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconLink } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
 import { useDeliveryDetailsForm } from "@/lib/hooks/useDeliveryDetailsForm";
 import { DeliveryDetailsForm } from "@/components/checkout/DeliveryDetailsForm";
@@ -17,6 +17,9 @@ import { useNow } from "@/lib/hooks/useNow";
 import { useOffersStore } from "@/lib/store/useOffersStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { lineUnitPrice } from "@/lib/offers/rules";
+import { bargainSavingGHS, escrowLine, payButtonLabel } from "@/lib/checkout/labels";
+import { MOMO_NETWORKS } from "@/lib/checkout/momoNetworks";
+import { usePaymentPrefsStore } from "@/lib/store/usePaymentPrefsStore";
 import { DeliveryDayPicker, completeSlot, type PartialSlot } from "@/components/checkout/DeliveryDayPicker";
 import { cartProblems, coverageProblem, freeDeliveryNudges } from "@/lib/checkout/rules";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
@@ -66,6 +69,13 @@ export default function CheckoutPage() {
   const clock = useNow();
   const unitPriceOf = (item: (typeof items)[number], product: CatalogProduct) =>
     lineUnitPrice({ offerId: item.offerId, product, offers, buyerPhone, now: clock });
+  // How much an agreed price saved on a line (0 when the line is at the listed price).
+  const savingOf = (item: (typeof items)[number], product: CatalogProduct) => {
+    const price = unitPriceOf(item, product);
+    return price.offerApplied ? bargainSavingGHS(product.priceGHS, price.unitGHS) * item.quantity : 0;
+  };
+  const momoNetwork = usePaymentPrefsStore((s) => s.momoNetwork);
+  const setMomoNetwork = usePaymentPrefsStore((s) => s.setMomoNetwork);
 
   const lineItems = items
     .map((item) => {
@@ -73,6 +83,7 @@ export default function CheckoutPage() {
       return product ? { item, product } : null;
     })
     .filter((row): row is { item: (typeof items)[number]; product: CatalogProduct } => Boolean(row));
+  const itemCount = lineItems.reduce((n, { item }) => n + item.quantity, 0);
   const lostOfferNames = lineItems.filter(({ item, product }) => unitPriceOf(item, product).offerLost).map(({ product }) => product.name);
 
   const subtotal = lineItems.reduce((sum, { item, product }) => sum + unitPriceOf(item, product).unitGHS * item.quantity, 0);
@@ -242,7 +253,13 @@ export default function CheckoutPage() {
         <button onClick={() => router.back()} className="active:opacity-60 transition-opacity" aria-label="Back">
           <IconArrowLeft size={16} className="text-gl-text" />
         </button>
-        <h1 className="text-[14px] font-semibold text-gl-text">Checkout</h1>
+        <div>
+          <h1 className="text-[14px] font-semibold text-gl-text">Checkout</h1>
+          <p className="text-xs text-gl-text-secondary">
+            {itemCount} {itemCount === 1 ? "item" : "items"}
+            {areaName ? ` · ${areaName}` : ""}
+          </p>
+        </div>
       </div>
 
       {problems.length > 0 && (
@@ -316,9 +333,16 @@ export default function CheckoutPage() {
                   <div key={product.id} className="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
                     <div className="w-9 h-9 rounded-md shrink-0 overflow-hidden gl-shimmer" />
                     <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                      <span className="text-xs text-gl-text-secondary truncate">
-                        {product.name}
-                        {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                      <span className="min-w-0">
+                        <span className="block text-xs text-gl-text-secondary truncate">
+                          {product.name}
+                          {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                        </span>
+                        {savingOf(item, product) > 0 && (
+                          <span className="block text-xs text-gl-green-soft-text">
+                            Agreed price · you save {formatGHS(savingOf(item, product))}
+                          </span>
+                        )}
                       </span>
                       <span className="text-xs font-medium text-gl-text shrink-0">
                         {formatGHS(unitPriceOf(item, product).unitGHS * item.quantity)}
@@ -338,7 +362,7 @@ export default function CheckoutPage() {
       </div>
 
       <div id="delivery-details">
-        <DeliveryDetailsForm form={detailsForm} />
+        <DeliveryDetailsForm form={detailsForm} showVoiceSoon />
       </div>
 
       {scheduledSellers.map(([sellerId, group]) => (
@@ -388,6 +412,31 @@ export default function CheckoutPage() {
           </div>
         </button>
 
+        {method === "instant_confirm" && (
+          <div className="border border-gl-border rounded-lg p-3 mb-2.5" role="radiogroup" aria-label="Mobile money network">
+            <div className="text-xs font-semibold text-gl-text mb-1.5">Approve with</div>
+            <div className="flex flex-wrap gap-2">
+              {MOMO_NETWORKS.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={momoNetwork === n.id}
+                  onClick={() => setMomoNetwork(n.id)}
+                  className={`min-h-10 px-3 rounded-full text-xs font-semibold border transition-colors ${
+                    momoNetwork === n.id ? "bg-gl-brand text-white border-gl-brand" : "border-gl-border-strong text-gl-text active:bg-gl-bg-muted"
+                  }`}
+                >
+                  {n.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-gl-text-secondary mt-1.5">
+              {buyerPhone ? `You'll approve on ${buyerPhone}.` : "You'll approve on your account's mobile number."}
+            </p>
+          </div>
+        )}
+
         <button
           role="radio"
           aria-checked={method === "direct_momo"}
@@ -425,6 +474,20 @@ export default function CheckoutPage() {
             You&apos;d pay {formatGHS(totalFor("cash_on_delivery"))} in total
           </div>
         </button>
+      </div>
+
+      {/* "Pay For Me" (blueprint Figure 1): a payment link someone else can open and pay. That
+          takes a server (the roadmap lists payment links under "waits for the backend"), so it
+          is shown as coming soon and does nothing yet. */}
+      <div className="border border-dashed border-gl-border-strong rounded-lg p-3 mb-4 flex items-start gap-2.5" aria-disabled="true">
+        <IconLink size={16} className="text-gl-text-secondary shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="flex-1 min-w-0">
+          <div className="text-xs font-semibold text-gl-text-secondary">Pay For Me link</div>
+          <div className="text-xs text-gl-text-secondary">
+            Let a partner, parent or boss pay for this order from their own mobile money, through a link on WhatsApp or SMS.
+          </div>
+        </div>
+        <span className="text-xs bg-gl-bg-muted text-gl-text-secondary rounded px-1.5 py-0.5 shrink-0">Soon</span>
       </div>
 
       {/* Subtotal/fee/total breakdown, reactive to the payment method
@@ -465,8 +528,9 @@ export default function CheckoutPage() {
         disabled={isPlacingOrder || blocked}
         className="w-full bg-gl-brand disabled:opacity-60 text-white rounded-lg py-2.5 text-[13px] font-semibold active:opacity-80 transition-opacity"
       >
-        {isPlacingOrder ? "Placing order…" : `Continue — ${formatGHS(total)}`}
+        {payButtonLabel(method, formatGHS(total), isPlacingOrder)}
       </button>
+      {escrowLine(method) && <p className="text-xs text-gl-text-secondary text-center mt-2">{escrowLine(method)}</p>}
       {blocked && (
         <p className="text-xs text-gl-text-secondary text-center mt-2">
           Sort out the notice above first, then you can continue.
