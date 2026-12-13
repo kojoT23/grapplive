@@ -8,6 +8,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { ProductImageUploader } from "@/components/ui/ProductImageUploader";
 import { CategoryFields } from "@/components/seller/CategoryFields";
+import { OfferSettingsFields } from "@/components/seller/OfferSettingsFields";
 import type { ProductCategory, ProductStatus } from "@/lib/mock-data/catalog";
 
 // No "out_of_stock" option here on purpose — it's not a manual choice,
@@ -31,6 +32,8 @@ export default function NewProductPage() {
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [category, setCategory] = useState<ProductCategory>("fashion");
   const [subcategory, setSubcategory] = useState("");
+  const [allowOffers, setAllowOffers] = useState(false);
+  const [minOffer, setMinOffer] = useState("");
   const [scheduledDelivery, setScheduledDelivery] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -55,6 +58,8 @@ export default function NewProductPage() {
       status,
       category,
       subcategory: subcategory || undefined,
+      allowOffers: allowOffers || undefined,
+      minOfferGHS: allowOffers && minOffer !== "" ? Number(minOffer) : undefined,
       scheduledDelivery: scheduledDelivery || undefined,
       images: images.length > 0 ? images : undefined,
     });
@@ -131,6 +136,15 @@ export default function NewProductPage() {
         onChange={(nextCategory, nextSub) => {
           setCategory(nextCategory);
           setSubcategory(nextSub);
+        }}
+      />
+
+      <OfferSettingsFields
+        allowOffers={allowOffers}
+        minOffer={minOffer}
+        onChange={(nextAllow, nextMin) => {
+          setAllowOffers(nextAllow);
+          setMinOffer(nextMin);
         }}
       />
 

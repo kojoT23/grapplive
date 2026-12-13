@@ -13,6 +13,7 @@ import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { ProductImageUploader } from "@/components/ui/ProductImageUploader";
 import { CategoryFields } from "@/components/seller/CategoryFields";
+import { OfferSettingsFields } from "@/components/seller/OfferSettingsFields";
 import type { ProductCategory, ProductStatus } from "@/lib/mock-data/catalog";
 
 // "Out of stock" is included here only so an already-out_of_stock
@@ -45,6 +46,8 @@ export default function EditProductPage() {
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [category, setCategory] = useState<ProductCategory>("fashion");
   const [subcategory, setSubcategory] = useState("");
+  const [allowOffers, setAllowOffers] = useState(false);
+  const [minOffer, setMinOffer] = useState("");
   const [scheduledDelivery, setScheduledDelivery] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -64,6 +67,8 @@ export default function EditProductPage() {
       setStatus(product.status);
       setCategory(product.category);
       setSubcategory(product.subcategory ?? "");
+      setAllowOffers(product.allowOffers ?? false);
+      setMinOffer(product.minOfferGHS !== undefined ? String(product.minOfferGHS) : "");
       setScheduledDelivery(product.scheduledDelivery ?? false);
       setImages(product.images ?? []);
     }
@@ -100,6 +105,8 @@ export default function EditProductPage() {
       status,
       category,
       subcategory: subcategory || undefined,
+      allowOffers: allowOffers || undefined,
+      minOfferGHS: allowOffers && minOffer !== "" ? Number(minOffer) : undefined,
       scheduledDelivery: scheduledDelivery || undefined,
       images: images.length > 0 ? images : undefined,
       isResellerItem: product.isResellerItem,
@@ -202,6 +209,15 @@ export default function EditProductPage() {
         onChange={(nextCategory, nextSub) => {
           setCategory(nextCategory);
           setSubcategory(nextSub);
+        }}
+      />
+
+      <OfferSettingsFields
+        allowOffers={allowOffers}
+        minOffer={minOffer}
+        onChange={(nextAllow, nextMin) => {
+          setAllowOffers(nextAllow);
+          setMinOffer(nextMin);
         }}
       />
 

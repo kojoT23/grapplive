@@ -14,6 +14,9 @@ import type { PaymentMethod } from "@/lib/mock-data/orders";
 import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { useNow } from "@/lib/hooks/useNow";
+import { useOffersStore } from "@/lib/store/useOffersStore";
+import { useAppStore } from "@/lib/store/useAppStore";
+import { lineUnitPrice } from "@/lib/offers/rules";
 import { DeliveryDayPicker, completeSlot, type PartialSlot } from "@/components/checkout/DeliveryDayPicker";
 import { cartProblems, coverageProblem, freeDeliveryNudges } from "@/lib/checkout/rules";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
@@ -54,14 +57,25 @@ export default function CheckoutPage() {
   // what's charged here matches what the buyer saw and the seller set.
   const catalogProducts = useCatalogStore((s) => s.products);
   const catalogHasHydrated = useCatalogStore((s) => s.hasHydrated);
+  // Agreed prices (phase 7y): a line bought through an accepted offer is charged the agreed
+  // price, looked up from the offer itself. A line whose offer ended is charged the listed price
+  // and the buyer is told below, so the price never changes silently.
+  const offers = useOffersStore((s) => s.offers);
+  const markOfferUsed = useOffersStore((s) => s.markUsed);
+  const buyerPhone = useAppStore((s) => s.phone);
+  const clock = useNow();
+  const unitPriceOf = (item: (typeof items)[number], product: CatalogProduct) =>
+    lineUnitPrice({ offerId: item.offerId, product, offers, buyerPhone, now: clock });
+
   const lineItems = items
     .map((item) => {
       const product = catalogProducts.find((p) => p.id === item.productId);
       return product ? { item, product } : null;
     })
     .filter((row): row is { item: (typeof items)[number]; product: CatalogProduct } => Boolean(row));
+  const lostOfferNames = lineItems.filter(({ item, product }) => unitPriceOf(item, product).offerLost).map(({ product }) => product.name);
 
-  const subtotal = lineItems.reduce((sum, { item, product }) => sum + product.priceGHS * item.quantity, 0);
+  const subtotal = lineItems.reduce((sum, { item, product }) => sum + unitPriceOf(item, product).unitGHS * item.quantity, 0);
 
   if (!catalogHasHydrated) {
     return (
@@ -100,7 +114,7 @@ export default function CheckoutPage() {
   // Delivery is charged per seller (each ships separately). With Instant Confirm
   // GRAPPlive covers it; with the no-fee options the buyer pays it.
   const sellerSubtotals = lineItems.reduce<Record<string, number>>((acc, { item, product }) => {
-    acc[product.sellerId] = (acc[product.sellerId] ?? 0) + product.priceGHS * item.quantity;
+    acc[product.sellerId] = (acc[product.sellerId] ?? 0) + unitPriceOf(item, product).unitGHS * item.quantity;
     return acc;
   }, {});
   const deliveryFees = Object.entries(
@@ -190,7 +204,7 @@ export default function CheckoutPage() {
           productId: product.id,
           itemName: product.name,
           quantity: item.quantity,
-          priceGHS: product.priceGHS,
+          priceGHS: unitPriceOf(item, product).unitGHS,
         };
 
         const existing = groupsBySeller.get(product.sellerId);
@@ -213,6 +227,10 @@ export default function CheckoutPage() {
       });
 
       placeOrder(Array.from(groupsBySeller.values()), cleanDetails);
+      // An agreed price is used up by the order it paid for.
+      lineItems.forEach(({ item, product }) => {
+        if (item.offerId && unitPriceOf(item, product).offerApplied) markOfferUsed(item.offerId);
+      });
       clearCart();
       router.push("/checkout/confirmation");
     }, 500);
@@ -243,6 +261,15 @@ export default function CheckoutPage() {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {lostOfferNames.length > 0 && (
+        <div className="border border-gl-amber rounded-lg p-3 mb-3" role="alert">
+          <h2 className="text-xs font-semibold text-gl-text mb-1">Your agreed price ended</h2>
+          <p className="text-xs text-gl-text-secondary">
+            {lostOfferNames.join(", ")} {lostOfferNames.length > 1 ? "are" : "is"} now at the listed price. An agreed price lasts a day, so make a new offer if you still want to bargain.
+          </p>
         </div>
       )}
 
@@ -294,7 +321,7 @@ export default function CheckoutPage() {
                         {item.quantity > 1 ? ` × ${item.quantity}` : ""}
                       </span>
                       <span className="text-xs font-medium text-gl-text shrink-0">
-                        {formatGHS(product.priceGHS * item.quantity)}
+                        {formatGHS(unitPriceOf(item, product).unitGHS * item.quantity)}
                       </span>
                     </div>
                   </div>

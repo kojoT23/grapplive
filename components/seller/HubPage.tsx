@@ -14,6 +14,7 @@ import {
   IconShare,
   IconShieldCheck,
   IconStar,
+  IconTag,
   IconUsersGroup,
   IconWallet,
   type Icon,
@@ -35,6 +36,7 @@ const icons: Record<ToolIconKey, Icon> = {
   qr: IconQrcode,
   poster: IconPhoto,
   review: IconStar,
+  offers: IconTag,
 };
 
 // A page that is a list of tools (Back office, Promote; ROADMAP.md §16 phase 7p). Shows only

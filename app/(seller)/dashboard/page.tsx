@@ -14,6 +14,7 @@ import { ShopHealthCard, VerificationCard } from "@/components/seller/TrustCards
 import { HolidayCard, RunningLowCard } from "@/components/seller/StoreToolsCards";
 import { SalesBookCard } from "@/components/sales/SalesBookCard";
 import { PostToFeedCard } from "@/components/feed/PostToFeedCard";
+import { OffersWaitingCard } from "@/components/seller/OffersWaitingCard";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -69,6 +70,8 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      <OffersWaitingCard />
 
       <div className="grid grid-cols-2 gap-2 px-3 md:px-5 pb-2.5">
         <div className="bg-gl-bg-muted rounded-lg p-2.5">

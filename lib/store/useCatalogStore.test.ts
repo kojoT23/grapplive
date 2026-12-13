@@ -210,10 +210,57 @@ describe("useCatalogStore", () => {
       expect(out.products[1].subcategory).toBeUndefined();
     });
 
-    it("does nothing when already at version 1 or when there is nothing saved", () => {
+    it("does nothing when already at the latest version or when there is nothing saved", () => {
       const saved = { products: [{ ...catalogProducts[0], subcategory: undefined }] };
-      expect(migrateCatalogState(saved, 1)).toBe(saved);
+      expect(migrateCatalogState(saved, 2)).toBe(saved);
       expect(migrateCatalogState(null, 0)).toBeNull();
+    });
+
+    it("switches offers on for the sample products that take them, once, and keeps the private minimum", () => {
+      const sample = catalogProducts.find((p) => p.id === "p3")!;
+      expect(sample.allowOffers).toBe(true);
+      const saved = { products: [{ ...sample, allowOffers: undefined, minOfferGHS: undefined }] };
+      const out = migrateCatalogState(saved, 1) as { products: { allowOffers?: boolean; minOfferGHS?: number }[] };
+      expect(out.products[0]).toMatchObject({ allowOffers: true, minOfferGHS: sample.minOfferGHS });
+    });
+
+    it("leaves offers alone on products that aren't samples or that a seller already set", () => {
+      const sample = catalogProducts.find((p) => p.id === "p3")!;
+      const saved = { products: [{ ...sample, allowOffers: false }, { ...catalogProducts[1], id: "p150", allowOffers: undefined }] };
+      const out = migrateCatalogState(saved, 1) as { products: { allowOffers?: boolean }[] };
+      expect(out.products[0].allowOffers).toBe(false);
+      expect(out.products[1].allowOffers).toBeUndefined();
+    });
+  });
+
+  describe("offer settings (phase 7y)", () => {
+    const find = (id: string) => useCatalogStore.getState().products.find((p) => p.id === id);
+
+    it("keeps allow-offers with a minimum below the price", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ allowOffers: true, minOfferGHS: 70 }));
+      expect(find(id)).toMatchObject({ allowOffers: true, minOfferGHS: 70 });
+    });
+    it("drops a minimum that is not below the price, but keeps offers on", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ allowOffers: true, minOfferGHS: 100 }));
+      expect(find(id)?.allowOffers).toBe(true);
+      expect(find(id)?.minOfferGHS).toBeUndefined();
+    });
+    it("ignores a minimum when offers are off", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ allowOffers: false, minOfferGHS: 70 }));
+      expect(find(id)?.allowOffers).toBeUndefined();
+      expect(find(id)?.minOfferGHS).toBeUndefined();
+    });
+    it("turning offers off on an edit clears the minimum too", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ allowOffers: true, minOfferGHS: 70 }));
+      useCatalogStore.getState().updateProduct(id, baseInput());
+      expect(find(id)?.allowOffers).toBeUndefined();
+      expect(find(id)?.minOfferGHS).toBeUndefined();
+    });
+    it("a price cut below the old minimum drops the minimum on the next save", () => {
+      const id = useCatalogStore.getState().addProduct(baseInput({ allowOffers: true, minOfferGHS: 70 }));
+      useCatalogStore.getState().updateProduct(id, baseInput({ priceGHS: 60, allowOffers: true, minOfferGHS: 70 }));
+      expect(find(id)?.allowOffers).toBe(true);
+      expect(find(id)?.minOfferGHS).toBeUndefined();
     });
   });
 });

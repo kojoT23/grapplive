@@ -61,6 +61,10 @@ export type CatalogProduct = {
   // Sub-category slug from lib/mock-data/categoryTree.ts (ROADMAP.md §16 phase 7l). Optional:
   // a product without one still shows under its main category, just not under a sub-category.
   subcategory?: string;
+  // "Make an Offer" (phase 7y): the seller lets buyers offer a lower price, optionally with a
+  // minimum under which offers are turned away. The minimum is never shown to buyers.
+  allowOffers?: boolean;
+  minOfferGHS?: number;
   sellerSocials: SellerSocials;
   verifiedTier: VerifiedTier | null;
   sourceType: ProductSourceType;
@@ -107,6 +111,7 @@ export const catalogProducts: CatalogProduct[] = [
     origin: "third_party_seller",
     category: "fashion",
     subcategory: "traditional-wear",
+    allowOffers: true,
     sellerSocials: {
       whatsappNumber: "233241234567",
       signalNumber: "233241234567",
@@ -317,6 +322,8 @@ export const catalogProducts: CatalogProduct[] = [
     origin: "verified_producer",
     category: "beauty",
     subcategory: "skincare",
+    allowOffers: true,
+    minOfferGHS: 50,
     sellerSocials: {
       whatsappNumber: "233271234567",
     },

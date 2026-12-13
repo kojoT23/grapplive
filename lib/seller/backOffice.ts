@@ -17,7 +17,8 @@ export type ToolIconKey =
   | "live"
   | "qr"
   | "poster"
-  | "review";
+  | "review"
+  | "offers";
 
 export type HubTool = {
   id: string;
@@ -30,6 +31,7 @@ export type HubTool = {
 
 export const backOfficeTools: HubTool[] = [
   { id: "sales-book", href: "/sales", label: "Sales book", description: "Write down sales made in person, on WhatsApp or anywhere, and close the day.", icon: "salesBook", needs: "record" },
+  { id: "offers", href: "/offers", label: "Offers", description: "Price offers from buyers: accept, counter or decline.", icon: "offers", needs: "manage_team" },
   { id: "analytics", href: "/analytics", label: "Analytics", description: "How your shop is doing.", icon: "analytics", needs: "view_reports" },
   { id: "payouts", href: "/payouts", label: "Payouts", description: "Money from your sales and when it is released.", icon: "payouts", needs: "view_reports" },
   { id: "team", href: "/sales/team", label: "Team and attendants", description: "Add the people who help you in the shop and set their PINs.", icon: "team", needs: "manage_team" },

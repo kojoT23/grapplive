@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
-import { getProductById } from "@/lib/mock-data/catalog";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { useOffersStore } from "@/lib/store/useOffersStore";
+import { useAppStore } from "@/lib/store/useAppStore";
+import { useNow } from "@/lib/hooks/useNow";
+import { lineUnitPrice } from "@/lib/offers/rules";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -16,14 +20,24 @@ export default function CartPage() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
+  // Products come from the live catalog (what sellers have added and edited), the same source
+  // checkout uses; the cart page used to read the built-in samples, so a seller-added product
+  // vanished from it. Prices honour an agreed offer (phase 7y).
+  const products = useCatalogStore((s) => s.products);
+  const offers = useOffersStore((s) => s.offers);
+  const phone = useAppStore((s) => s.phone);
+  const now = useNow();
+
   const lineItems = items
     .map((item) => {
-      const product = getProductById(item.productId);
-      return product ? { ...item, product } : null;
+      const product = products.find((p) => p.id === item.productId);
+      if (!product) return null;
+      const price = lineUnitPrice({ offerId: item.offerId, product, offers, buyerPhone: phone, now });
+      return { ...item, product, ...price };
     })
     .filter((i): i is NonNullable<typeof i> => i !== null);
 
-  const total = lineItems.reduce((sum, i) => sum + i.product.priceGHS * i.quantity, 0);
+  const total = lineItems.reduce((sum, i) => sum + i.unitGHS * i.quantity, 0);
 
   return (
     <div className="pb-4">
@@ -47,7 +61,7 @@ export default function CartPage() {
       ) : (
         <>
           <div className="px-3 md:px-5">
-            {lineItems.map(({ product, quantity }) => (
+            {lineItems.map(({ product, quantity, unitGHS, offerApplied, offerLost }) => (
               <div
                 key={product.id}
                 className="flex items-center gap-2.5 py-2.5 border-b border-gl-bg-muted last:border-b-0"
@@ -56,12 +70,19 @@ export default function CartPage() {
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-gl-text truncate">{product.name}</div>
                   <div className="text-xs font-semibold text-gl-text mb-1.5">
-                    {formatGHS(product.priceGHS)}
+                    {formatGHS(unitGHS)}
+                    {offerApplied && <span className="ml-1.5 font-normal text-gl-green">Agreed price</span>}
                   </div>
+                  {offerLost && (
+                    <div className="text-xs text-gl-amber-soft-text mb-1.5">Your agreed price ended, so this is the listed price.</div>
+                  )}
                   {/* Bumped from w-6 h-6 to w-8 h-8 and added aria-labels —
                       matched exactly to the GrappStore cart's equivalent
                       buttons, which had labels but no real tap area. Same
                       pattern now applies to both carts. */}
+                  {offerApplied ? (
+                    <div className="text-xs text-gl-text-secondary">1 item at your agreed price</div>
+                  ) : (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => updateQuantity(product.id, quantity - 1)}
@@ -79,6 +100,7 @@ export default function CartPage() {
                       <IconPlus size={14} />
                     </button>
                   </div>
+                  )}
                 </div>
                 <button
                   onClick={() => removeItem(product.id)}

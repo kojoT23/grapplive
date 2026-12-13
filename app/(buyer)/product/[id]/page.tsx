@@ -318,7 +318,15 @@ export default function ProductPage() {
           </div>
         </div>
       ) : (
-      <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border flex gap-2">
+      <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border flex flex-wrap gap-2">
+        {product.allowOffers && (
+          <Link
+            href={`/product/${product.id}/offer`}
+            className="basis-full text-center border-[0.5px] border-gl-brand text-gl-brand rounded-lg py-2.5 text-[12px] font-semibold active:bg-gl-brand-soft-bg transition-colors"
+          >
+            Make an offer
+          </Link>
+        )}
         <button
           onClick={handleAddToCart}
           className="flex-1 bg-white text-gl-text border-[0.5px] border-gl-border-strong rounded-lg py-2.5 text-[12px] font-semibold active:bg-gl-bg-muted transition-colors"

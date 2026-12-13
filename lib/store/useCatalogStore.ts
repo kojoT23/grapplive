@@ -8,6 +8,7 @@ import {
   type ProductStatus,
 } from "@/lib/mock-data/catalog";
 import { getSubCategory } from "@/lib/mock-data/categoryTree";
+import { normalizeOfferSettings } from "@/lib/offers/rules";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { getCurrentSellerIdSync, useSellerIdentityStore, DEMO_SELLER_ID } from "@/lib/store/useSellerIdentityStore";
 import { isOnSale, saleEndsAtFrom, saleProblem, salePrice } from "@/lib/seller/storeTools";
@@ -38,6 +39,8 @@ export type NewCatalogProductInput = {
   status: ProductStatus;
   category: ProductCategory;
   subcategory?: string;
+  allowOffers?: boolean;
+  minOfferGHS?: number;
   scheduledDelivery?: boolean;
   isResellerItem?: boolean;
   resellerMarkupGHS?: number;
@@ -81,17 +84,32 @@ function normalizeSubcategory(category: ProductCategory, subcategory?: string): 
 // matched by id, and only where it is missing (a seller's own edit is never overwritten).
 export function migrateCatalogState(persisted: unknown, fromVersion: number): unknown {
   const state = persisted as { products?: CatalogProduct[] } | null;
-  if (fromVersion >= 1 || !state || !Array.isArray(state.products)) return persisted;
+  if (fromVersion >= 2 || !state || !Array.isArray(state.products)) return persisted;
   const samples = new Map(catalogProducts.map((p) => [p.id, p]));
-  return {
-    ...state,
-    products: state.products.map((p) => {
+  let products = state.products;
+  // Version 1: sample products get the sub-category they were given in phase 7l.
+  if (fromVersion < 1) {
+    products = products.map((p) => {
       const sample = samples.get(p.id);
-      return p.subcategory === undefined && sample?.subcategory
-        ? { ...p, subcategory: sample.subcategory }
-        : p;
-    }),
-  };
+      return p.subcategory === undefined && sample?.subcategory ? { ...p, subcategory: sample.subcategory } : p;
+    });
+  }
+  // Version 2 (phase 7y): the sample products that take offers get them switched on, once, so
+  // "Make an offer" can be seen without setting anything up. A seller's own choice after this is
+  // never touched: the version only moves forward.
+  products = products.map((p) => {
+    const sample = samples.get(p.id);
+    return p.allowOffers === undefined && sample?.allowOffers ? { ...p, allowOffers: true, minOfferGHS: sample.minOfferGHS } : p;
+  });
+  return { ...state, products };
+}
+
+// Phase 7y: offer settings are tidied on every save: no minimum without offers on, and a
+// minimum is dropped unless it is a real amount below the price. Spread LAST-but-one so an edit
+// that turns offers off really clears them (both keys are set to undefined, not left behind).
+function offerSettingsOf(input: { allowOffers?: boolean; minOfferGHS?: number; priceGHS: number }) {
+  const settings = normalizeOfferSettings(input);
+  return { allowOffers: settings.allowOffers, minOfferGHS: settings.minOfferGHS };
 }
 
 const productCounter = 100;
@@ -184,6 +202,7 @@ export const useCatalogStore = create<CatalogState>()(
           ...sellerTemplate(),
           ...input,
           subcategory: normalizeSubcategory(input.category, input.subcategory),
+          ...offerSettingsOf(input),
           status: normalizeStatus(input.status, input.stockCount),
         };
         set((state) => ({ products: [newProduct, ...state.products] }));
@@ -204,6 +223,7 @@ export const useCatalogStore = create<CatalogState>()(
                     ? { priceGHS: p.priceGHS, originalPriceGHS: p.originalPriceGHS, discountPercent: p.discountPercent, salePrevious: p.salePrevious }
                     : {}),
                   subcategory: normalizeSubcategory(input.category, input.subcategory),
+                  ...offerSettingsOf(input),
                   status: normalizeStatus(input.status, input.stockCount),
                 }
               : p
@@ -257,7 +277,7 @@ export const useCatalogStore = create<CatalogState>()(
     }),
     {
       name: "grapplive-catalog",
-      version: 1,
+      version: 2,
       migrate: (persisted, version) => migrateCatalogState(persisted, version) as CatalogState,
       storage: safeJSONStorage,
       onRehydrateStorage: () => (state) => {
