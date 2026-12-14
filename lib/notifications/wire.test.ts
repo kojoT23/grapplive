@@ -22,6 +22,8 @@ import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { useOffersStore } from "@/lib/store/useOffersStore";
+import { catalogProducts } from "@/lib/mock-data/catalog";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
@@ -449,6 +451,103 @@ describe("notifications", () => {
       adjust(-5);
       adjust(+10);
       expect(titles(sellerRecipient("s1"))).toEqual(["Out of stock"]);
+    });
+  });
+
+  describe("price offers", () => {
+    const SELLER = "s-offers";
+    const OFFER_BUYER = "+233207654321";
+    const offers = () => useOffersStore.getState();
+    const product = {
+      ...catalogProducts[0],
+      id: "po1",
+      name: "Shea Butter Luxury Gift Set",
+      sellerId: SELLER,
+      sellerName: "Ama's Fashion House",
+      priceGHS: 160,
+      allowOffers: true,
+    };
+
+    beforeEach(() => {
+      useCatalogStore.setState({ products: [product], hasHydrated: true });
+      useOffersStore.setState({ offers: [], hasHydrated: true });
+    });
+
+    const make = (amountGHS = 140) => {
+      const r = offers().makeOffer({ product, buyerPhone: OFFER_BUYER, amountGHS });
+      if (!r.ok) throw new Error(r.reason);
+      return r.offer;
+    };
+
+    it("tells the seller when an offer arrives, and nobody else", () => {
+      make(140);
+      expect(titles(sellerRecipient(SELLER))).toEqual(["New price offer"]);
+      const n = inbox(sellerRecipient(SELLER))[0];
+      expect(n.kind).toBe("offer");
+      expect(n.body).toContain("GHS 140");
+      expect(n.body).toContain("Shea Butter Luxury Gift Set");
+      expect(n.body).toContain("···4321");
+      expect(n.href).toBe("/offers");
+      expect(inbox(buyerRecipient(OFFER_BUYER))).toHaveLength(0);
+    });
+
+    it("tells the buyer when the seller accepts, with where to check out", () => {
+      const o = make(140);
+      offers().sellerAccept(o.id, SELLER);
+      const n = inbox(buyerRecipient(OFFER_BUYER))[0];
+      expect(n.title).toBe("Your offer was accepted");
+      expect(n.body).toContain("GHS 140");
+      expect(n.href).toBe("/product/po1/offer");
+      expect(titles(sellerRecipient(SELLER))).toEqual(["New price offer"]); // no new note for their own action
+    });
+
+    it("tells the buyer about a counter-offer and a decline", () => {
+      const a = make(140);
+      offers().sellerCounter(a.id, SELLER, 150);
+      expect(titles(buyerRecipient(OFFER_BUYER))).toEqual(["You have a counter-offer"]);
+      expect(inbox(buyerRecipient(OFFER_BUYER))[0].body).toContain("GHS 150");
+
+      useNotificationsStore.setState({ items: [] });
+      useOffersStore.setState({ offers: [] });
+      const b = make(130);
+      offers().sellerDecline(b.id, SELLER);
+      expect(titles(buyerRecipient(OFFER_BUYER))).toEqual(["Your offer wasn't accepted"]);
+    });
+
+    it("tells the seller when the buyer accepts the counter, and when an offer is withdrawn", () => {
+      const a = make(140);
+      offers().sellerCounter(a.id, SELLER, 150);
+      useNotificationsStore.setState({ items: [] });
+      offers().buyerAcceptCounter(a.id, OFFER_BUYER);
+      expect(titles(sellerRecipient(SELLER))).toEqual(["Your counter-offer was accepted"]);
+      expect(inbox(sellerRecipient(SELLER))[0].body).toContain("GHS 150");
+
+      useNotificationsStore.setState({ items: [] });
+      useOffersStore.setState({ offers: [] });
+      const b = make(141);
+      useNotificationsStore.setState({ items: [] });
+      offers().buyerWithdraw(b.id, OFFER_BUYER);
+      expect(titles(sellerRecipient(SELLER))).toEqual(["Offer withdrawn"]);
+    });
+
+    it("says nothing when an offer is refused by the rules, or when an agreed offer is used", () => {
+      offers().makeOffer({ product, buyerPhone: OFFER_BUYER, amountGHS: 999 });
+      expect(useNotificationsStore.getState().items).toHaveLength(0);
+      const o = make(140);
+      offers().sellerAccept(o.id, SELLER);
+      useNotificationsStore.setState({ items: [] });
+      offers().markUsed(o.id);
+      expect(useNotificationsStore.getState().items).toHaveLength(0);
+    });
+
+    it("loading saved offers when the app opens doesn't replay them as new", () => {
+      stop();
+      useOffersStore.setState({ offers: [], hasHydrated: false });
+      stop = startNotificationWiring();
+      const saved = make(140);
+      useNotificationsStore.setState({ items: [] });
+      useOffersStore.setState({ offers: [saved], hasHydrated: true });
+      expect(useNotificationsStore.getState().items).toHaveLength(0);
     });
   });
 });

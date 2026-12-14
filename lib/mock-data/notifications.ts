@@ -6,7 +6,7 @@
 // Each notification belongs to ONE recipient. A recipient is a string key, so a
 // phone with several roles keeps separate inboxes: the same phone as buyer, as
 // seller and as rider sees only what's meant for that role.
-export type NotificationKind = "order" | "delivery" | "cash" | "account";
+export type NotificationKind = "order" | "delivery" | "cash" | "account" | "offer";
 
 export type AppNotification = {
   id: string;

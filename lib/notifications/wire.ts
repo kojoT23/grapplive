@@ -17,6 +17,8 @@ import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { LOW_STOCK_THRESHOLD } from "@/lib/seller/storeTools";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-data/verification";
+import { useOffersStore } from "@/lib/store/useOffersStore";
+import { OFFER_TTL_HOURS, AGREED_TTL_HOURS, type PriceOffer } from "@/lib/offers/rules";
 
 // Who gets told what, in one place. Rather than sprinkling notify() calls
 // through every action, this WATCHES the order, delivery, cash and rider stores
@@ -26,6 +28,7 @@ import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-dat
 //   - a failed attempt, return, cancellation, reassignment -> everyone affected
 //   - cash collected / handed over / disputed / resolved -> rider, seller, staff
 //   - a suspension -> the rider
+//   - a price offer made, answered, accepted or withdrawn -> the other side (phase 7aa)
 // It only reacts to changes made AFTER the stores have loaded from storage, so
 // opening the app never replays old history as new notifications.
 // (SMS / push / WhatsApp would hang off the same events once there's a backend.)
@@ -510,6 +513,49 @@ function onVerification(
   }
 }
 
+// Price offers (ROADMAP.md §16 phase 7aa). Whoever has to act next is told: the seller when an
+// offer arrives, the buyer when the seller accepts, counters or declines, and the seller again
+// when the buyer accepts a counter or withdraws. Running out of time makes no alert (nothing
+// changes in the store when the clock runs out; that needs a server timer).
+const offerGhs = (n: number) => `GHS ${n.toLocaleString("en-GH", { minimumFractionDigits: n % 1 === 0 ? 0 : 2 })}`;
+
+function onOffer(o: PriceOffer, was: PriceOffer | undefined) {
+  const product = useCatalogStore.getState().products.find((p) => p.id === o.productId);
+  const item = product?.name ?? "a product";
+  const shop = product?.sellerName ?? "The seller";
+  const buyerLabel = `Buyer ···${o.buyerPhone.slice(-4)}`;
+  const toSeller = (title: string, body: string) => notifySeller(o.sellerId, { kind: "offer", title, body, href: "/offers" });
+  const toBuyer = (title: string, body: string) =>
+    notifyBuyer(o.buyerPhone, { kind: "offer", title, body, href: `/product/${o.productId}/offer` });
+
+  if (!was) {
+    toSeller("New price offer", `${buyerLabel} offered ${offerGhs(o.offeredGHS)} for ${item} (listed ${offerGhs(o.listPriceGHS)}). Answer within ${OFFER_TTL_HOURS} hours.`);
+    return;
+  }
+  if (o.status === was.status) return;
+
+  if (was.status === "pending" && o.status === "accepted") {
+    toBuyer("Your offer was accepted", `${shop} accepted ${offerGhs(o.agreedGHS ?? o.offeredGHS)} for ${item}. Check out within ${AGREED_TTL_HOURS} hours to get this price.`);
+  } else if (was.status === "pending" && o.status === "countered") {
+    toBuyer("You have a counter-offer", `${shop} would do ${offerGhs(o.counterGHS ?? o.offeredGHS)} for ${item}. Answer within ${OFFER_TTL_HOURS} hours.`);
+  } else if (was.status === "pending" && o.status === "declined") {
+    toBuyer("Your offer wasn't accepted", `${shop} couldn't do ${offerGhs(o.offeredGHS)} for ${item}. You can try a higher offer.`);
+  } else if (was.status === "countered" && o.status === "accepted") {
+    toSeller("Your counter-offer was accepted", `${buyerLabel} accepted ${offerGhs(o.agreedGHS ?? 0)} for ${item}. They have ${AGREED_TTL_HOURS} hours to buy.`);
+  } else if ((was.status === "pending" || was.status === "countered") && o.status === "withdrawn") {
+    toSeller("Offer withdrawn", `${buyerLabel} withdrew their offer on ${item}.`);
+  }
+}
+
+function onOffers(
+  next: { offers: PriceOffer[]; hasHydrated: boolean },
+  prev: { offers: PriceOffer[]; hasHydrated: boolean }
+) {
+  if (!prev.hasHydrated || !next.hasHydrated || next.offers === prev.offers) return;
+  const before = new Map(prev.offers.map((o) => [o.id, o]));
+  for (const o of next.offers) onOffer(o, before.get(o.id));
+}
+
 export function startNotificationWiring(): () => void {
   const stops = [
     useDeliveryStore.subscribe(onDeliveries),
@@ -520,6 +566,7 @@ export function startNotificationWiring(): () => void {
     useDisputesStore.subscribe(onDisputes),
     useVerificationStore.subscribe(onVerification),
     useCatalogStore.subscribe(onCatalog),
+    useOffersStore.subscribe(onOffers),
   ];
   return () => stops.forEach((stop) => stop());
 }
