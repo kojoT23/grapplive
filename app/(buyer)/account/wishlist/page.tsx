@@ -6,13 +6,20 @@ import { StartShopping } from "@/components/shop/StartShopping";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
-import { getProductById } from "@/lib/mock-data/catalog";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { catalogProducts } from "@/lib/mock-data/catalog";
 
 export default function WishlistPage() {
   const productIds = useWishlistStore((s) => s.productIds);
 
+  // Live catalog (what sellers add and edit), like the cart and checkout; until it has loaded
+  // from the device the built-in samples are used. A product the seller has deleted drops out.
+  const catalogHasHydrated = useCatalogStore((s) => s.hasHydrated);
+  const catalog = useCatalogStore((s) => s.products);
+  const source = catalogHasHydrated ? catalog : catalogProducts;
+
   const products = productIds
-    .map((id) => getProductById(id))
+    .map((id) => source.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (

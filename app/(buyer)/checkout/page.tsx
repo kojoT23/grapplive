@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconLink } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
@@ -328,7 +329,11 @@ export default function CheckoutPage() {
               <div className="divide-y divide-gl-bg-muted">
                 {group.rows.map(({ item, product }) => (
                   <div key={product.id} className="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
-                    <div className="w-9 h-9 rounded-md shrink-0 overflow-hidden gl-shimmer" />
+                    <div className="relative w-9 h-9 rounded-md shrink-0 overflow-hidden gl-shimmer">
+                      {product.images?.[0] ? (
+                        <Image src={product.images[0]} alt="" fill sizes="36px" className="object-cover" unoptimized />
+                      ) : null}
+                    </div>
                     <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
                       <span className="min-w-0">
                         <span className="block text-xs text-gl-text-secondary truncate">
