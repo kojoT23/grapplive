@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconLink } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
 import { useDeliveryDetailsForm } from "@/lib/hooks/useDeliveryDetailsForm";
+import { StartShopping } from "@/components/shop/StartShopping";
 import { DeliveryDetailsForm } from "@/components/checkout/DeliveryDetailsForm";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { useOrdersStore, type NewOrderGroupInput } from "@/lib/store/useOrdersStore";
@@ -98,27 +99,23 @@ export default function CheckoutPage() {
 
   if (subtotal === 0) {
     return (
-      <div className="px-3 md:px-5 pt-4">
-        <div className="text-[12px] text-gl-text-secondary mb-3">
-          {items.length > 0
+      <StartShopping
+        message={
+          items.length > 0
             ? "The items in your cart are no longer available."
-            : "Your cart is empty — nothing to check out."}
-        </div>
-        {items.length > 0 && (
-          <button
-            onClick={clearCart}
-            className="mr-2 border border-gl-border-strong text-gl-text text-xs font-semibold px-4 py-2 rounded-lg active:bg-gl-bg-muted"
-          >
-            Clear cart
-          </button>
-        )}
-        <button
-          onClick={() => router.push("/home")}
-          className="bg-gl-brand text-white text-xs font-semibold px-4 py-2 rounded-lg active:opacity-80 transition-opacity"
-        >
-          Browse products
-        </button>
-      </div>
+            : "Your cart is empty — nothing to check out."
+        }
+        extraAction={
+          items.length > 0 ? (
+            <button
+              onClick={clearCart}
+              className="border border-gl-border-strong text-gl-text text-xs font-semibold px-4 py-2 rounded-lg active:bg-gl-bg-muted"
+            >
+              Clear cart
+            </button>
+          ) : null
+        }
+      />
     );
   }
 

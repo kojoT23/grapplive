@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
@@ -9,6 +8,7 @@ import { useOffersStore } from "@/lib/store/useOffersStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { lineUnitPrice } from "@/lib/offers/rules";
+import { StartShopping } from "@/components/shop/StartShopping";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -49,15 +49,7 @@ export default function CartPage() {
       </div>
 
       {lineItems.length === 0 ? (
-        <div className="px-3 md:px-5 py-10 text-center">
-          <div className="text-[12px] text-gl-text-secondary mb-3">Your cart is empty</div>
-          <Link
-            href="/home"
-            className="inline-block bg-gl-brand text-white text-xs font-semibold px-4 py-2 rounded-lg active:opacity-80 transition-opacity"
-          >
-            Browse products
-          </Link>
-        </div>
+        <StartShopping message="Your cart is empty" />
       ) : (
         <>
           <div className="px-3 md:px-5">
