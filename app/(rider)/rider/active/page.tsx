@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconCash, IconPhone } from "@tabler/icons-react";
+import { IconArrowLeft, IconCash, IconPhone, IconRoute, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
@@ -11,6 +11,11 @@ import { riderTabs } from "@/lib/nav/rider-tabs";
 import { halfFeeGHS } from "@/lib/delivery/earnings";
 import { isValidPin } from "@/lib/mock-data/deliveryDetails";
 import { NavigateLinks } from "@/components/rider/NavigateLinks";
+import { CodeBoxes } from "@/components/rider/CodeBoxes";
+import { SlideToConfirm } from "@/components/rider/SlideToConfirm";
+import { itemSummary, jobRef, riderStatusChip } from "@/lib/delivery/riderJob";
+import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { supportWhatsAppUrl } from "@/lib/config/support";
 import { pinTarget, searchTarget } from "@/lib/maps/links";
 import { useDeliveryStore, activeDeliveryFor } from "@/lib/store/useDeliveryStore";
 import {
@@ -49,6 +54,7 @@ export default function RiderActivePage() {
   const reportFailure = useDeliveryStore((s) => s.reportFailure);
   const confirmReturn = useDeliveryStore((s) => s.confirmReturn);
   const releaseJob = useDeliveryStore((s) => s.releaseJob);
+  const orders = useOrdersStore((s) => s.orders);
 
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState("");
@@ -80,9 +86,9 @@ export default function RiderActivePage() {
     ? deliveries.find((d) => d.id === finishedId)
     : undefined;
 
-  const shell = (children: React.ReactNode) => (
+  const shell = (children: React.ReactNode, header?: React.ReactNode) => (
     <div className="pb-16">
-      <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Active delivery</h1>
+      {header ?? <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Active delivery</h1>}
       {children}
       <TabBar tabs={riderTabs} activeHref="/rider/active" />
     </div>
@@ -154,14 +160,91 @@ export default function RiderActivePage() {
     if (reportFailure(active.id, rider.id, reason) === "ok") router.push("/rider");
   };
 
+  // The order this delivery belongs to, for the item names and how it is paid (the delivery
+  // record itself carries neither). Missing when the order is not on this device.
+  const group = orders.flatMap((o) => o.groups).find((g) => g.id === active.orderGroupId);
+  const items = itemSummary(group?.items ?? []);
+  const isInstantConfirm = group?.paymentMethod === "instant_confirm";
+  const supportUrl = supportWhatsAppUrl();
+
+  const header = (
+    <div className="px-3 md:px-5 pt-3.5 pb-2 flex items-start justify-between gap-2">
+      <div className="flex items-start gap-2 min-w-0">
+        <Link href="/rider" aria-label="Back to jobs" className="mt-0.5 active:opacity-60">
+          <IconArrowLeft size={18} className="text-gl-text" />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="text-[14px] font-semibold text-gl-text truncate">Active Job · {jobRef(active.orderGroupId)}</h1>
+          <span className="inline-block mt-1 rounded-md bg-gl-green-soft-bg px-2 py-0.5 text-xs font-semibold text-gl-green-soft-text">
+            {riderStatusChip(active.status)}
+          </span>
+        </div>
+      </div>
+      {supportUrl ? (
+        <a
+          href={supportUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 rounded-lg bg-gl-brand-soft-bg px-3 py-2 text-xs font-semibold text-gl-brand-soft-text active:opacity-70"
+        >
+          Support
+        </a>
+      ) : (
+        <span className="shrink-0 rounded-lg bg-gl-bg-muted px-3 py-2 text-xs font-semibold text-gl-text-secondary">
+          Support · Soon
+        </span>
+      )}
+    </div>
+  );
+
   return shell(
     <>
-      <div className="mx-3 md:mx-5 mb-3 border-[1.5px] border-gl-brand rounded-lg px-3 py-2.5 bg-gl-brand-soft-bg">
-        <div className="text-xs text-gl-brand-soft-text mb-0.5">NEXT</div>
+      <div className="mx-3 md:mx-5 mb-3 rounded-2xl border border-gl-border bg-white p-3 shadow-sm">
+        <div className="flex items-center gap-2 text-xs text-gl-text-secondary mb-1">
+          <IconRoute size={16} className="text-gl-brand" aria-hidden="true" />
+          Your route · about {active.etaMinutes} mins · {Math.round((active.pickupKm + active.dropoffKm) * 10) / 10} km
+        </div>
         <div className="text-[13px] font-semibold text-gl-text">{stepTitle[active.status]}</div>
+        <div className="text-xs text-gl-text-secondary">
+          {active.sellerName} ({active.pickupArea}) → {active.dropoffArea}
+        </div>
+        <div className="text-xs text-gl-text-muted mt-1">
+          Live map is coming. Open the route in your maps app from the cards below.
+        </div>
       </div>
 
-      <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
+      <div className="mx-3 md:mx-5 mb-3 rounded-2xl border border-gl-border bg-white p-3 shadow-sm">
+        <div className="text-[13px] font-semibold text-gl-text mb-2">Order &amp; Handover</div>
+        {items && <div className="text-[13px] text-gl-text">{items}</div>}
+        <div className="text-xs text-gl-text-secondary">{active.sellerName}</div>
+        <div className="text-xs text-gl-text-muted mt-1">Seller packing photo · Soon</div>
+        {active.status !== "returning" && (
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {active.customerPhone ? (
+              <>
+                <a
+                  href={`tel:${active.customerPhone}`}
+                  className="flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg border border-gl-border-strong text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
+                >
+                  <IconPhone size={15} aria-hidden="true" /> Call Buyer
+                </a>
+                <a
+                  href={whatsappLink(active.customerPhone)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center min-h-[40px] rounded-lg border border-gl-border-strong text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
+                >
+                  WhatsApp
+                </a>
+              </>
+            ) : (
+              <div className="col-span-2 text-xs text-gl-amber">No customer phone on this order.</div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-2xl p-3">
         <div className="text-xs text-gl-text-secondary mb-0.5">Pickup · {active.pickupKm} km</div>
         <div className="text-[12px] font-semibold text-gl-text">{active.sellerName}</div>
         <div className="text-xs text-gl-text-secondary mb-2">{active.pickupArea}</div>
@@ -170,7 +253,7 @@ export default function RiderActivePage() {
 
       {active.status !== "returning" && (
         <>
-      <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-lg p-3">
+      <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-2xl p-3">
         <div className="text-xs text-gl-text-secondary mb-0.5">Drop-off · {active.dropoffKm} km</div>
         {active.customerName && (
           <div className="text-[12px] font-semibold text-gl-text">{active.customerName}</div>
@@ -206,32 +289,10 @@ export default function RiderActivePage() {
         <div className="text-xs text-gl-text-secondary mt-1 mb-2">
           {active.customerPhone || "No customer phone on this order"}
         </div>
-        <div className="mb-2">
-          <NavigateLinks
-            target={isValidPin(active.pin) ? pinTarget(active.pin) : searchTarget(`${active.landmark ?? ""} ${active.dropoffArea}`)}
-            place="the customer"
-          />
-        </div>
-        <div className="flex gap-4">
-          {active.customerPhone && (
-            <>
-              <a
-                href={`tel:${active.customerPhone}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
-              >
-                <IconPhone size={14} /> Call
-              </a>
-              <a
-                href={whatsappLink(active.customerPhone)}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-semibold text-gl-brand active:opacity-60"
-              >
-                WhatsApp
-              </a>
-            </>
-          )}
-        </div>
+        <NavigateLinks
+          target={isValidPin(active.pin) ? pinTarget(active.pin) : searchTarget(`${active.landmark ?? ""} ${active.dropoffArea}`)}
+          place="the customer"
+        />
       </div>
 
       <div className="mx-3 md:mx-5 mb-3 flex items-center justify-between text-xs">
@@ -264,44 +325,50 @@ export default function RiderActivePage() {
           </p>
           <button
             onClick={handleReturned}
-            className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold active:opacity-90"
+            className="w-full bg-gl-brand text-white rounded-xl py-3 text-[13px] font-semibold active:opacity-90"
           >
             I&apos;ve returned the parcel
           </button>
         </div>
       ) : active.status === "at_dropoff" ? (
         <div className="mx-3 md:mx-5">
-          <label className="text-xs text-gl-text-secondary mb-1.5 block">
-            Ask the customer for their 4-digit delivery code
-          </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            maxLength={4}
-            value={otp}
-            onChange={(e) => {
-              setOtp(e.target.value.replace(/\D/g, ""));
-              setOtpError("");
-            }}
-            disabled={locked}
-            placeholder="• • • •"
-            className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[18px] tracking-[0.4em] text-center text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand disabled:opacity-50"
-          />
+          <div className="rounded-2xl border border-dashed border-gl-amber bg-gl-amber-soft-bg p-3 mb-3">
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-gl-amber-soft-text">
+              <IconShieldCheck size={16} aria-hidden="true" />
+              {isInstantConfirm ? "Instant Confirm Escrow Release" : "Confirm delivery"}
+            </div>
+            <p className="text-xs text-gl-text-secondary mt-0.5 mb-3">
+              {isInstantConfirm
+                ? `Ask the buyer for their 4-digit code. Once it is entered, GHS ${riderPayFor(active)} is added to your earnings.`
+                : `Ask the buyer for their 4-digit delivery code. Once it is entered, GHS ${riderPayFor(active)} is added to your earnings.`}
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gl-text">Enter 4-digit Buyer PIN</span>
+              <CodeBoxes
+                value={otp}
+                onChange={(next) => {
+                  setOtp(next);
+                  setOtpError("");
+                }}
+                disabled={locked}
+                label="Buyer's 4-digit delivery code"
+              />
+            </div>
+            <div className="mt-2 text-xs text-gl-text-muted">Or take a drop-off photo · Soon</div>
+          </div>
           {otpError && <p className="text-xs text-gl-red mb-2">{otpError}</p>}
-          <button
-            onClick={handleConfirm}
+          <SlideToConfirm
+            label={`Slide to Complete · earn GHS ${riderPayFor(active)}`}
             disabled={otp.length !== 4 || locked}
-            className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold mt-1 transition-opacity active:opacity-90 disabled:opacity-40"
-          >
-            Confirm delivery
-          </button>
+            onConfirm={handleConfirm}
+          />
         </div>
       ) : (
         step && (
           <div className="mx-3 md:mx-5">
             <button
               onClick={handleAdvance}
-              className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold active:opacity-90"
+              className="w-full bg-gl-brand text-white rounded-xl py-3 text-[13px] font-semibold active:opacity-90"
             >
               {step.buttonLabel}
             </button>
@@ -351,6 +418,7 @@ export default function RiderActivePage() {
           </button>
         </div>
       )}
-    </>
+    </>,
+    header
   );
 }
