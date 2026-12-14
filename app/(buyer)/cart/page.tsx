@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
@@ -8,7 +9,12 @@ import { useOffersStore } from "@/lib/store/useOffersStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { lineUnitPrice } from "@/lib/offers/rules";
+import Image from "next/image";
 import { StartShopping } from "@/components/shop/StartShopping";
+import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductMasonry } from "@/components/ui/ProductMasonry";
+import { catalogProducts } from "@/lib/mock-data/catalog";
+import { pickAlsoLike } from "@/lib/shop/startShopping";
 
 function formatGHS(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH")}`;
@@ -37,6 +43,10 @@ export default function CartPage() {
     })
     .filter((i): i is NonNullable<typeof i> => i !== null);
 
+  // Under the cart: live products like the ones in it (same categories first).
+  const hasHydrated = useCatalogStore((s) => s.hasHydrated);
+  const alsoLike = pickAlsoLike(hasHydrated ? products : catalogProducts, lineItems.map((i) => i.product.id));
+
   const total = lineItems.reduce((sum, i) => sum + i.unitGHS * i.quantity, 0);
 
   return (
@@ -58,7 +68,15 @@ export default function CartPage() {
                 key={product.id}
                 className="flex items-center gap-2.5 py-2.5 border-b border-gl-bg-muted last:border-b-0"
               >
-                <div className="w-14 h-14 rounded-lg shrink-0 overflow-hidden gl-shimmer" />
+                <Link
+                  href={product.sourceType === "grapplive" ? `/grappstore/product/${product.id}` : `/product/${product.id}`}
+                  className="relative w-14 h-14 rounded-lg shrink-0 overflow-hidden gl-shimmer"
+                  aria-label={product.name}
+                >
+                  {product.images?.[0] ? (
+                    <Image src={product.images[0]} alt={product.name} fill sizes="56px" className="object-cover" unoptimized />
+                  ) : null}
+                </Link>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-gl-text truncate">{product.name}</div>
                   <div className="text-xs font-semibold text-gl-text mb-1.5">
@@ -117,6 +135,13 @@ export default function CartPage() {
               Continue to checkout
             </button>
           </div>
+
+          {alsoLike.length > 0 ? (
+            <section className="mt-6">
+              <h2 className="px-3 md:px-5 text-[13px] font-semibold text-gl-text mb-2">You may also like</h2>
+              <ProductMasonry items={alsoLike} className="px-3 md:px-5" renderItem={(product) => <ProductCard product={product} />} />
+            </section>
+          ) : null}
         </>
       )}
     </div>

@@ -44,3 +44,21 @@ export function pickTrending(
     )
     .slice(0, max);
 }
+
+export const ALSO_LIKE_MAX = 6;
+
+// "You may also like" under a cart that has items: live products from the same main
+// categories as what is in the cart come first (most sold first), then other trending
+// products to fill up. Anything already in the cart is left out.
+export function pickAlsoLike(
+  products: CatalogProduct[],
+  cartProductIds: string[],
+  max: number = ALSO_LIKE_MAX,
+): CatalogProduct[] {
+  const inCart = new Set(cartProductIds);
+  const categories = new Set(products.filter((p) => inCart.has(p.id)).map((p) => p.category));
+  const ranked = pickTrending(products, cartProductIds, products.length);
+  const same = ranked.filter((p) => categories.has(p.category));
+  const rest = ranked.filter((p) => !categories.has(p.category));
+  return [...same, ...rest].slice(0, max);
+}

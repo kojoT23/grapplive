@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalogProducts, type CatalogProduct } from "@/lib/mock-data/catalog";
-import { pickOfferProducts, pickTrending } from "@/lib/shop/startShopping";
+import { pickAlsoLike, pickOfferProducts, pickTrending } from "@/lib/shop/startShopping";
 
 const base = catalogProducts[0];
 const make = (id: string, over: Partial<CatalogProduct> = {}): CatalogProduct => ({
@@ -62,5 +62,27 @@ describe("pickTrending", () => {
     const list = [make("a", { unitsSold: 1 }), make("b", { unitsSold: 2 })];
     pickTrending(list);
     expect(list.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("pickAlsoLike", () => {
+  const list = [
+    make("cart1", { category: "phones", unitsSold: 1 }),
+    make("p2", { category: "phones", unitsSold: 2 }),
+    make("h1", { category: "home", unitsSold: 50 }),
+    make("p3", { category: "phones", unitsSold: 9, status: "paused" }),
+    make("p4", { category: "phones", unitsSold: 7 }),
+  ];
+
+  it("puts products from the cart's categories first, never the cart items, only live", () => {
+    expect(pickAlsoLike(list, ["cart1"]).map((p) => p.id)).toEqual(["p4", "p2", "h1"]);
+  });
+
+  it("fills up with other products and respects the maximum", () => {
+    expect(pickAlsoLike(list, ["cart1"], 2).map((p) => p.id)).toEqual(["p4", "p2"]);
+  });
+
+  it("falls back to trending when the cart items are unknown", () => {
+    expect(pickAlsoLike(list, ["gone"]).map((p) => p.id)).toEqual(["h1", "p4", "p2", "cart1"]);
   });
 });
