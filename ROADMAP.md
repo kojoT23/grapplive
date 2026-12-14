@@ -714,6 +714,9 @@ affected by a staff action, staff roles/permissions beyond all-or-nothing, an
 audit log outside each delivery's own timeline, and the rest of §4.5 (users,
 sellers, products, refunds, commissions, analytics).
 
+*Proposal:* move these staff screens out of GrappStore into a separate staff app,
+GrappDashboard. See §17.
+
 ---
 
 ## 13. Notifications
@@ -1433,6 +1436,106 @@ look into each one)
   was walked with throwaway Playwright scripts that are not in the repo). During
   phase 4 a render loop crashed the product page while every unit test passed; it was
   only caught by opening the page in a browser.
+
+---
+
+## 17. GrappDashboard — a separate staff and support app (proposal)
+
+*Added after reviewing the blueprint v6 (Figures 4A and 5A to 5C). **Decided:** staff and
+customer-service tools should not live in the customer app; they belong in a separate
+app, called **GrappDashboard**, for support agents and operations. **Everything else
+below is a suggestion to think over; nothing is built.***
+
+**Where staff tools are today (checked).** The Ops hub at `/grappstore/ops` (§12) has
+nine tabs: Deliveries, Cash, Disputes, Orders (audit), Verification (sellers), Rider
+IDs, Riders, Revenue and Pricing (nine boards in `components/ops/`, about 1,340 lines).
+Around it: `/grappstore/staff-access`, `/grappstore/fulfillment`, `/grappstore/scan`.
+`/grappstore/inbox` is a customer-facing help page, **not** an agent inbox. The staff
+role is still a passphrase (§12), so none of it is real access control yet. So a good
+part of Figures 5A to 5C already exists, inside the shop's route group.
+
+**How the blueprint maps onto it**
+- *5A left, ID verification queue:* exists (Verification and Rider IDs tabs, approve or
+  reject with a note). Missing: the selfie-match score and "request reshoot".
+- *5A right, escrow override (force release / refund the buyer's wallet):* not built.
+  There is no escrow ledger or wallet until the backend; today's refund handling is the
+  Disputes tab ("mark as refunded").
+- *5B left, seller catalog and store audit queue:* not built (pending / flagged /
+  verified listings, a restricted-items check).
+- *5B right, buyer CRM, VIP tags and voucher dispatch:* not built. Needs buyer profiles
+  and tags (backend) and a voucher system.
+- *5C, desktop control center and 360-degree dispute monitor:* partly. The Orders audit,
+  Disputes and the delivery timeline hold the pieces; they are not one screen, and the
+  layout is phone-first.
+- *4A left, support inbox with SLA countdowns and one owner per conversation:* not
+  built. Needs real-time chat (backend). *4A right, the order-pinned chat,* has a
+  customer side (in the buyer, seller and rider apps) and an agent side (here).
+
+**Why a separate app**
+- *Security.* ID photos and selfies, escrow overrides, refunds and delivery PINs need
+  their own sign-in, per-role permissions and an audit log, and should not ship in the
+  customer bundle or share its domain and session.
+- *Who and where.* Agents work at a desk; riders, sellers and buyers are on phones. The
+  blueprint already draws a desktop control center, so a phone-only "Admin tab" inside
+  the customer app is not needed if the dashboard also works in a phone browser.
+- *Clarity.* GrappStore is the official shop. Staff tools under `/grappstore/` make it
+  look as if they belong to the shop.
+
+**The limit to plan around.** The app saves everything in each browser. A dashboard on
+a different web address could not see the buyer's, seller's or rider's data until there
+is a backend, so splitting it into its own site now would show an empty dashboard and
+break the end-to-end demo.
+
+**Suggested approach, in three stages**
+1. *Now (frontend only): draw the boundary inside this project.* A separate area at
+   **`/grappdashboard`** (`/dashboard` is already the seller's page) with its own layout
+   and menu, desktop-first and usable on a phone. Move the Ops hub, staff-access,
+   fulfilment and scan out of `/grappstore/*`; keep the `grapplive_staff` gate; no links
+   to it from buyer, seller or rider screens. GrappStore becomes the shop only. Old
+   `/grappstore/ops` addresses could redirect for a while.
+2. *Still frontend:* add what needs no server: the seller catalog audit queue, the
+   selfie-match view and "request reshoot", and one 360-degree order screen that reuses
+   the existing timelines.
+3. *Backend phase:* lift it out as its own site (own domain, staff accounts with
+   two-step sign-in, per-role permissions, an audit log), sharing the rules and types
+   through a shared package or a monorepo. Build the support inbox and escrow override
+   then, with real chat, the wallet ledger and buyer tags.
+
+**Roles (to decide; today it is all-or-nothing).** Suggested: *support agent* (see
+orders, chat, small disputes), *support lead* (assign, SLA, overrides with a reason),
+*operations* (deliveries, riders, cash), *KYC reviewer* (seller and rider IDs),
+*finance* (cash, revenue, pricing, refunds), *admin* (staff accounts and settings).
+
+**Rules to carry over**
+- A delivery PIN is never shown to staff or posted in a chat. The blueprint's Figure 4A
+  shows the PIN on the pinned order card and the buyer typing it into the thread; that
+  would let a rider or an agent confirm a delivery that never happened. Staff can only
+  release or refund through the escrow override, with a reason.
+- Every staff action records who, the previous state, the new state and a reference
+  (AGENTS.md §33); overrides need a reason.
+- ID photos, selfies and voice recordings are viewable only by the role that needs them,
+  and each view is logged. The data-protection questions (§16, voice recordings) must be
+  answered before real documents are stored.
+
+**Open questions**
+1. First version: suggested = stage 1 plus the seller catalog audit and the 360-degree
+   order screen; the support inbox and escrow override wait for the backend.
+2. The role list above.
+3. The site name or domain for the later separate deployment.
+4. Do fulfilment (packing the official store's orders) and the barcode scan belong in
+   the dashboard, or in a store-staff area of GrappStore?
+5. Staff sign-in now (a passphrase, as today) and later (email or phone plus a second
+   step).
+6. Phone support: responsive web only, or a separate staff phone app much later?
+7. Keep old `/grappstore/ops` addresses as redirects, or remove them?
+
+**Patch numbering.** The sandbox working from the blueprint numbers its patches **7-B1,
+7-B2, ...**, so they cannot collide with the 7a, 7b, ... 7aa, 7ab, ... sequence of the
+other sandbox. Planned next there: **7-B1**, a "Start shopping" block (a trust strip,
+products open to offers, trending items, category chips and, for a visitor who is not
+signed in, "Sign in to check out and track your orders") for the empty cart, empty
+checkout and empty wishlist, which today show one line and a button. Then GrappDashboard
+stage 1, once the open questions above are answered.
 
 ---
 
