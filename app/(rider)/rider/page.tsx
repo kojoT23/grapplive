@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconCash } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCash, IconMapPin, IconRoute } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { useSecondsUntil } from "@/lib/hooks/useSecondsUntil";
 import { riderTabs } from "@/lib/nav/rider-tabs";
 import { ScheduledJobs } from "@/components/rider/ScheduledJobs";
-import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { JobsTop, TodayCards, VerifiedRiderCard } from "@/components/rider/JobsTop";
+import { earnedSince, startOfDay } from "@/lib/delivery/earnings";
+import { deliveriesSince, kmOf } from "@/lib/delivery/riderToday";
 import { riderRecipient } from "@/lib/mock-data/notifications";
 import { useNow } from "@/lib/hooks/useNow";
 import { useRiderStore } from "@/lib/store/useRiderStore";
@@ -57,52 +59,82 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
     else setMessage("This job is no longer available.");
   };
 
+  const RING = 2 * Math.PI * 16;
+
   return (
-    <div className="mx-3 md:mx-5 border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg">
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-xs font-semibold text-gl-brand-soft-text">NEW DELIVERY REQUEST</span>
-        <span className="text-xs font-semibold text-gl-text">{shown}s</span>
-      </div>
-      <div className="h-1 rounded-full bg-gl-border mb-3 overflow-hidden">
-        <div
-          className="h-full bg-gl-brand transition-[width] duration-1000 ease-linear"
-          style={{ width: `${(shown / OFFER_SECONDS) * 100}%` }}
-        />
+    <div className="mx-3 md:mx-5 border-[1.5px] border-gl-brand rounded-2xl bg-white overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between bg-gl-brand-soft-bg px-3 py-2.5">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-gl-text">
+          <IconAlertTriangle size={18} className="text-gl-brand" aria-hidden="true" />
+          New Delivery Request
+        </div>
+        <div className="relative h-10 w-10" role="timer" aria-label={`${shown} seconds left to accept`}>
+          <svg viewBox="0 0 40 40" className="h-10 w-10 -rotate-90" aria-hidden="true">
+            <circle cx="20" cy="20" r="16" fill="none" strokeWidth="3" className="stroke-gl-border" />
+            <circle
+              cx="20"
+              cy="20"
+              r="16"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap="round"
+              className="stroke-gl-brand transition-[stroke-dashoffset] duration-1000 ease-linear"
+              strokeDasharray={RING}
+              strokeDashoffset={RING * (1 - shown / OFFER_SECONDS)}
+            />
+          </svg>
+          <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-gl-text">{shown}s</span>
+        </div>
       </div>
 
-      <div className="flex justify-between items-start mb-3">
-        <div>
-          <div className="text-xs text-gl-text-secondary">Pickup · {delivery.pickupKm} km away</div>
-          <div className="text-[12px] font-semibold text-gl-text">{delivery.sellerName}</div>
-          <div className="text-xs text-gl-text-secondary mb-2">{delivery.pickupArea}</div>
-          <div className="text-xs text-gl-text-secondary">Drop-off · {delivery.dropoffKm} km trip</div>
-          <div className="text-[12px] font-semibold text-gl-text">{delivery.dropoffArea}</div>
-        </div>
-        <div className="text-right">
-          <div className="text-xs text-gl-text-secondary">You earn</div>
-          <div className="text-[16px] font-bold text-gl-text">GHS {riderPayFor(delivery)}</div>
-          {delivery.codAmountGHS > 0 && (
-            <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gl-amber">
-              <IconCash size={12} /> Collect GHS {delivery.codAmountGHS}
+      <div className="px-3 pt-3">
+        <div className="flex gap-2.5">
+          <div className="flex flex-col items-center pt-0.5" aria-hidden="true">
+            <IconMapPin size={16} className="text-gl-text-muted" />
+            <span className="my-1 w-px flex-1 border-l border-dashed border-gl-border-strong" />
+            <IconMapPin size={16} className="text-gl-brand" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[13px] font-semibold text-gl-text truncate">
+              {delivery.sellerName} <span className="font-normal text-gl-text-secondary">({delivery.pickupArea})</span>
             </div>
-          )}
+            <div className="text-xs text-gl-text-secondary mb-3">Pickup · {delivery.pickupKm} km away</div>
+            <div className="text-[13px] font-semibold text-gl-text truncate">{delivery.dropoffArea}</div>
+            <div className="text-xs text-gl-text-secondary">Drop-off</div>
+          </div>
         </div>
+
+        <div className="mt-3 pt-3 border-t border-gl-border flex items-start gap-2.5">
+          <IconRoute size={16} className="text-gl-text-muted mt-0.5 shrink-0" aria-hidden="true" />
+          <div>
+            <div className="text-[13px] text-gl-text">
+              {delivery.dropoffKm} km trip · <span className="font-semibold">GHS {riderPayFor(delivery)} payout</span>
+            </div>
+            <div className="text-xs text-gl-text-secondary">About {delivery.etaMinutes} mins</div>
+          </div>
+        </div>
+
+        {delivery.codAmountGHS > 0 && (
+          <div className="mt-3 pt-3 border-t border-gl-border flex items-center gap-2.5 text-[13px] font-semibold text-gl-amber-soft-text">
+            <IconCash size={16} className="shrink-0" aria-hidden="true" /> Collect GHS {delivery.codAmountGHS} from the buyer
+          </div>
+        )}
       </div>
 
-      {message && <p className="text-xs text-gl-red mb-2">{message}</p>}
+      {message && <p className="px-3 pt-2 text-xs text-gl-red">{message}</p>}
 
-      <div className="flex gap-2">
-        <button
-          onClick={() => declineOffer(delivery.id, riderId)}
-          className="flex-1 border border-gl-border-strong text-gl-text text-[12px] font-semibold py-2.5 rounded-lg active:bg-gl-bg-muted transition-colors"
-        >
-          Decline
-        </button>
+      <div className="px-3 pb-3 pt-3">
         <button
           onClick={handleAccept}
-          className="flex-[2] bg-gl-brand text-white text-[12px] font-semibold py-2.5 rounded-lg active:opacity-90 transition-opacity"
+          className="w-full bg-gl-brand text-white text-[14px] font-semibold py-3 rounded-xl active:opacity-90 transition-opacity"
         >
-          Accept
+          Accept Order ({shown}s)
+        </button>
+        <button
+          onClick={() => declineOffer(delivery.id, riderId)}
+          className="w-full mt-1.5 text-gl-text-secondary text-xs font-semibold py-2.5 rounded-xl active:bg-gl-bg-muted transition-colors"
+        >
+          Decline
         </button>
       </div>
     </div>
@@ -156,6 +188,8 @@ export default function RiderJobsPage() {
 
   const active = activeDeliveryFor(deliveries, rider.id);
   const heldCash = heldTotal(cashEntries, rider.id);
+  const dayStart = startOfDay(now);
+  const doneToday = deliveriesSince(deliveries, rider.id, dayStart);
 
   // Why there's nothing to show — so an empty screen is never a mystery.
   // Same-day requests only; scheduled jobs have their own list below.
@@ -168,40 +202,21 @@ export default function RiderJobsPage() {
 
   return (
     <div className="pb-16">
-      <div className="px-3 md:px-5 pt-3.5 pb-2 flex items-start justify-between">
-        <div>
-          <div className="text-[13px] text-gl-text-secondary">Rider</div>
-          <div className="text-[15px] font-semibold text-gl-text">{rider.name}</div>
-        </div>
-        <NotificationBell recipient={riderRecipient(rider.id)} />
-      </div>
+      <JobsTop
+        area={rider.area}
+        online={online}
+        canSwitch={!active && !suspended && idApproved}
+        onToggle={() => setOnline(rider.id, !online)}
+        bellRecipient={riderRecipient(rider.id)}
+      />
 
-      <div className="mx-3 md:mx-5 mb-3 flex items-center justify-between border border-gl-border rounded-lg px-3 py-2.5">
-        <div>
-          <div className="text-[12px] font-semibold text-gl-text">
-            {online ? "You're online" : "You're offline"}
-          </div>
-          <div className="text-xs text-gl-text-secondary">
-            {active
-              ? "Finish your delivery to change this"
-              : online
-                ? `Looking for requests in ${rider.area}`
-                : idApproved
-                  ? "Go online to receive delivery requests"
-                  : "Verify your ID to go online"}
-          </div>
-        </div>
-        <button
-          onClick={() => setOnline(rider.id, !online)}
-          disabled={Boolean(active) || suspended || !idApproved}
-          aria-pressed={online}
-          className={`text-xs font-semibold px-3.5 py-1.5 rounded-full transition-colors disabled:opacity-40 ${
-            online ? "bg-gl-green text-white" : "bg-gl-bg-muted text-gl-text active:bg-gl-border"
-          }`}
-        >
-          {online ? "Online" : "Go online"}
-        </button>
-      </div>
+      {idApproved && <VerifiedRiderCard trips={rider.tripsCompleted} rating={rider.rating} />}
+
+      <TodayCards
+        earnedText={`GHS ${earnedSince(deliveries, rider.id, dayStart).toLocaleString("en-GH")}`}
+        deliveries={doneToday.length}
+        km={kmOf(doneToday)}
+      />
 
       {!idApproved && !suspended && (
         <Link href="/rider/verify" className="block mx-3 md:mx-5 mb-3 border border-gl-amber rounded-lg px-3 py-2.5 active:opacity-90">
@@ -244,23 +259,6 @@ export default function RiderJobsPage() {
           </div>
         </Link>
       )}
-
-      <div className="mx-3 md:mx-5 mb-3 grid grid-cols-3 gap-2">
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">Trips</div>
-          <div className="text-[14px] font-semibold text-gl-text">{rider.tripsCompleted}</div>
-        </div>
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">Rating</div>
-          <div className="text-[14px] font-semibold text-gl-text">
-            {rider.rating === null ? "—" : rider.rating.toFixed(1)}
-          </div>
-        </div>
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">Area</div>
-          <div className="text-[14px] font-semibold text-gl-text">{rider.area}</div>
-        </div>
-      </div>
 
       {active ? (
         <Link
