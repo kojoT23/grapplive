@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconCamera } from "@tabler/icons-react";
 import { compressImageFile, MAX_IMAGE_BYTES } from "@/lib/utils/image-upload";
 import { MAX_PHOTO_CHARS } from "@/lib/mock-data/riderId";
 
@@ -43,25 +44,31 @@ export function IdPhotoPicker({
 
   return (
     <div className="mb-3">
-      <label htmlFor={id} className="block text-xs font-semibold text-gl-text mb-0.5">
-        {label}
-      </label>
-      <p className="text-xs text-gl-text-secondary mb-1.5">{hint}</p>
       {value && (
         // eslint-disable-next-line @next/next/no-img-element -- a local data URL, never sent anywhere
-        <img src={value} alt={`${label}, as you will send it`} className="w-full max-h-48 object-contain rounded-lg border border-gl-border mb-1.5 bg-gl-bg-muted" />
+        <img src={value} alt={`${label}, as you will send it`} className="w-full max-h-48 object-contain rounded-xl border border-gl-border mb-1.5 bg-gl-bg-muted" />
       )}
-      <input
-        id={id}
-        type="file"
-        accept="image/*"
-        capture={capture}
-        onChange={(e) => {
-          pick(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-        className="block w-full text-xs text-gl-text file:mr-3 file:rounded-lg file:border file:border-gl-border-strong file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-gl-text"
-      />
+      <label
+        htmlFor={id}
+        className="flex items-center gap-3 rounded-xl border border-dashed border-gl-brand bg-gl-brand-soft-bg px-3 py-3 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gl-brand"
+      >
+        <IconCamera size={22} className="text-gl-brand shrink-0" aria-hidden="true" />
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold text-gl-brand-soft-text">{value ? `Retake: ${label}` : `Tap to add: ${label}`}</span>
+          <span className="block text-xs text-gl-text-secondary">{hint}</span>
+        </span>
+        <input
+          id={id}
+          type="file"
+          accept="image/*"
+          capture={capture}
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+          className="sr-only"
+        />
+      </label>
       {busy && <p className="text-xs text-gl-text-secondary mt-1">Preparing the photo…</p>}
       {error && (
         <p className="text-xs text-gl-red mt-1" role="alert">

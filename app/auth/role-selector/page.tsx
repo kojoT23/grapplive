@@ -12,7 +12,7 @@ import {
 import { serviceAreas } from "@/lib/mock-data/serviceAreas";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { SELLER_TYPES, commissionNote, type SellerType } from "@/lib/seller/onboarding";
-import { IconShoppingBag, IconBuildingStore, IconMotorbike, IconCircleCheck, IconCircle } from "@tabler/icons-react";
+import { IconShoppingBag, IconBuildingStore, IconMotorbike, IconCircleCheck, IconCircle, IconBike, IconCar, IconCheck } from "@tabler/icons-react";
 
 export default function RoleSelectorPage() {
   const router = useRouter();
@@ -98,60 +98,69 @@ export default function RoleSelectorPage() {
       return;
     }
     getOrCreateRiderId(phone, { name: riderName, vehicle: riderVehicle, area: riderArea });
-    router.push("/rider");
+    // A new rider cannot go online until staff approve their ID, so the next step is the ID check.
+    router.push("/rider/verify");
   };
 
   if (showRiderPrompt) {
+    const vehicleIcons: Record<RiderVehicle, typeof IconMotorbike> = { motorbike: IconMotorbike, bicycle: IconBike, car: IconCar };
     const chip = (selected: boolean) =>
-      `flex-1 border rounded-lg py-2 text-xs font-semibold transition-colors active:scale-[0.98] ${
-        selected ? "border-gl-brand border-[1.5px] text-gl-brand" : "border-gl-border text-gl-text"
+      `flex items-center justify-center gap-1.5 min-h-[44px] border rounded-xl px-2 text-xs font-semibold transition-colors active:scale-[0.98] ${
+        selected ? "border-gl-brand border-[1.5px] bg-gl-brand-soft-bg text-gl-brand-soft-text" : "border-gl-border-strong text-gl-text"
       }`;
     return (
       <div className="px-5 pt-7 pb-5">
-        <h2 className="text-[14px] font-semibold text-gl-text mb-1">Set up your rider profile</h2>
+        <h2 className="text-[16px] font-semibold text-gl-text mb-1">Set up your rider profile</h2>
         <p className="text-xs text-gl-text-secondary mb-4">
           Sellers and buyers will see your name on deliveries.
         </p>
+        <label htmlFor="rider-name" className="block text-xs font-semibold text-gl-text mb-1">
+          Your name
+        </label>
         <input
+          id="rider-name"
           type="text"
           value={riderName}
           onChange={(e) => {
             setRiderName(e.target.value);
             setRiderNameError("");
           }}
-          placeholder="Your name"
+          placeholder="e.g. Kwame Mensah"
           className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text outline-none mb-1 transition-colors focus:border-gl-brand"
           autoFocus
         />
         {riderNameError && <p className="text-xs text-gl-red mb-2">{riderNameError}</p>}
 
-        <div className="text-xs text-gl-text-secondary mt-3 mb-1.5">Vehicle</div>
-        <div className="flex gap-2 mb-3">
-          {riderVehicles.map((v) => (
-            <button key={v.value} onClick={() => setRiderVehicle(v.value)} className={chip(riderVehicle === v.value)}>
-              {v.label}
-            </button>
-          ))}
+        <div className="text-xs font-semibold text-gl-text mt-3 mb-1.5">Vehicle</div>
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          {riderVehicles.map((v) => {
+            const Icon = vehicleIcons[v.value];
+            return (
+              <button key={v.value} aria-pressed={riderVehicle === v.value} onClick={() => setRiderVehicle(v.value)} className={chip(riderVehicle === v.value)}>
+                <Icon size={16} aria-hidden="true" /> {v.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="text-xs text-gl-text-secondary mb-1.5">Area you deliver in</div>
+        <div className="text-xs font-semibold text-gl-text mb-1.5">Area you deliver in</div>
         <div className="grid grid-cols-2 gap-2 mb-5">
           {serviceAreas.map((a) => (
-            <button key={a.name} onClick={() => setRiderArea(a.name)} className={chip(riderArea === a.name)}>
-              {a.name}
+            <button key={a.name} aria-pressed={riderArea === a.name} onClick={() => setRiderArea(a.name)} className={chip(riderArea === a.name)}>
+              {riderArea === a.name && <IconCheck size={14} aria-hidden="true" />} {a.name}
             </button>
           ))}
         </div>
 
         <button
           onClick={handleCreateRider}
-          className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold mb-2.5 transition-transform active:scale-[0.98] active:opacity-90"
+          className="w-full bg-gl-brand text-white rounded-xl py-3 text-[13px] font-semibold mb-2.5 transition-transform active:scale-[0.98] active:opacity-90"
         >
-          Start delivering
+          Continue to ID Verification
         </button>
         <button
           onClick={() => setShowRiderPrompt(false)}
-          className="w-full text-gl-text-secondary text-xs font-medium py-1 active:opacity-60 transition-opacity"
+          className="w-full text-gl-text-secondary text-xs font-medium py-2 active:opacity-60 transition-opacity"
         >
           Back
         </button>

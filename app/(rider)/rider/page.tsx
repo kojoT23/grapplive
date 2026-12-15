@@ -11,8 +11,9 @@ import { useSecondsUntil } from "@/lib/hooks/useSecondsUntil";
 import { riderTabs } from "@/lib/nav/rider-tabs";
 import { ScheduledJobs } from "@/components/rider/ScheduledJobs";
 import { JobsTop, TodayCards, VerifiedRiderCard } from "@/components/rider/JobsTop";
+import { OnboardingChecklist, OpenRequestsByArea } from "@/components/rider/OnboardingBoxes";
 import { earnedSince, startOfDay } from "@/lib/delivery/earnings";
-import { deliveriesSince, kmOf } from "@/lib/delivery/riderToday";
+import { deliveriesSince, kmOf, openRequestsByArea } from "@/lib/delivery/riderToday";
 import { riderRecipient } from "@/lib/mock-data/notifications";
 import { useNow } from "@/lib/hooks/useNow";
 import { useRiderStore } from "@/lib/store/useRiderStore";
@@ -219,18 +220,27 @@ export default function RiderJobsPage() {
       />
 
       {!idApproved && !suspended && (
-        <Link href="/rider/verify" className="block mx-3 md:mx-5 mb-3 border border-gl-amber rounded-lg px-3 py-2.5 active:opacity-90">
-          <div className="text-xs font-semibold text-gl-text">
-            {idStatus === "pending" ? "Your ID is waiting for review" : idStatus === "rejected" ? "Your ID wasn't approved" : "Verify your ID to start delivering"}
-          </div>
-          <div className="text-xs text-gl-text-secondary">
-            {idStatus === "pending"
-              ? "You can go online as soon as GRAPPlive staff approve it."
-              : idStatus === "rejected"
-                ? `${idLatest?.note ?? "Staff couldn't approve it."} Tap to send it again.`
-                : "Send a photo of your ID and a selfie. You can go online once GRAPPlive staff approve it."}
-          </div>
-        </Link>
+        <>
+          <Link
+            href="/rider/verify"
+            className="flex items-start gap-2 mx-3 md:mx-5 mb-3 rounded-2xl border border-gl-amber bg-gl-amber-soft-bg px-3 py-2.5 active:opacity-90"
+          >
+            <IconAlertTriangle size={18} className="text-gl-amber-soft-text shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <div className="text-xs font-semibold text-gl-amber-soft-text">
+                {idStatus === "pending" ? "ID under review" : idStatus === "rejected" ? "Your ID wasn't approved" : "Verify your ID to start delivering"}
+              </div>
+              <div className="text-xs text-gl-text-secondary">
+                {idStatus === "pending"
+                  ? "Staff are checking your ID and selfie. You can go online as soon as it is approved."
+                  : idStatus === "rejected"
+                    ? `${idLatest?.note ?? "Staff couldn't approve it."} Tap to send it again.`
+                    : "Send a photo of your ID and a selfie. You can go online once GRAPPlive staff approve it."}
+              </div>
+            </div>
+          </Link>
+          <OnboardingChecklist idStatus={idStatus} />
+        </>
       )}
 
       {suspended && (
@@ -280,7 +290,9 @@ export default function RiderJobsPage() {
           <div className="text-xs text-gl-text-secondary">
             {online
               ? "New delivery requests near you will pop up here."
-              : "Go online and requests will show up here."}
+              : idApproved
+                ? "Go online and requests will show up here."
+                : "Complete verification to go online."}
           </div>
           {online && (
             <div className="mt-3 pt-3 border-t border-gl-bg-muted text-left text-xs text-gl-text-secondary">
@@ -315,6 +327,8 @@ export default function RiderJobsPage() {
           )}
         </div>
       )}
+
+      {!active && <OpenRequestsByArea areas={openRequestsByArea(deliveries)} riderArea={rider.area} />}
 
       <ScheduledJobs
         riderId={rider.id}
