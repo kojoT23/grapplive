@@ -55,7 +55,7 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
     else if (result === "suspended") setMessage("Your account is suspended. Contact GRAPPlive support.");
     else if (result === "id_not_verified") setMessage("Your ID hasn't been approved yet. Open your profile to check.");
     else if (result === "cash_limit")
-      setMessage("You're holding too much cash. Hand it over (Earnings tab) before taking new jobs.");
+      setMessage("You're holding too much cash. Hand it over (Wallet tab) before taking new jobs.");
     else setMessage("This job is no longer available.");
   };
 
@@ -255,7 +255,7 @@ export default function RiderJobsPage() {
           <div className="text-xs text-gl-text-secondary">
             {heldCash >= CASH_HOLD_LIMIT_GHS
               ? "At the limit — hand it over to take new jobs"
-              : "Hand it to the seller and mark it on the Earnings tab"}
+              : "Hand it to the seller and mark it on the Wallet tab"}
           </div>
         </Link>
       )}

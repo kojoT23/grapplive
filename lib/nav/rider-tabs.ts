@@ -10,6 +10,6 @@ export const riderTabs = [
   { href: "/rider", icon: MotorbikeIcon, label: "Jobs" },
   { href: "/rider/active", icon: RouteIcon, label: "Active" },
   { href: "/rider/history", icon: HistoryIcon, label: "History" },
-  { href: "/rider/earnings", icon: WalletIcon, label: "Earnings" },
+  { href: "/rider/earnings", icon: WalletIcon, label: "Wallet" },
   { href: "/rider/profile", icon: AccountIcon, label: "Profile" },
 ];

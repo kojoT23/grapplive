@@ -46,7 +46,7 @@ export function ScheduledJobs({
     if (result === "ok") say(id, "");
     else if (result === "suspended") say(id, "Your account is suspended. Contact GRAPPlive support.");
     else if (result === "id_not_verified") say(id, "Your ID hasn't been approved yet. Open your profile to check.");
-    else if (result === "cash_limit") say(id, "Hand over the cash you're holding (Earnings tab) before claiming more jobs.");
+    else if (result === "cash_limit") say(id, "Hand over the cash you're holding (Wallet tab) before claiming more jobs.");
     else say(id, "That job is no longer available.");
   };
 

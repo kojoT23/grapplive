@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { IconArrowLeft, IconCircleCheckFilled } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
@@ -20,6 +22,7 @@ import {
   requestCashOut,
   startOfDay,
 } from "@/lib/delivery/earnings";
+import { pendingPayGHS, walletRows } from "@/lib/delivery/wallet";
 import { CASH_HOLD_LIMIT_GHS, type CashOut } from "@/lib/mock-data/cash";
 
 const EMPTY_CASH_OUTS: CashOut[] = [];
@@ -45,6 +48,7 @@ export default function RiderEarningsPage() {
   const cashOuts = useRiderStore((s) => (rider ? s.cashOutsByRider[rider.id] : undefined)) ?? EMPTY_CASH_OUTS;
   const statusHydrated = useRiderStore((s) => s.hasHydrated);
   const [message, setMessage] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   if (isChecking || !riderHydrated || !deliveriesHydrated || !ledgerHydrated || !statusHydrated) {
     return (
@@ -63,6 +67,10 @@ export default function RiderEarningsPage() {
   const held = heldTotal(entries, rider.id);
   const nearLimit = held >= CASH_HOLD_LIMIT_GHS * 0.8;
 
+  const pending = pendingPayGHS(deliveries, rider.id);
+  const rows = walletRows(deliveries, cashOuts, rider.id);
+  const shownRows = showAll ? rows : rows.slice(0, 5);
+
   const handleCashOut = () => {
     const amount = requestCashOut(rider.id);
     setMessage(amount > 0 ? `Cash-out of ${ghs(amount)} requested.` : "Nothing to cash out yet.");
@@ -70,45 +78,87 @@ export default function RiderEarningsPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Earnings</h1>
+      <div className="px-3 md:px-5 pt-3.5 pb-3 flex items-center gap-2">
+        <Link href="/rider" aria-label="Back to jobs" className="active:opacity-60">
+          <IconArrowLeft size={18} className="text-gl-text" />
+        </Link>
+        <h1 className="text-[14px] font-semibold text-gl-text">Wallet</h1>
+      </div>
 
-      <div className="mx-3 md:mx-5 mb-3 border border-gl-border rounded-lg p-3">
-        <div className="text-xs text-gl-text-secondary mb-0.5">Available to cash out</div>
-        <div className="text-[20px] font-bold text-gl-text mb-2">{ghs(available)}</div>
+      <div className="relative overflow-hidden mx-3 md:mx-5 mb-3 rounded-2xl bg-gl-brand text-white px-4 py-4">
+        <span aria-hidden="true" className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10" />
+        <span aria-hidden="true" className="absolute right-12 -bottom-12 h-28 w-28 rounded-full bg-white/10" />
+        <div className="relative text-xs">Available Balance</div>
+        <div className="relative text-[26px] leading-8 font-bold">{ghs(available)}</div>
+        <div className="relative text-xs mb-3">
+          Today {ghs(today)} · 7 days {ghs(week)}
+        </div>
         <button
           onClick={handleCashOut}
           disabled={available <= 0}
-          className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[12px] font-semibold active:opacity-90 transition-opacity disabled:opacity-40"
+          className="relative w-full bg-white text-gl-brand rounded-xl py-3 text-[13px] font-semibold active:opacity-90 transition-opacity disabled:opacity-60"
         >
           Cash out to MoMo
         </button>
-        {message && <p className="text-xs text-gl-text-secondary mt-2">{message}</p>}
-        <p className="text-xs text-gl-text-secondary mt-2">
-          Goes to the MoMo on {rider.phone}. Prototype: no real money moves yet.
+        {message && <p className="relative text-xs mt-2">{message}</p>}
+        <p className="relative text-xs mt-2">Goes to the MoMo on {rider.phone}. Prototype: no real money moves yet.</p>
+      </div>
+      {kept > 0 && (
+        <p className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">
+          You already kept {ghs(kept)} from cash payments, so it isn&apos;t in the balance. It includes GRAPPlive&apos;s delivery share, which comes off this balance.
         </p>
-        {kept > 0 && (
-          <p className="text-xs text-gl-text-secondary mt-1">
-            You already kept {ghs(kept)} from cash payments, so it isn&apos;t included here. It includes GRAPPlive&apos;s delivery share, which comes off this balance.
-          </p>
+      )}
+
+      <div className="mx-3 md:mx-5 mb-4 grid grid-cols-2 rounded-2xl border border-gl-border bg-white shadow-sm">
+        <div className="px-3 py-3 border-r border-gl-border">
+          <div className="text-xs text-gl-text-secondary">Pending delivery</div>
+          <div className="text-[16px] font-bold text-gl-text">{ghs(pending)}</div>
+          <div className="text-xs text-gl-text-secondary">Paid once the buyer&apos;s code is entered</div>
+        </div>
+        <a href="#cash" className="px-3 py-3 block active:bg-gl-bg-muted rounded-r-2xl">
+          <div className="text-xs text-gl-text-secondary">Cash to hand over</div>
+          <div className="text-[16px] font-bold text-gl-text">{ghs(held)}</div>
+          {held > 0 ? (
+            <div className="text-xs font-semibold text-gl-amber">Hand it to the seller</div>
+          ) : (
+            <div className="flex items-center gap-1 text-xs font-semibold text-gl-green">
+              <IconCircleCheckFilled size={14} aria-hidden="true" /> Settled
+            </div>
+          )}
+        </a>
+      </div>
+
+      <div className="mx-3 md:mx-5 mb-2 flex items-center justify-between">
+        <h2 className="text-[14px] font-semibold text-gl-text">Transaction History</h2>
+        {rows.length > 5 && (
+          <button onClick={() => setShowAll((v) => !v)} className="text-xs font-semibold text-gl-brand active:opacity-60">
+            {showAll ? "Show less" : "See all ›"}
+          </button>
         )}
       </div>
+      {rows.length === 0 ? (
+        <div className="mx-3 md:mx-5 mb-5 text-xs text-gl-text-secondary">Nothing yet. Your first delivery will show here.</div>
+      ) : (
+        <ul className="mx-3 md:mx-5 mb-5 divide-y divide-gl-border">
+          {shownRows.map((r) => (
+            <li key={r.id} className="py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[13px] font-semibold text-gl-text truncate">{r.title}</div>
+                <div className="text-xs text-gl-text-secondary">{formatWhen(r.at)}</div>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className={`text-[13px] font-semibold ${r.amountGHS >= 0 ? "text-gl-green" : "text-gl-text"}`}>
+                  {r.amountGHS >= 0 ? "+" : "-"}
+                  {ghs(Math.abs(r.amountGHS))}
+                </div>
+                <span className="inline-block rounded-md bg-gl-bg-muted px-1.5 py-0.5 text-xs text-gl-text-secondary">{r.badge}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <div className="mx-3 md:mx-5 mb-4 grid grid-cols-3 gap-2">
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">Today</div>
-          <div className="text-[13px] font-semibold text-gl-text">{ghs(today)}</div>
-        </div>
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">7 days</div>
-          <div className="text-[13px] font-semibold text-gl-text">{ghs(week)}</div>
-        </div>
-        <div className="border border-gl-border rounded-lg px-3 py-2.5">
-          <div className="text-xs text-gl-text-secondary mb-0.5">Trips</div>
-          <div className="text-[13px] font-semibold text-gl-text">{rider.tripsCompleted}</div>
-        </div>
-      </div>
-
-      <h2 className="px-3 md:px-5 pb-1 text-xs font-semibold text-gl-text">Cash you collected</h2>
+      <h2 id="cash" className="px-3 md:px-5 pb-1 text-[14px] font-semibold text-gl-text scroll-mt-4">Cash you collected</h2>
       <div className={`mx-3 md:mx-5 mb-2 border rounded-lg p-3 ${nearLimit ? "border-gl-amber" : "border-gl-border"}`}>
         <div className="flex justify-between items-baseline">
           <span className="text-xs text-gl-text-secondary">Holding now</span>
@@ -161,18 +211,6 @@ export default function RiderEarningsPage() {
             </div>
           ))}
         </div>
-      )}
-
-      {cashOuts.length > 0 && (
-        <>
-          <h2 className="px-3 md:px-5 pb-1 text-xs font-semibold text-gl-text">Cash-outs</h2>
-          {cashOuts.map((c) => (
-            <div key={c.id} className="mx-3 md:mx-5 mb-1.5 flex justify-between text-xs">
-              <span className="text-gl-text-secondary">Requested {formatWhen(c.requestedAt)}</span>
-              <span className="font-semibold text-gl-text">{ghs(c.amountGHS)}</span>
-            </div>
-          ))}
-        </>
       )}
 
       <TabBar tabs={riderTabs} activeHref="/rider/earnings" />

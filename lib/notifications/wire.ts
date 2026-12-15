@@ -312,7 +312,7 @@ function onCashChange(e: CashEntry, was: CashEntry | undefined) {
   const seller = (title: string, body: string) => notifySeller(e.sellerId, { kind: "cash", title, body });
 
   if (!was) {
-    rider("Cash to hand over", `You collected ${amount} for ${e.sellerName}. Hand it over and mark it on the Earnings tab.`);
+    rider("Cash to hand over", `You collected ${amount} for ${e.sellerName}. Hand it over and mark it on the Wallet tab.`);
     return;
   }
   if (was.status === e.status) return;

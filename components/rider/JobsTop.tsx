@@ -74,7 +74,7 @@ export function TodayCards({ earnedText, deliveries, km }: { earnedText: string;
         <div className="text-xs text-gl-text-secondary">Today&apos;s earnings</div>
         <div className="text-[22px] leading-7 font-bold text-gl-text">{earnedText}</div>
         <Link href="/rider/earnings" className="text-xs text-gl-text-secondary active:opacity-60">
-          Cash out on Earnings ›
+          Cash out in Wallet ›
         </Link>
       </div>
       <div className="rounded-2xl border border-gl-border bg-white px-3 py-3 shadow-sm">
