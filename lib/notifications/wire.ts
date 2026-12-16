@@ -18,6 +18,8 @@ import { LOW_STOCK_THRESHOLD } from "@/lib/seller/storeTools";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-data/verification";
 import { useOffersStore } from "@/lib/store/useOffersStore";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { PAYOUT_COOL_OFF_HOURS, type RiderPrivate } from "@/lib/rider/privateDetails";
 import { OFFER_TTL_HOURS, AGREED_TTL_HOURS, type PriceOffer } from "@/lib/offers/rules";
 
 // Who gets told what, in one place. Rather than sprinkling notify() calls
@@ -556,6 +558,27 @@ function onOffers(
   for (const o of next.offers) onOffer(o, before.get(o.id));
 }
 
+// ---- rider payout number ----
+
+// A changed payout number is the thing to be told about straight away: if it was not the rider,
+// they have a day to stop it. The alert never shows the number itself.
+function onRiderPrivate(
+  next: { records: Record<string, RiderPrivate>; hasHydrated: boolean },
+  prev: { records: Record<string, RiderPrivate>; hasHydrated: boolean }
+) {
+  if (!prev.hasHydrated || !next.hasHydrated || next.records === prev.records) return;
+  for (const [riderId, record] of Object.entries(next.records)) {
+    if (record.payoutChangedAt && record.payoutChangedAt !== prev.records[riderId]?.payoutChangedAt) {
+      notifyRider(riderId, {
+        kind: "cash",
+        title: "Payout number changed",
+        body: `Your Mobile Money payout number was changed. Cash-outs open again in ${PAYOUT_COOL_OFF_HOURS} hours. If this wasn't you, contact GRAPPlive support now.`,
+        href: "/rider/profile",
+      });
+    }
+  }
+}
+
 export function startNotificationWiring(): () => void {
   const stops = [
     useDeliveryStore.subscribe(onDeliveries),
@@ -567,6 +590,7 @@ export function startNotificationWiring(): () => void {
     useVerificationStore.subscribe(onVerification),
     useCatalogStore.subscribe(onCatalog),
     useOffersStore.subscribe(onOffers),
+    useRiderPrivateStore.subscribe(onRiderPrivate),
   ];
   return () => stops.forEach((stop) => stop());
 }

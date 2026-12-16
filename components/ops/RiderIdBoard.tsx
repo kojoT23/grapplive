@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRiderIdStore, type DecideIdResult } from "@/lib/store/useRiderIdStore";
+import { staffRiderPrivate, useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { maskPhone, momoNetworkLabels } from "@/lib/rider/privateDetails";
 import { namesLookAlike, riderIdTypeLabels, type RiderIdSubmission } from "@/lib/mock-data/riderId";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
@@ -19,6 +21,32 @@ function Photo({ src, label }: { src: string; label: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, never sent anywhere */}
       <img src={src} alt={label} className="w-full max-h-72 object-contain rounded-lg border border-gl-border bg-gl-bg-muted" />
     </figure>
+  );
+}
+
+// What staff may see beside an ID check: the plate, where the money will go (masked: staff do not
+// need the whole payout number) and the guarantor, whose number staff may need to call.
+function PrivateDetails({ riderId }: { riderId: string }) {
+  useRiderPrivateStore((s) => s.records[riderId]); // re-draw when it is saved
+  const record = staffRiderPrivate(riderId); // undefined unless this is a staff session
+  if (!record) return <p className="text-xs text-gl-text-secondary mb-1">No plate, payout or guarantor details saved yet.</p>;
+  return (
+    <div className="rounded-lg bg-gl-bg-muted px-2.5 py-2 mb-1.5 text-xs text-gl-text-secondary">
+      <div>Plate: <span className="text-gl-text">{record.plate ?? "none (bicycle or not added)"}</span></div>
+      <div>
+        Payout:{" "}
+        <span className="text-gl-text">
+          {record.payoutNetwork && record.payoutNumber ? `${momoNetworkLabels[record.payoutNetwork]} · ${maskPhone(record.payoutNumber)}` : "not added"}
+        </span>
+      </div>
+      <div>
+        Guarantor:{" "}
+        <span className="text-gl-text">
+          {record.guarantorName ? `${record.guarantorName} · ${record.guarantorPhone}` : "not added"}
+        </span>
+      </div>
+      <div className="mt-0.5">Staff only. Do not share these details.</div>
+    </div>
   );
 }
 
@@ -47,6 +75,7 @@ function PendingCard({ submission }: { submission: RiderIdSubmission }) {
         Name on the ID: <span className="text-gl-text">{submission.nameOnId}</span> · {riderIdTypeLabels[submission.idType]} ending{" "}
         <span className="text-gl-text">{submission.idLast4}</span>
       </div>
+      <PrivateDetails riderId={submission.riderId} />
       {!alike && (
         <p className="text-xs text-gl-amber mb-1.5" role="status">
           The two names look different. Check the ID before approving.

@@ -10,6 +10,9 @@ import {
   type RiderVehicle,
 } from "@/lib/store/useRiderIdentityStore";
 import { serviceAreas } from "@/lib/mock-data/serviceAreas";
+import { VehiclePayoutFields, type VehiclePayoutValues } from "@/components/rider/VehiclePayoutFields";
+import { normalizeGhPhone, payoutProblem, plateProblem } from "@/lib/rider/privateDetails";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
 import { SELLER_TYPES, commissionNote, type SellerType } from "@/lib/seller/onboarding";
 import { IconShoppingBag, IconBuildingStore, IconMotorbike, IconCircleCheck, IconCircle, IconBike, IconCar, IconCheck } from "@tabler/icons-react";
@@ -52,6 +55,15 @@ export default function RoleSelectorPage() {
   const [riderVehicle, setRiderVehicle] = useState<RiderVehicle>("motorbike");
   const [riderArea, setRiderArea] = useState(serviceAreas[0].name);
   const [riderNameError, setRiderNameError] = useState("");
+  const saveVehicleAndPayout = useRiderPrivateStore((s) => s.saveVehicleAndPayout);
+  // The payout number starts as the number they signed in with; they can change it.
+  const [riderPrivate, setRiderPrivate] = useState<VehiclePayoutValues>({
+    plate: "",
+    network: "",
+    number: normalizeGhPhone(phone ?? "") ?? "",
+    confirm: "",
+  });
+  const [riderDetailsError, setRiderDetailsError] = useState("");
 
   const isNewRider = activeRole === "deliver" && !riderIdentitiesByPhone[phone];
 
@@ -97,7 +109,15 @@ export default function RoleSelectorPage() {
       setRiderNameError("Enter your name");
       return;
     }
-    getOrCreateRiderId(phone, { name: riderName, vehicle: riderVehicle, area: riderArea });
+    const problem = plateProblem(riderVehicle, riderPrivate.plate) ?? payoutProblem(riderPrivate.network, riderPrivate.number);
+    if (problem) {
+      setRiderDetailsError(problem);
+      return;
+    }
+    const riderId = getOrCreateRiderId(phone, { name: riderName, vehicle: riderVehicle, area: riderArea });
+    if (riderPrivate.network !== "") {
+      saveVehicleAndPayout(riderId, { vehicle: riderVehicle, plate: riderPrivate.plate, network: riderPrivate.network, number: riderPrivate.number });
+    }
     // A new rider cannot go online until staff approve their ID, so the next step is the ID check.
     router.push("/rider/verify");
   };
@@ -151,6 +171,21 @@ export default function RoleSelectorPage() {
             </button>
           ))}
         </div>
+
+        <VehiclePayoutFields
+          vehicle={riderVehicle}
+          values={riderPrivate}
+          onChange={(next) => {
+            setRiderPrivate(next);
+            setRiderDetailsError("");
+          }}
+          idPrefix="setup"
+        />
+        {riderDetailsError && (
+          <p className="text-xs text-gl-red mb-3" role="alert">
+            {riderDetailsError}
+          </p>
+        )}
 
         <button
           onClick={handleCreateRider}

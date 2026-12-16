@@ -23,6 +23,7 @@ import { useAppStore } from "@/lib/store/useAppStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useOffersStore } from "@/lib/store/useOffersStore";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
 import { catalogProducts } from "@/lib/mock-data/catalog";
 import { useLocationStore } from "@/lib/store/useLocationStore";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
@@ -332,6 +333,24 @@ describe("notifications", () => {
       useRiderStore.getState().staffSetSuspended(rider, true);
       useRiderStore.getState().staffSetSuspended(rider, false);
       expect(titles(riderRecipient(rider))).toEqual(["Your account is active again", "Your account was suspended"]);
+    });
+  });
+
+  describe("payout number", () => {
+    it("tells the rider when it is changed, never showing the number, and stays quiet for the first one", () => {
+      useRiderPrivateStore.setState({ records: {}, hasHydrated: true });
+      const phone = "+233501111111";
+      const rider = makeRider(phone);
+      useAppStore.setState({ phone, isVerified: true, roles: ["deliver"], activeRole: "deliver" });
+      const save = (number: string) =>
+        useRiderPrivateStore.getState().saveVehicleAndPayout(rider, { vehicle: "motorbike", plate: "GR-4821-24", network: "mtn", number });
+
+      save("0245550192");
+      expect(titles(riderRecipient(rider))).toEqual([]);
+
+      save("0245550199");
+      expect(titles(riderRecipient(rider))).toEqual(["Payout number changed"]);
+      expect(inbox(riderRecipient(rider))[0].body).not.toContain("0245550199");
     });
   });
 

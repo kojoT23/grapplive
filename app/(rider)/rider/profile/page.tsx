@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconDiscountCheckFilled, IconPhoneCall } from "@tabler/icons-react";
@@ -13,6 +14,18 @@ import { useRiderIdStatus } from "@/lib/hooks/useRiderIdStatus";
 import { riderIdStatusLabels } from "@/lib/mock-data/riderId";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { percentText, riderRecord } from "@/lib/delivery/riderRecord";
+import { VehiclePayoutFields, type VehiclePayoutValues } from "@/components/rider/VehiclePayoutFields";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { useNow } from "@/lib/hooks/useNow";
+import {
+  PAYOUT_COOL_OFF_HOURS,
+  cashOutLockedUntil,
+  maskPhone,
+  momoNetworkLabels,
+  normalizeGhPhone,
+  payoutProblem,
+  plateProblem,
+} from "@/lib/rider/privateDetails";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -41,6 +54,13 @@ export default function RiderProfilePage() {
   const logout = useAppStore((s) => s.logout);
   const deliveries = useDeliveryStore((s) => s.deliveries);
   const deliveriesHydrated = useDeliveryStore((s) => s.hasHydrated);
+  const now = useNow();
+  const privateRecord = useRiderPrivateStore((s) => (rider ? s.records[rider.id] : undefined));
+  const saveVehicleAndPayout = useRiderPrivateStore((s) => s.saveVehicleAndPayout);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<VehiclePayoutValues>({ plate: "", network: "", number: "", confirm: "" });
+  const [editError, setEditError] = useState("");
+  const [editNote, setEditNote] = useState("");
 
   if (isChecking || !hasHydrated || !deliveriesHydrated) {
     return (
@@ -51,6 +71,39 @@ export default function RiderProfilePage() {
   }
 
   const record = rider ? riderRecord(deliveries, rider.id) : null;
+  const lockedUntil = cashOutLockedUntil(privateRecord, now);
+
+  const startEdit = () => {
+    setDraft({ plate: privateRecord?.plate ?? "", network: privateRecord?.payoutNetwork ?? "", number: "", confirm: "" });
+    setEditError("");
+    setEditNote("");
+    setEditing(true);
+  };
+
+  const saveEdit = () => {
+    if (!rider) return;
+    const problem = plateProblem(rider.vehicle, draft.plate) ?? payoutProblem(draft.network, draft.number);
+    if (problem) return setEditError(problem);
+    if (normalizeGhPhone(draft.confirm) !== normalizeGhPhone(draft.number)) {
+      return setEditError("The two numbers do not match. Type the same number twice.");
+    }
+    const changesPayout =
+      privateRecord?.payoutNumber !== undefined &&
+      (privateRecord.payoutNumber !== normalizeGhPhone(draft.number) || privateRecord.payoutNetwork !== draft.network);
+    const result = saveVehicleAndPayout(rider.id, {
+      vehicle: rider.vehicle,
+      plate: draft.plate,
+      network: draft.network as Exclude<VehiclePayoutValues["network"], "">,
+      number: draft.number,
+    });
+    if (result !== "ok") return setEditError("We couldn't save that. Check the details and try again.");
+    setEditing(false);
+    setEditNote(
+      changesPayout
+        ? `Saved. For your safety you can cash out again in ${PAYOUT_COOL_OFF_HOURS} hours. We told you by notification too.`
+        : "Saved."
+    );
+  };
 
   const handleSwitchToShop = () => {
     addRole("shop"); // adopts the shop mode if not held yet, and switches to it
@@ -136,6 +189,65 @@ export default function RiderProfilePage() {
             <span className="text-xs text-gl-text-secondary">App settings &amp; language</span>
             <span className="text-[12px] text-gl-text-muted">Soon</span>
           </div>
+        </div>
+      )}
+
+      {rider && (
+        <div className="mx-3 md:mx-5 mb-3 border border-gl-border rounded-2xl p-3">
+          <div className="text-[13px] font-semibold text-gl-text mb-2">Vehicle &amp; payout</div>
+          {editing ? (
+            <>
+              <VehiclePayoutFields vehicle={rider.vehicle} values={draft} onChange={(v) => { setDraft(v); setEditError(""); }} confirmNumber idPrefix="edit" />
+              {editError && (
+                <p className="text-xs text-gl-red mb-2" role="alert">
+                  {editError}
+                </p>
+              )}
+              <p className="text-xs text-gl-text-secondary mb-2">
+                If you change the number or network, cash-outs wait {PAYOUT_COOL_OFF_HOURS} hours. This protects your money if someone else has your phone.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={saveEdit} className="min-h-[44px] rounded-xl bg-gl-brand text-white text-xs font-semibold active:opacity-90">
+                  Save
+                </button>
+                <button onClick={() => setEditing(false)} className="min-h-[44px] rounded-xl border border-gl-border-strong text-gl-text text-xs font-semibold active:bg-gl-bg-muted">
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {rider.vehicle !== "bicycle" && (
+                <div className="flex justify-between py-1.5 text-xs">
+                  <span className="text-gl-text-secondary">Plate number</span>
+                  <span className="text-gl-text">{privateRecord?.plate ?? "Not added"}</span>
+                </div>
+              )}
+              <div className="flex justify-between py-1.5 text-xs">
+                <span className="text-gl-text-secondary">Payout</span>
+                <span className="text-gl-text">
+                  {privateRecord?.payoutNumber && privateRecord.payoutNetwork
+                    ? `${momoNetworkLabels[privateRecord.payoutNetwork]} · ${maskPhone(privateRecord.payoutNumber)}`
+                    : `Sign-in number (${maskPhone(rider.phone)})`}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 text-xs">
+                <span className="text-gl-text-secondary">Guarantor</span>
+                <span className="text-gl-text">
+                  {privateRecord?.guarantorName ? `${privateRecord.guarantorName} · ${maskPhone(privateRecord.guarantorPhone ?? "")}` : "Added when you send your ID"}
+                </span>
+              </div>
+              {lockedUntil !== null && (
+                <p className="text-xs text-gl-amber mt-1" role="status">
+                  You changed your payout number. You can cash out again after {new Date(lockedUntil).toLocaleString("en-GH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.
+                </p>
+              )}
+              {editNote && <p className="text-xs text-gl-green mt-1" role="status">{editNote}</p>}
+              <button onClick={startEdit} className="mt-2 text-xs font-semibold text-gl-brand active:opacity-60">
+                {privateRecord?.payoutNumber ? "Change plate or payout" : "Add plate and payout number"}
+              </button>
+            </>
+          )}
         </div>
       )}
 

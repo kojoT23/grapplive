@@ -2,6 +2,8 @@ import { FAILED_DELIVERY_FEE_SHARE, riderPayFor, type Delivery } from "@/lib/moc
 import type { CashOut } from "@/lib/mock-data/cash";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { cashOutLockedUntil } from "@/lib/rider/privateDetails";
 
 // Rider earnings are their pay for each delivery — the delivery fee minus
 // GRAPPlive's share (riderPayFor) for a completed one, half of that for a failed
@@ -91,7 +93,12 @@ export function availableToCashOut(
 
 // Cash out everything currently available. Returns the amount, or 0 when
 // there was nothing to cash out.
-export function requestCashOut(riderId: string): number {
+//
+// A rider who changed their payout number waits before cashing out (see
+// cashOutLockedUntil), so a stolen phone cannot redirect their money at once. The Wallet says
+// so before the rider taps; this is the same rule held at the point of the request.
+export function requestCashOut(riderId: string, nowMs: number = Date.now()): number {
+  if (cashOutLockedUntil(useRiderPrivateStore.getState().records[riderId], nowMs) !== null) return 0;
   const deliveries = useDeliveryStore.getState().deliveries;
   const cashOuts = useRiderStore.getState().cashOutsByRider[riderId] ?? [];
   const amount = availableToCashOut(deliveries, cashOuts, riderId);

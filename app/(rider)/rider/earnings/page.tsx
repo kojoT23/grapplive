@@ -23,6 +23,8 @@ import {
   startOfDay,
 } from "@/lib/delivery/earnings";
 import { pendingPayGHS, walletRows } from "@/lib/delivery/wallet";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { cashOutLockedUntil, maskPhone, momoNetworkLabels } from "@/lib/rider/privateDetails";
 import { CASH_HOLD_LIMIT_GHS, type CashOut } from "@/lib/mock-data/cash";
 
 const EMPTY_CASH_OUTS: CashOut[] = [];
@@ -49,6 +51,7 @@ export default function RiderEarningsPage() {
   const statusHydrated = useRiderStore((s) => s.hasHydrated);
   const [message, setMessage] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const privateRecord = useRiderPrivateStore((s) => (rider ? s.records[rider.id] : undefined));
 
   if (isChecking || !riderHydrated || !deliveriesHydrated || !ledgerHydrated || !statusHydrated) {
     return (
@@ -71,8 +74,18 @@ export default function RiderEarningsPage() {
   const rows = walletRows(deliveries, cashOuts, rider.id);
   const shownRows = showAll ? rows : rows.slice(0, 5);
 
+  const lockedUntil = cashOutLockedUntil(privateRecord, now);
+  const payoutText =
+    privateRecord?.payoutNumber && privateRecord.payoutNetwork
+      ? `${momoNetworkLabels[privateRecord.payoutNetwork]} ${maskPhone(privateRecord.payoutNumber)}`
+      : `the MoMo on ${maskPhone(rider.phone)}`;
+
   const handleCashOut = () => {
-    const amount = requestCashOut(rider.id);
+    if (lockedUntil !== null) {
+      setMessage(`You changed your payout number, so cash-out opens again after ${formatWhen(lockedUntil)}.`);
+      return;
+    }
+    const amount = requestCashOut(rider.id, now);
     setMessage(amount > 0 ? `Cash-out of ${ghs(amount)} requested.` : "Nothing to cash out yet.");
   };
 
@@ -95,13 +108,13 @@ export default function RiderEarningsPage() {
         </div>
         <button
           onClick={handleCashOut}
-          disabled={available <= 0}
+          disabled={available <= 0 || lockedUntil !== null}
           className="relative w-full bg-white text-gl-brand rounded-xl py-3 text-[13px] font-semibold active:opacity-90 transition-opacity disabled:opacity-60"
         >
           Cash out to MoMo
         </button>
         {message && <p className="relative text-xs mt-2">{message}</p>}
-        <p className="relative text-xs mt-2">Goes to the MoMo on {rider.phone}. Prototype: no real money moves yet.</p>
+        <p className="relative text-xs mt-2">Goes to {payoutText}. Prototype: no real money moves yet.</p>
       </div>
       {kept > 0 && (
         <p className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">

@@ -9,6 +9,9 @@ import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { useRiderIdStatus } from "@/lib/hooks/useRiderIdStatus";
 import { idDetailsProblem, useRiderIdStore, type SubmitIdResult } from "@/lib/store/useRiderIdStore";
 import { riderIdTypeLabels, type RiderIdType } from "@/lib/mock-data/riderId";
+import { guarantorProblem } from "@/lib/rider/privateDetails";
+import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
+import { useAppStore } from "@/lib/store/useAppStore";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
 const submitErrors: Record<Exclude<SubmitIdResult, "ok" | "invalid">, string> = {
@@ -29,12 +32,16 @@ export default function VerifyIdPage() {
   const { rider, hasHydrated } = useCurrentRider();
   const { status, latest, hydrated } = useRiderIdStatus(rider?.id);
   const submit = useRiderIdStore((s) => s.submit);
+  const saveGuarantor = useRiderPrivateStore((s) => s.saveGuarantor);
+  const ownPhone = useAppStore((s) => s.phone);
 
   const [idType, setIdType] = useState<RiderIdType | "">("");
   const [nameOnId, setNameOnId] = useState("");
   const [idLast4, setIdLast4] = useState("");
   const [idPhoto, setIdPhoto] = useState<string | null>(null);
   const [selfie, setSelfie] = useState<string | null>(null);
+  const [guarantorName, setGuarantorName] = useState("");
+  const [guarantorPhone, setGuarantorPhone] = useState("");
   const [error, setError] = useState("");
 
   if (isChecking || !hasHydrated || !hydrated) {
@@ -101,8 +108,14 @@ export default function VerifyIdPage() {
     const problem = idDetailsProblem({ idType, nameOnId, idLast4 });
     if (problem) return setError(problem);
     if (!idPhoto || !selfie) return setError("Add both photos: your ID and a selfie.");
+    const guarantor = guarantorProblem(guarantorName, guarantorPhone, ownPhone ?? "");
+    if (guarantor) return setError(guarantor);
     const result = submit({ riderId: rider.id, idType: idType as RiderIdType, nameOnId, idLast4, photos: { idPhoto, selfie } });
-    if (result === "ok") return setError("");
+    if (result === "ok") {
+      // Kept apart from the ID photos: only staff can read it, and it stays after the photos go.
+      saveGuarantor(rider.id, { name: guarantorName, phone: guarantorPhone });
+      return setError("");
+    }
     setError(result === "invalid" ? "Check the details and photos and try again." : submitErrors[result]);
   };
 
@@ -145,6 +158,19 @@ export default function VerifyIdPage() {
 
         <IdPhotoPicker id="id-photo" label="Photo of your ID" hint="The front, flat, in good light, with all four corners visible." capture="environment" value={idPhoto} onChange={(v) => { setIdPhoto(v); setError(""); }} />
         <IdPhotoPicker id="selfie" label="A selfie" hint="Your face, clearly, so staff can match it to the ID." capture="user" value={selfie} onChange={(v) => { setSelfie(v); setError(""); }} />
+
+        <div className="text-xs font-semibold text-gl-text mb-0.5">Someone who can vouch for you</div>
+        <p className="text-xs text-gl-text-secondary mb-1.5">
+          Riders carry cash for sellers, so we ask for a guarantor: a family member, friend or employer GRAPPlive can call if we cannot reach you. Only GRAPPlive staff see this. It is never shown to buyers, sellers or other riders.
+        </p>
+        <label htmlFor="guarantor-name" className="sr-only">
+          Guarantor&apos;s full name
+        </label>
+        <input id="guarantor-name" value={guarantorName} onChange={(e) => { setGuarantorName(e.target.value); setError(""); }} placeholder="Guarantor's full name" autoComplete="off" maxLength={80} className={`${field} mb-2`} />
+        <label htmlFor="guarantor-phone" className="sr-only">
+          Guarantor&apos;s phone number
+        </label>
+        <input id="guarantor-phone" type="tel" inputMode="tel" value={guarantorPhone} onChange={(e) => { setGuarantorPhone(e.target.value); setError(""); }} placeholder="Guarantor's phone, e.g. 050 123 4567" autoComplete="off" className={`${field} mb-3`} />
 
         {error && (
           <p className="text-xs text-gl-red mb-2" role="alert">
