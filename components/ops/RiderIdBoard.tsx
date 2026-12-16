@@ -28,6 +28,8 @@ function Photo({ src, label }: { src: string; label: string }) {
 // need the whole payout number) and the guarantor, whose number staff may need to call.
 function PrivateDetails({ riderId }: { riderId: string }) {
   useRiderPrivateStore((s) => s.records[riderId]); // re-draw when it is saved
+  const reveal = useRiderPrivateStore((s) => s.revealGuarantor);
+  const [shown, setShown] = useState<{ name: string; phone: string } | null>(null);
   const record = staffRiderPrivate(riderId); // undefined unless this is a staff session
   if (!record) return <p className="text-xs text-gl-text-secondary mb-1">No plate, payout or guarantor details saved yet.</p>;
   return (
@@ -41,11 +43,22 @@ function PrivateDetails({ riderId }: { riderId: string }) {
       </div>
       <div>
         Guarantor:{" "}
-        <span className="text-gl-text">
-          {record.guarantorName ? `${record.guarantorName} · ${record.guarantorPhone}` : "not added"}
-        </span>
+        {shown ? (
+          <span className="text-gl-text">{shown.name} · {shown.phone}</span>
+        ) : record.hasGuarantor ? (
+          <button
+            onClick={() => setShown(reveal(riderId, "ID review"))}
+            className="font-semibold text-gl-brand active:opacity-60"
+          >
+            Show name and number
+          </button>
+        ) : (
+          <span className="text-gl-text">not added</span>
+        )}
       </div>
-      <div className="mt-0.5">Staff only. Do not share these details.</div>
+      <div className="mt-0.5">
+        Staff only. Showing the guarantor is logged with your number and the rider can see it. Do not share these details.
+      </div>
     </div>
   );
 }

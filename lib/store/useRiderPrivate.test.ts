@@ -19,7 +19,7 @@ const details = { vehicle: "motorbike" as const, plate: "gr-4821-24", network: "
 
 beforeEach(() => {
   localStorage.clear();
-  useRiderPrivateStore.setState({ records: {}, hasHydrated: true });
+  useRiderPrivateStore.setState({ records: {}, accessLog: [], hasHydrated: true });
   useRiderIdentityStore.setState({ identitiesByPhone: {}, hasHydrated: true });
   asRider();
   riderId = useRiderIdentityStore.getState().getOrCreateRiderId(RIDER_PHONE, { name: "Kojo M", vehicle: "motorbike", area: "Accra" });
@@ -116,5 +116,51 @@ describe("cashing out after changing the payout number", () => {
     expect(requestCashOut(riderId)).toBe(0);
     expect(useRiderStore.getState().cashOutsByRider[riderId] ?? []).toHaveLength(0);
     expect(requestCashOut(riderId, Date.now() + 25 * HOUR)).toBe(15);
+  });
+});
+
+describe("opening the guarantor's details", () => {
+  beforeEach(() => {
+    store().saveGuarantor(riderId, { name: "Ama Boateng", phone: "050 123 4567" });
+  });
+
+  it("the staff reader never contains the guarantor, only that one exists", () => {
+    asStaff();
+    const view = staffRiderPrivate(riderId) as Record<string, unknown>;
+    expect(view.hasGuarantor).toBe(true);
+    expect(view).not.toHaveProperty("guarantorName");
+    expect(view).not.toHaveProperty("guarantorPhone");
+  });
+
+  it("staff get the name and number only through the logged reveal, with a reason", () => {
+    asStaff();
+    expect(store().revealGuarantor(riderId, "ID review")).toEqual({ name: "Ama Boateng", phone: "0501234567" });
+    expect(store().accessLog).toHaveLength(1);
+    expect(store().accessLog[0]).toMatchObject({ riderId, byPhone: STAFF_PHONE, what: "guarantor", reason: "ID review" });
+  });
+
+  it("each look is logged again, and nothing is handed back without a reason", () => {
+    asStaff();
+    store().revealGuarantor(riderId, "ID review");
+    store().revealGuarantor(riderId, "Cash dispute");
+    expect(store().accessLog.map((e) => e.reason)).toEqual(["ID review", "Cash dispute"]);
+    expect(store().revealGuarantor(riderId, "  ")).toBeNull();
+    expect(store().accessLog).toHaveLength(2);
+  });
+
+  it("the rider, another rider and shoppers cannot open it, and nothing is logged for them", () => {
+    expect(store().revealGuarantor(riderId, "ID review")).toBeNull();
+    asRider(OTHER_PHONE);
+    expect(store().revealGuarantor(riderId, "ID review")).toBeNull();
+    useAppStore.setState({ phone: RIDER_PHONE, roles: ["shop"], activeRole: "shop" });
+    expect(store().revealGuarantor(riderId, "ID review")).toBeNull();
+    expect(store().accessLog).toEqual([]);
+  });
+
+  it("there is nothing to open for a rider without a guarantor", () => {
+    asStaff();
+    useRiderPrivateStore.setState({ records: {} });
+    expect(store().revealGuarantor(riderId, "ID review")).toBeNull();
+    expect(store().accessLog).toEqual([]);
   });
 });

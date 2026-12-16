@@ -161,7 +161,7 @@ export default function VerifyIdPage() {
 
         <div className="text-xs font-semibold text-gl-text mb-0.5">Someone who can vouch for you</div>
         <p className="text-xs text-gl-text-secondary mb-1.5">
-          Riders carry cash for sellers, so we ask for a guarantor: a family member, friend or employer GRAPPlive can call if we cannot reach you. Only GRAPPlive staff see this. It is never shown to buyers, sellers or other riders.
+          Riders carry cash for sellers, so we ask for a guarantor: a family member, friend or employer GRAPPlive can call if we cannot reach you. Only GRAPPlive staff can open this, each time is written in a log you can read on your Profile, and it is never shown to buyers, sellers or other riders. We keep it while you ride with GRAPPlive.
         </p>
         <label htmlFor="guarantor-name" className="sr-only">
           Guarantor&apos;s full name

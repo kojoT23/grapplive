@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   PAYOUT_COOL_OFF_HOURS,
+  accessLogFor,
+  accessLogLine,
   cashOutLockedUntil,
   guarantorProblem,
   maskPhone,
@@ -75,5 +77,15 @@ describe("cashOutLockedUntil", () => {
     expect(PAYOUT_COOL_OFF_HOURS).toBe(24);
     expect(cashOutLockedUntil(rec, T + 23 * HOUR)).toBe(T + 24 * HOUR);
     expect(cashOutLockedUntil(rec, T + 24 * HOUR)).toBeNull();
+  });
+});
+
+describe("access log", () => {
+  const e = (id: string, riderId: string, at: number) => ({ id, riderId, byPhone: "+233509000001", at, what: "guarantor" as const, reason: "ID review" });
+  it("lists one rider's entries, newest first", () => {
+    expect(accessLogFor([e("a", "r1", 1), e("b", "r2", 2), e("c", "r1", 3)], "r1").map((x) => x.id)).toEqual(["c", "a"]);
+  });
+  it("words an entry with the staff member's number masked", () => {
+    expect(accessLogLine(e("a", "r1", 1))).toBe("GRAPPlive staff (050 ••• 001) opened your guarantor details · ID review");
   });
 });

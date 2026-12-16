@@ -338,7 +338,7 @@ describe("notifications", () => {
 
   describe("payout number", () => {
     it("tells the rider when it is changed, never showing the number, and stays quiet for the first one", () => {
-      useRiderPrivateStore.setState({ records: {}, hasHydrated: true });
+      useRiderPrivateStore.setState({ records: {}, accessLog: [], hasHydrated: true });
       const phone = "+233501111111";
       const rider = makeRider(phone);
       useAppStore.setState({ phone, isVerified: true, roles: ["deliver"], activeRole: "deliver" });
@@ -351,6 +351,24 @@ describe("notifications", () => {
       save("0245550199");
       expect(titles(riderRecipient(rider))).toEqual(["Payout number changed"]);
       expect(inbox(riderRecipient(rider))[0].body).not.toContain("0245550199");
+    });
+  });
+
+  describe("guarantor access", () => {
+    it("tells the rider each time staff open their guarantor's details, with the reason", () => {
+      useRiderPrivateStore.setState({ records: {}, accessLog: [], hasHydrated: true });
+      const phone = "+233501111111";
+      const rider = makeRider(phone);
+      useAppStore.setState({ phone, isVerified: true, roles: ["deliver"], activeRole: "deliver" });
+      useRiderPrivateStore.getState().saveGuarantor(rider, { name: "Ama Boateng", phone: "0501234567" });
+      expect(titles(riderRecipient(rider))).toEqual([]);
+
+      useAppStore.setState({ phone: "+233509000001", roles: ["grapplive_staff"], activeRole: "grapplive_staff" });
+      useRiderPrivateStore.getState().revealGuarantor(rider, "ID review");
+      expect(titles(riderRecipient(rider))).toEqual(["Your guarantor's details were opened"]);
+      const body = inbox(riderRecipient(rider))[0].body;
+      expect(body).toContain("ID review");
+      expect(body).not.toContain("0501234567");
     });
   });
 

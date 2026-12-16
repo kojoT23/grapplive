@@ -19,7 +19,7 @@ import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import { verificationKindLabels, type VerificationRequest } from "@/lib/mock-data/verification";
 import { useOffersStore } from "@/lib/store/useOffersStore";
 import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
-import { PAYOUT_COOL_OFF_HOURS, type RiderPrivate } from "@/lib/rider/privateDetails";
+import { PAYOUT_COOL_OFF_HOURS, accessLogLine, type AccessLogEntry, type RiderPrivate } from "@/lib/rider/privateDetails";
 import { OFFER_TTL_HOURS, AGREED_TTL_HOURS, type PriceOffer } from "@/lib/offers/rules";
 
 // Who gets told what, in one place. Rather than sprinkling notify() calls
@@ -562,11 +562,18 @@ function onOffers(
 
 // A changed payout number is the thing to be told about straight away: if it was not the rider,
 // they have a day to stop it. The alert never shows the number itself.
-function onRiderPrivate(
-  next: { records: Record<string, RiderPrivate>; hasHydrated: boolean },
-  prev: { records: Record<string, RiderPrivate>; hasHydrated: boolean }
-) {
-  if (!prev.hasHydrated || !next.hasHydrated || next.records === prev.records) return;
+type PrivateSlice = { records: Record<string, RiderPrivate>; accessLog: AccessLogEntry[]; hasHydrated: boolean };
+
+function onRiderPrivate(next: PrivateSlice, prev: PrivateSlice) {
+  if (!prev.hasHydrated || !next.hasHydrated) return;
+  // Staff opened a guarantor's details: the rider is told, with the reason.
+  if (next.accessLog !== prev.accessLog) {
+    const seen = new Set(prev.accessLog.map((e) => e.id));
+    for (const e of next.accessLog) {
+      if (!seen.has(e.id)) notifyRider(e.riderId, { kind: "cash", title: "Your guarantor's details were opened", body: accessLogLine(e), href: "/rider/profile" });
+    }
+  }
+  if (next.records === prev.records) return;
   for (const [riderId, record] of Object.entries(next.records)) {
     if (record.payoutChangedAt && record.payoutChangedAt !== prev.records[riderId]?.payoutChangedAt) {
       notifyRider(riderId, {

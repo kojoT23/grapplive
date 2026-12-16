@@ -17,8 +17,11 @@ import { percentText, riderRecord } from "@/lib/delivery/riderRecord";
 import { VehiclePayoutFields, type VehiclePayoutValues } from "@/components/rider/VehiclePayoutFields";
 import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
 import { useNow } from "@/lib/hooks/useNow";
+import { formatWhen } from "@/lib/utils/formatWhen";
 import {
   PAYOUT_COOL_OFF_HOURS,
+  accessLogFor,
+  accessLogLine,
   cashOutLockedUntil,
   maskPhone,
   momoNetworkLabels,
@@ -57,6 +60,7 @@ export default function RiderProfilePage() {
   const now = useNow();
   const privateRecord = useRiderPrivateStore((s) => (rider ? s.records[rider.id] : undefined));
   const saveVehicleAndPayout = useRiderPrivateStore((s) => s.saveVehicleAndPayout);
+  const accessLog = useRiderPrivateStore((s) => s.accessLog);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<VehiclePayoutValues>({ plate: "", network: "", number: "", confirm: "" });
   const [editError, setEditError] = useState("");
@@ -248,6 +252,32 @@ export default function RiderProfilePage() {
               </button>
             </>
           )}
+        </div>
+      )}
+
+      {rider && (
+        <div className="mx-3 md:mx-5 mb-3 border border-gl-border rounded-2xl p-3">
+          <div className="text-[13px] font-semibold text-gl-text">Who has looked at your details</div>
+          {(() => {
+            const entries = accessLogFor(accessLog, rider.id).slice(0, 5);
+            return entries.length === 0 ? (
+              <p className="text-xs text-gl-text-secondary mt-1">
+                No one yet. Whenever GRAPPlive staff open your guarantor&apos;s details, it is written here with the reason.
+              </p>
+            ) : (
+              <ul className="mt-1 divide-y divide-gl-border">
+                {entries.map((e) => (
+                  <li key={e.id} className="py-1.5">
+                    <div className="text-xs text-gl-text">{accessLogLine(e)}</div>
+                    <div className="text-xs text-gl-text-secondary">{formatWhen(e.at)}</div>
+                  </li>
+                ))}
+              </ul>
+            );
+          })()}
+          <p className="text-xs text-gl-text-muted mt-1">
+            If you see a look you do not expect, contact GRAPPlive support.
+          </p>
         </div>
       )}
 

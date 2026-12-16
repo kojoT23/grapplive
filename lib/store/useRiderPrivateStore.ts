@@ -6,9 +6,11 @@ import { useRiderIdentityStore, type RiderVehicle } from "@/lib/store/useRiderId
 import {
   guarantorProblem,
   normalizeGhPhone,
+  MAX_ACCESS_LOG,
   normalizePlate,
   payoutProblem,
   plateProblem,
+  type AccessLogEntry,
   type MomoNetwork,
   type RiderPrivate,
 } from "@/lib/rider/privateDetails";
@@ -35,6 +37,7 @@ function isThisRider(riderId: string): { phone: string } | null {
 
 type RiderPrivateState = {
   records: Record<string, RiderPrivate>;
+  accessLog: AccessLogEntry[]; // append-only: who opened a guarantor's details, when, and why
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
   // Plate and payout together (they are asked together). Replacing an existing payout number or
@@ -44,12 +47,16 @@ type RiderPrivateState = {
     input: { vehicle: RiderVehicle; plate: string; network: MomoNetwork; number: string }
   ) => SavePrivateResult;
   saveGuarantor: (riderId: string, input: { name: string; phone: string }) => SavePrivateResult;
+  // Staff only. Returns the guarantor's name and number, and writes the access to the log first.
+  // A reason is required, so the rider can see why.
+  revealGuarantor: (riderId: string, reason: string) => { name: string; phone: string } | null;
 };
 
 export const useRiderPrivateStore = create<RiderPrivateState>()(
   persist(
     (set, get) => ({
       records: {},
+      accessLog: [],
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
@@ -76,6 +83,23 @@ export const useRiderPrivateStore = create<RiderPrivateState>()(
         return "ok";
       },
 
+      revealGuarantor: (riderId, reason) => {
+        if (!isStaffSession()) return null;
+        const record = get().records[riderId];
+        const why = reason.trim();
+        if (!record?.guarantorName || !record.guarantorPhone || why.length < 3) return null;
+        const at = Date.now();
+        // The log entry is written before anything is handed back, so there is no way to look
+        // without it being recorded.
+        set((state) => ({
+          accessLog: [
+            ...state.accessLog,
+            { id: `acc-${at.toString(36)}-${state.accessLog.length + 1}`, riderId, byPhone: useAppStore.getState().phone, at, what: "guarantor" as const, reason: why },
+          ].slice(-MAX_ACCESS_LOG),
+        }));
+        return { name: record.guarantorName, phone: record.guarantorPhone };
+      },
+
       saveGuarantor: (riderId, { name, phone }) => {
         const me = isThisRider(riderId);
         if (!me) return "forbidden";
@@ -92,7 +116,7 @@ export const useRiderPrivateStore = create<RiderPrivateState>()(
     {
       name: STORAGE_KEY,
       storage: safeJSONStorage,
-      partialize: (state) => ({ records: state.records }),
+      partialize: (state) => ({ records: state.records, accessLog: state.accessLog }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
@@ -105,7 +129,15 @@ export function ownRiderPrivate(riderId: string): RiderPrivate | undefined {
   return isThisRider(riderId) ? useRiderPrivateStore.getState().records[riderId] : undefined;
 }
 
-// Any rider's record, for a GRAPPlive staff session only.
-export function staffRiderPrivate(riderId: string): RiderPrivate | undefined {
-  return isStaffSession() ? useRiderPrivateStore.getState().records[riderId] : undefined;
+// What staff may see of a rider without opening anything: plate, payout (the caller masks the
+// number) and whether a guarantor is on file. The guarantor's name and number are NOT here:
+// staff get them only through revealGuarantor, which logs the look.
+export type StaffRiderView = Omit<RiderPrivate, "guarantorName" | "guarantorPhone"> & { hasGuarantor: boolean };
+
+export function staffRiderPrivate(riderId: string): StaffRiderView | undefined {
+  if (!isStaffSession()) return undefined;
+  const record = useRiderPrivateStore.getState().records[riderId];
+  if (!record) return undefined;
+  const { guarantorName, guarantorPhone, ...rest } = record;
+  return { ...rest, hasGuarantor: Boolean(guarantorName && guarantorPhone) };
 }

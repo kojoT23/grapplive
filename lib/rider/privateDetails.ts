@@ -77,3 +77,26 @@ export function cashOutLockedUntil(record: RiderPrivate | undefined, nowMs: numb
   const until = record.payoutChangedAt + PAYOUT_COOL_OFF_HOURS * 60 * 60 * 1000;
   return nowMs < until ? until : null;
 }
+
+// Every time GRAPPlive staff open a rider's guarantor details, it is written down here and the
+// rider can see it (ROADMAP.md §16 phase 7-B10). Entries are only ever added, never edited or
+// removed by the app. Only the newest MAX_ACCESS_LOG are kept in the browser (the backend keeps all).
+export type AccessLogEntry = {
+  id: string;
+  riderId: string;
+  byPhone: string; // the staff member's sign-in number
+  at: number;
+  what: "guarantor";
+  reason: string;
+};
+
+export const MAX_ACCESS_LOG = 500;
+
+// The entries about one rider, newest first.
+export function accessLogFor(log: AccessLogEntry[], riderId: string): AccessLogEntry[] {
+  return log.filter((e) => e.riderId === riderId).sort((a, b) => b.at - a.at);
+}
+
+export function accessLogLine(e: AccessLogEntry): string {
+  return `GRAPPlive staff (${maskPhone(e.byPhone)}) opened your guarantor details · ${e.reason}`;
+}
