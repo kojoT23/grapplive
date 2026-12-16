@@ -12,6 +12,7 @@ import { halfFeeGHS } from "@/lib/delivery/earnings";
 import { isValidPin } from "@/lib/mock-data/deliveryDetails";
 import { NavigateLinks } from "@/components/rider/NavigateLinks";
 import { CodeBoxes } from "@/components/rider/CodeBoxes";
+import { ActiveEmpty } from "@/components/rider/RiderEmptyStates";
 import { SlideToConfirm } from "@/components/rider/SlideToConfirm";
 import { itemSummary, jobRef, riderStatusChip } from "@/lib/delivery/riderJob";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
@@ -112,15 +113,7 @@ export default function RiderActivePage() {
   }
 
   if (!active) {
-    return shell(
-      <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center">
-        <div className="text-[12px] font-semibold text-gl-text mb-1">No active delivery</div>
-        <div className="text-xs text-gl-text-secondary mb-3">Accept a request to start one.</div>
-        <Link href="/rider" className="text-xs font-semibold text-gl-brand active:opacity-60">
-          Go to jobs
-        </Link>
-      </div>
-    );
+    return shell(<ActiveEmpty riderId={rider.id} riderArea={rider.area} />);
   }
 
   const step = NEXT_STEP[active.status];
