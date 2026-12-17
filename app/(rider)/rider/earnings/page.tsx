@@ -128,7 +128,7 @@ export default function RiderEarningsPage() {
           <div className="text-[16px] font-bold text-gl-text">{ghs(pending)}</div>
           <div className="text-xs text-gl-text-secondary">Paid once the buyer&apos;s code is entered</div>
         </div>
-        <a href="#cash" className="px-3 py-3 block active:bg-gl-bg-muted rounded-r-2xl">
+        <Link href="#cash" className="px-3 py-3 block active:bg-gl-bg-muted rounded-r-2xl">
           <div className="text-xs text-gl-text-secondary">Cash to hand over</div>
           <div className="text-[16px] font-bold text-gl-text">{ghs(held)}</div>
           {held > 0 ? (
@@ -138,7 +138,7 @@ export default function RiderEarningsPage() {
               <IconCircleCheckFilled size={14} aria-hidden="true" /> Settled
             </div>
           )}
-        </a>
+        </Link>
       </div>
 
       <div className="mx-3 md:mx-5 mb-2 flex items-center justify-between">

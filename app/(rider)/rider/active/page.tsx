@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconArrowLeft, IconCash, IconPhone, IconRoute, IconShieldCheck } from "@tabler/icons-react";
+import { IconArrowLeft, IconCash, IconRoute, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
@@ -13,6 +13,7 @@ import { isValidPin } from "@/lib/mock-data/deliveryDetails";
 import { NavigateLinks } from "@/components/rider/NavigateLinks";
 import { CodeBoxes } from "@/components/rider/CodeBoxes";
 import { ActiveEmpty } from "@/components/rider/RiderEmptyStates";
+import { ContactBar } from "@/components/rider/ContactBar";
 import { SlideToConfirm } from "@/components/rider/SlideToConfirm";
 import { itemSummary, jobRef, riderStatusChip } from "@/lib/delivery/riderJob";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
@@ -39,10 +40,6 @@ const stepTitle: Partial<Record<DeliveryStatus, string>> = {
   at_dropoff: "Confirm delivery",
   returning: "Return the parcel to the seller",
 };
-
-function whatsappLink(phone: string) {
-  return `https://wa.me/${phone.replace(/\D/g, "")}`;
-}
 
 export default function RiderActivePage() {
   const router = useRouter();
@@ -88,7 +85,7 @@ export default function RiderActivePage() {
     : undefined;
 
   const shell = (children: React.ReactNode, header?: React.ReactNode) => (
-    <div className="pb-16">
+    <div className="pb-40">
       {header ?? <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Active delivery</h1>}
       {children}
       <TabBar tabs={riderTabs} activeHref="/rider/active" />
@@ -174,14 +171,14 @@ export default function RiderActivePage() {
         </div>
       </div>
       {supportUrl ? (
-        <a
+        <Link
           href={supportUrl}
           target="_blank"
           rel="noreferrer"
           className="shrink-0 rounded-lg bg-gl-brand-soft-bg px-3 py-2 text-xs font-semibold text-gl-brand-soft-text active:opacity-70"
         >
           Support
-        </a>
+        </Link>
       ) : (
         <span className="shrink-0 rounded-lg bg-gl-bg-muted px-3 py-2 text-xs font-semibold text-gl-text-secondary">
           Support · Soon
@@ -211,30 +208,6 @@ export default function RiderActivePage() {
         {items && <div className="text-[13px] text-gl-text">{items}</div>}
         <div className="text-xs text-gl-text-secondary">{active.sellerName}</div>
         <div className="text-xs text-gl-text-muted mt-1">Seller packing photo · Soon</div>
-        {active.status !== "returning" && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {active.customerPhone ? (
-              <>
-                <a
-                  href={`tel:${active.customerPhone}`}
-                  className="flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg border border-gl-border-strong text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
-                >
-                  <IconPhone size={15} aria-hidden="true" /> Call Buyer
-                </a>
-                <a
-                  href={whatsappLink(active.customerPhone)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-center min-h-[40px] rounded-lg border border-gl-border-strong text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
-                >
-                  WhatsApp
-                </a>
-              </>
-            ) : (
-              <div className="col-span-2 text-xs text-gl-amber">No customer phone on this order.</div>
-            )}
-          </div>
-        )}
       </div>
 
       <div className="mx-3 md:mx-5 mb-2 border border-gl-border rounded-2xl p-3">
@@ -279,9 +252,8 @@ export default function RiderActivePage() {
             No address details on this order — call the customer to find them.
           </div>
         )}
-        <div className="text-xs text-gl-text-secondary mt-1 mb-2">
-          {active.customerPhone || "No customer phone on this order"}
-        </div>
+        {!active.customerPhone && <div className="text-xs text-gl-amber mt-1">No customer phone on this order.</div>}
+        <div className="mb-2" />
         <NavigateLinks
           target={isValidPin(active.pin) ? pinTarget(active.pin) : searchTarget(`${active.landmark ?? ""} ${active.dropoffArea}`)}
           place="the customer"
@@ -411,6 +383,7 @@ export default function RiderActivePage() {
           </button>
         </div>
       )}
+      <ContactBar delivery={active} riderId={rider.id} />
     </>,
     header
   );

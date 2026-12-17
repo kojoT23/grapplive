@@ -283,12 +283,12 @@ export default function RiderProfilePage() {
 
       <div className="mx-3 md:mx-5 mb-3 rounded-2xl bg-gl-brand-soft-bg p-3">
         <div className="text-[13px] font-semibold text-gl-brand-soft-text">In an emergency</div>
-        <a
+        <Link
           href="tel:112"
           className="mt-2 flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-gl-brand text-white text-[13px] font-semibold active:opacity-90"
         >
           <IconPhoneCall size={16} aria-hidden="true" /> Call 112
-        </a>
+        </Link>
         <div className="text-xs text-gl-text-secondary mt-2">One-tap SOS to GRAPPlive dispatch is coming (needs the backend).</div>
       </div>
 

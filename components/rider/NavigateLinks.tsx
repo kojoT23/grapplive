@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import { IconNavigation } from "@tabler/icons-react";
 import { isAppleDevice, mapAppLabels, mapAppsFor, mapLinkFor, type MapTarget } from "@/lib/maps/links";
 
@@ -17,7 +18,7 @@ export function NavigateLinks({ target, place }: { target: MapTarget; place: str
         <IconNavigation size={14} aria-hidden="true" /> Navigate with
       </span>
       {mapAppsFor(apple).map((app) => (
-        <a
+        <Link
           key={app}
           href={mapLinkFor[app](target)}
           target="_blank"
@@ -25,7 +26,7 @@ export function NavigateLinks({ target, place }: { target: MapTarget; place: str
           className="inline-flex items-center min-h-[40px] px-3 rounded-lg border border-gl-border-strong text-xs font-semibold text-gl-brand active:bg-gl-bg-muted"
         >
           {mapAppLabels[app]}
-        </a>
+        </Link>
       ))}
     </div>
   );

@@ -42,7 +42,7 @@ The ideal commerce loop is:
 | Package manager | npm |
 
 **Brand colors** (`app/globals.css` `@theme` block, exposed as Tailwind classes like `bg-gl-brand`):
-Brand/action `#D6127A` · Green (good/complete) `#0B6E4F` · Amber (caution/pending — used deliberately even for "healthy" metrics, since amber means actionable, not finished) `#BA7517` · Red (urgent + Live indicator ONLY) `#C8102E` · Navy (informational label only, never interactive) `#2C2C6E`. No ethnic-specific symbols/patterns/language anywhere — plain warm English, modern/international-first visual language.
+Brand/action `#D23F1B` (orange) · Green (good/complete) `#0B6E4F` · Amber (caution/pending — used deliberately even for "healthy" metrics, since amber means actionable, not finished) `#9E6010` (darkened from `#BA7517` so it reads at 5.1:1 as text on white) · Red (urgent + Live indicator ONLY) `#C41230` · Navy (informational label only, never interactive) `#2C2C6E`. No ethnic-specific symbols/patterns/language anywhere — plain warm English, modern/international-first visual language.
 
 ---
 
