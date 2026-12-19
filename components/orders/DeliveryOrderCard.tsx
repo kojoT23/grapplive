@@ -109,6 +109,23 @@ export function DeliveryOrderCard({
       {progress?.updated && <div className="text-xs text-gl-text-muted mt-0.5">{progress.updated}</div>}
       {progress?.stale && <div className="text-xs text-gl-amber font-semibold mt-0.5">{progress.stale}</div>}
 
+      {delivery?.status === "at_pickup" && delivery.pickupCode !== undefined && (
+        <div className="mt-2 rounded-lg border border-dashed border-gl-amber bg-gl-amber-soft-bg px-3 py-2.5" role="status">
+          <div className="text-xs font-semibold text-gl-amber-soft-text">Pickup code</div>
+          <div className="text-[22px] leading-7 font-bold tracking-[0.3em] text-gl-text" aria-label={`Pickup code ${delivery.pickupCode.split("").join(" ")}`}>
+            {delivery.pickupCode}
+          </div>
+          <p className="text-xs text-gl-text-secondary mt-0.5">
+            Say this to {delivery.riderName ?? "the rider"} only when you hand over the parcel, in person. Never send it in a message.
+          </p>
+          {(delivery.pickupAttempts ?? 0) > 0 && (
+            <p className="text-xs font-semibold text-gl-amber mt-1">
+              The rider typed a wrong code {delivery.pickupAttempts} {delivery.pickupAttempts === 1 ? "time" : "times"}. Check this is the right rider before you hand anything over.
+            </p>
+          )}
+        </div>
+      )}
+
       {delivery?.status === "offered" && (
         <button
           onClick={() => reofferDelivery(delivery.id)}

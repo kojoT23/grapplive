@@ -12,6 +12,7 @@ import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { availableToCashOut, keptFromCash, totalEarned } from "@/lib/delivery/earnings";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests } from "@/lib/testing/delivery";
 
 const item = { productId: "p1", itemName: "Dress", priceGHS: 100, quantity: 2 }; // GHS 200 of items
 const input = (paymentMethod: PaymentMethod, sellerId = "s1") => ({
@@ -72,9 +73,9 @@ describe("delivery fees on orders, deliveries and earnings", () => {
     requestDeliveryForGroup(groupAt(0).id);
     const d = store().deliveries[0];
     store().acceptOffer(d.id, rider);
-    store().advance(d.id, rider);
-    store().advance(d.id, rider);
-    store().advance(d.id, rider);
+    advanceForTests(d.id, rider);
+    advanceForTests(d.id, rider);
+    advanceForTests(d.id, rider);
     store().completeDelivery(d.id, rider, d.otp);
     return store().deliveries[0];
   }
@@ -181,9 +182,9 @@ describe("delivery fees on orders, deliveries and earnings", () => {
     requestDeliveryForGroup(prepaid.id);
     const second = store().deliveries.find((d) => d.orderGroupId === prepaid.id)!;
     store().acceptOffer(second.id, rider);
-    store().advance(second.id, rider);
-    store().advance(second.id, rider);
-    store().advance(second.id, rider);
+    advanceForTests(second.id, rider);
+    advanceForTests(second.id, rider);
+    advanceForTests(second.id, rider);
     store().completeDelivery(second.id, rider, second.otp);
     const expected = Math.round((prepaid.riderPayGHS! - share) * 100) / 100;
     expect(availableToCashOut(store().deliveries, [], rider)).toBe(Math.max(0, expected));

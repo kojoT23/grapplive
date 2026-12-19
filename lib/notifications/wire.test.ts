@@ -31,6 +31,7 @@ import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests, reportCustomerUnavailableForTests } from "@/lib/testing/delivery";
 
 const BUYER = "+233501234567";
 const G = "o1-g1";
@@ -208,11 +209,11 @@ describe("notifications", () => {
       expect(titles(buyerRecipient(BUYER))).toEqual(["Rider assigned"]);
       expect(titles(sellerRecipient("s1"))).toEqual(["Rider accepted"]);
 
-      store().advance(d.id, rider); // at pickup
+      advanceForTests(d.id, rider); // at pickup
       expect(titles(sellerRecipient("s1"))[0]).toBe("Your rider has arrived");
-      store().advance(d.id, rider); // picked up
+      advanceForTests(d.id, rider); // picked up
       expect(titles(buyerRecipient(BUYER))[0]).toBe("Your order is on its way");
-      store().advance(d.id, rider); // at the door
+      advanceForTests(d.id, rider); // at the door
       expect(titles(buyerRecipient(BUYER))[0]).toBe("Your rider has arrived");
 
       store().completeDelivery(d.id, rider, d.otp);
@@ -263,9 +264,9 @@ describe("notifications", () => {
       requestDeliveryForGroup(G);
       const d = store().deliveries[0];
       store().acceptOffer(d.id, rider);
-      for (let i = 0; i < 3; i++) store().advance(d.id, rider);
+      for (let i = 0; i < 3; i++) advanceForTests(d.id, rider);
 
-      store().reportFailure(d.id, rider, "customer_unavailable");
+      reportCustomerUnavailableForTests(d.id, rider);
       expect(titles(buyerRecipient(BUYER))[0]).toBe("Delivery attempt failed");
       expect(inbox(buyerRecipient(BUYER))[0].body).toMatch(/not available/i);
       expect(titles(sellerRecipient("s1"))[0]).toBe("Delivery attempt failed");
@@ -306,7 +307,7 @@ describe("notifications", () => {
       requestDeliveryForGroup(G);
       const d = store().deliveries[0];
       store().acceptOffer(d.id, rider);
-      for (let i = 0; i < 3; i++) store().advance(d.id, rider);
+      for (let i = 0; i < 3; i++) advanceForTests(d.id, rider);
       store().completeDelivery(d.id, rider, d.otp);
       store().rateDelivery(d.id, BUYER, 5, "Great");
       expect(titles(riderRecipient(rider))[0]).toBe("New rating: 5 stars");

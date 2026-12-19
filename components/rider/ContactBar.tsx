@@ -5,6 +5,7 @@ import Link from "next/link";
 import { IconMessage, IconPhone } from "@tabler/icons-react";
 import type { Delivery } from "@/lib/mock-data/deliveries";
 import { contactPhone, contactTarget, quickUpdatesFor, sendQuickUpdate, type SendUpdateResult } from "@/lib/delivery/contact";
+import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 
 // The Call and Message bar on the rider's Active screen (ROADMAP.md §16 phase 7-B12): fixed just
 // above the tab bar so it is always under the thumb. It talks to the seller before pickup and to
@@ -18,6 +19,7 @@ const FEEDBACK: Record<Exclude<SendUpdateResult, "ok">, string> = {
 };
 
 export function ContactBar({ delivery, riderId }: { delivery: Delivery; riderId: string }) {
+  const logCallAttempt = useDeliveryStore((s) => s.logCallAttempt);
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const target = contactTarget(delivery.status);
@@ -71,7 +73,11 @@ export function ContactBar({ delivery, riderId }: { delivery: Delivery; riderId:
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl border border-gl-border bg-white p-2 shadow-lg">
         {phone ? (
-          <Link href={`tel:${phone}`} className={`${action} bg-gl-brand text-white`}>
+          <Link
+            href={`tel:${phone}`}
+            onClick={() => logCallAttempt(delivery.id, riderId)} // a try towards "customer not available" once at the door
+            className={`${action} bg-gl-brand text-white`}
+          >
             <IconPhone size={18} aria-hidden="true" /> Call {who}
           </Link>
         ) : (

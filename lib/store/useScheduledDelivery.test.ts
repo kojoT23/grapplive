@@ -26,6 +26,7 @@ import {
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests, reportCustomerUnavailableForTests } from "@/lib/testing/delivery";
 
 // Mon 10 Nov 2026, 9:00 local. Tomorrow is "2026-11-11".
 const TODAY = new Date(2026, 10, 10, 9, 0).getTime();
@@ -75,9 +76,9 @@ function request(orderId: string) {
 
 // Takes a started stop through pickup to the customer's door.
 function driveToDoor(id: string, rider: string) {
-  store().advance(id, rider);
-  store().advance(id, rider);
-  store().advance(id, rider);
+  advanceForTests(id, rider);
+  advanceForTests(id, rider);
+  advanceForTests(id, rider);
 }
 
 describe("delivery day helpers", () => {
@@ -277,7 +278,7 @@ describe("scheduled delivery", () => {
       // stop 2: customer not there, parcel goes back and the seller confirms
       store().startScheduledStop(second.id, rider, TOMORROW);
       driveToDoor(second.id, rider);
-      store().reportFailure(second.id, rider, "customer_unavailable");
+      reportCustomerUnavailableForTests(second.id, rider);
       store().confirmReturn(second.id, rider);
       store().confirmParcelReceived(second.id, "s1");
 

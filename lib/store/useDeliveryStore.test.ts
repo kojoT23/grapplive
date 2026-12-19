@@ -15,6 +15,7 @@ import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { OTP_MAX_ATTEMPTS, estimateTrip, failureReasonsFor } from "@/lib/mock-data/deliveries";
 import type { Order } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests, reportCustomerUnavailableForTests } from "@/lib/testing/delivery";
 
 const GROUP = "o99-g1";
 
@@ -176,19 +177,19 @@ describe("delivery dispatch", () => {
       const { id, rider } = accepted();
       const stranger = makeRider("+233502222222", "Yaw");
 
-      expect(store().advance(id, stranger)).toBe("invalid");
-      expect(store().advance(id, rider)).toBe("ok");
+      expect(advanceForTests(id, stranger)).toBe("invalid");
+      expect(advanceForTests(id, rider)).toBe("ok");
       expect(store().deliveries[0].status).toBe("at_pickup");
       expect(orderStatus()).toBe("rider_assigned"); // nothing new for the buyer yet
 
-      expect(store().advance(id, rider)).toBe("ok");
+      expect(advanceForTests(id, rider)).toBe("ok");
       expect(store().deliveries[0].status).toBe("out_for_delivery");
       expect(orderStatus()).toBe("out_for_delivery");
 
-      expect(store().advance(id, rider)).toBe("ok");
+      expect(advanceForTests(id, rider)).toBe("ok");
       expect(store().deliveries[0].status).toBe("at_dropoff");
       // there is no button-step into "delivered": only the OTP does that
-      expect(store().advance(id, rider)).toBe("invalid");
+      expect(advanceForTests(id, rider)).toBe("invalid");
     });
 
     it("cannot be completed before the rider has arrived", () => {
@@ -199,9 +200,9 @@ describe("delivery dispatch", () => {
 
     it("completes only with the right OTP, then updates order, status and trip count", () => {
       const { id, rider } = accepted();
-      store().advance(id, rider);
-      store().advance(id, rider);
-      store().advance(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
       const otp = store().deliveries[0].otp;
       const wrong = otp === "0000" ? "1111" : "0000";
 
@@ -218,9 +219,9 @@ describe("delivery dispatch", () => {
 
     it("locks the code after too many wrong tries, even for the right code", () => {
       const { id, rider } = accepted();
-      store().advance(id, rider);
-      store().advance(id, rider);
-      store().advance(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
       const otp = store().deliveries[0].otp;
       const wrong = otp === "0000" ? "1111" : "0000";
 
@@ -239,9 +240,9 @@ describe("delivery dispatch", () => {
       const rider = makeRider("+233501111111", "Kwesi");
       const id = store().deliveries[0].id;
       store().acceptOffer(id, rider);
-      store().advance(id, rider);
-      store().advance(id, rider);
-      store().advance(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
+      advanceForTests(id, rider);
       return { id, rider };
     }
 
@@ -257,7 +258,7 @@ describe("delivery dispatch", () => {
       const rider = makeRider("+233501111111", "Kwesi");
       const id = store().deliveries[0].id;
       store().acceptOffer(id, rider);
-      store().advance(id, rider); // at pickup
+      advanceForTests(id, rider); // at pickup
 
       expect(store().reportFailure(id, rider, "customer_unavailable")).toBe("invalid"); // wrong place
       expect(store().reportFailure(id, rider, "seller_unavailable")).toBe("ok");
@@ -272,7 +273,7 @@ describe("delivery dispatch", () => {
       const { id, rider } = atDropoff();
 
       expect(store().reportFailure(id, rider, "seller_unavailable")).toBe("invalid");
-      expect(store().reportFailure(id, rider, "customer_unavailable")).toBe("ok");
+      expect(reportCustomerUnavailableForTests(id, rider)).toBe("ok");
 
       expect(store().deliveries[0].status).toBe("returning");
       expect(store().deliveries[0].failureReason).toBe("customer_unavailable");
@@ -285,7 +286,7 @@ describe("delivery dispatch", () => {
       const rider = makeRider("+233501111111", "Kwesi");
       const id = store().deliveries[0].id;
       store().acceptOffer(id, rider);
-      store().advance(id, rider);
+      advanceForTests(id, rider);
       store().reportFailure(id, rider, "seller_unavailable");
 
       requestDeliveryForGroup(GROUP);

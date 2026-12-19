@@ -30,6 +30,7 @@ export function requestDeliveryForGroup(groupId: string): void {
   const pickupArea = getStoreBySellerId(group.sellerId)?.deliveryAreas[0] ?? "Accra";
   orders.requestDelivery(groupId);
   useDeliveryStore.getState().createDelivery({
+    safeguards: true,
     orderGroupId: groupId,
     sellerId: group.sellerId,
     sellerName: group.sellerName,

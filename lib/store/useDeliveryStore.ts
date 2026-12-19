@@ -19,6 +19,7 @@ import {
 } from "@/lib/mock-data/deliveries";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
+import { unreachableNote, unreachableStatus } from "@/lib/delivery/handover";
 import { isRiderIdApprovedSync } from "@/lib/store/useRiderIdStore";
 import { isStaffSession } from "@/lib/store/useAppStore";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
@@ -39,6 +40,9 @@ import { getRiderByIdSync, useRiderIdentityStore } from "@/lib/store/useRiderIde
 // same checks server-side.
 
 export type NewDeliveryInput = {
+  // Turns on the handover safeguards (pickup code, wait before "customer not available").
+  // The seller's real "Request delivery" always passes true (lib/delivery/dispatch.ts).
+  safeguards?: boolean;
   orderGroupId: string;
   sellerId: string;
   sellerName: string;
@@ -63,6 +67,9 @@ export type NewDeliveryInput = {
 export type AcceptResult = "ok" | "gone" | "busy" | "offline" | "unknown_rider" | "cash_limit" | "suspended" | "id_not_verified";
 export type StaffResult = "ok" | "invalid" | "forbidden";
 export type StepResult = "ok" | "invalid";
+// "too_early": a rider tried to report "customer not available" before the wait and calls were done.
+export type FailureResult = StepResult | "too_early";
+export type PickupResult = "ok" | "wrong_code" | "locked" | "invalid";
 export type CompleteResult = "ok" | "wrong_otp" | "locked" | "invalid";
 export type RateResult = "ok" | "invalid" | "already_rated" | "not_buyer";
 export type ReleaseResult = "ok" | "invalid";
@@ -83,7 +90,12 @@ type DeliveryState = {
   acceptOffer: (deliveryId: string, riderId: string) => AcceptResult;
   advance: (deliveryId: string, riderId: string) => StepResult;
   completeDelivery: (deliveryId: string, riderId: string, otp: string) => CompleteResult;
-  reportFailure: (deliveryId: string, riderId: string, reason: FailureReason) => StepResult;
+  reportFailure: (deliveryId: string, riderId: string, reason: FailureReason) => FailureResult;
+  // The rider enters the pickup code the seller gave them; only then does the delivery start.
+  // Older deliveries without a code start with `advance` as before.
+  confirmPickup: (deliveryId: string, riderId: string, code: string) => PickupResult;
+  // The rider tapped Call at the drop-off: one attempt, counted towards "customer not available".
+  logCallAttempt: (deliveryId: string, riderId: string, nowMs?: number) => StepResult;
   // The buyer rates the rider, once, after a completed delivery. Only the
   // phone that placed the order may rate it.
   rateDelivery: (deliveryId: string, buyerPhone: string, stars: number, comment?: string) => RateResult;
@@ -189,6 +201,13 @@ function newOtp(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
+// A pickup code that is never the same as the delivery code on the same job.
+function newPickupCode(not: string): string {
+  let code = newOtp();
+  while (code === not) code = newOtp();
+  return code;
+}
+
 function patchDelivery(
   deliveries: Delivery[],
   id: string,
@@ -234,6 +253,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         const existing = get().deliveries;
         const trip = estimateTrip(input.orderGroupId);
         const now = Date.now();
+        const otp = newOtp();
         const delivery: Delivery = {
           id: nextDeliveryId(existing),
           orderGroupId: input.orderGroupId,
@@ -256,8 +276,9 @@ export const useDeliveryStore = create<DeliveryState>()(
           status: "offered",
           riderId: null,
           riderName: null,
-          otp: newOtp(),
+          otp,
           otpAttempts: 0,
+          ...(input.safeguards ? { pickupCode: newPickupCode(otp), pickupAttempts: 0, requireWait: true, callAttempts: [] } : {}),
           declinedBy: [],
           offerSeenAt: {},
           createdAt: now,
@@ -347,6 +368,8 @@ export const useDeliveryStore = create<DeliveryState>()(
         if (!delivery || delivery.riderId !== riderId) return "invalid";
         const step = NEXT_STEP[delivery.status];
         if (!step) return "invalid";
+        // With a pickup code the parcel can only be taken through confirmPickup.
+        if (delivery.status === "at_pickup" && delivery.pickupCode !== undefined) return "invalid";
 
         set((state) => ({
           deliveries: patchDelivery(state.deliveries, deliveryId, (d) => withStatus(d, step.to, "rider")),
@@ -431,12 +454,19 @@ export const useDeliveryStore = create<DeliveryState>()(
         if (!delivery || delivery.riderId !== riderId) return "invalid";
         if (!failureReasonsFor(delivery.status).includes(reason)) return "invalid";
 
+        // "Customer not available" is only allowed at the door, after the wait and the calls.
+        let note: string | undefined;
+        if (reason === "customer_unavailable" && delivery.requireWait) {
+          if (delivery.status !== "at_dropoff" || !unreachableStatus(delivery, Date.now()).allowed) return "too_early";
+          note = unreachableNote(delivery, Date.now());
+        }
+
         if (mustReturnParcel(reason)) {
           // The rider has the parcel, so the attempt isn't over until it's
           // back with the seller. The order stays "out for delivery".
           set((state) => ({
             deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({
-              ...withStatus(d, "returning", "rider"),
+              ...withStatus(d, "returning", "rider", note),
               failureReason: reason,
             })),
           }));
@@ -461,6 +491,48 @@ export const useDeliveryStore = create<DeliveryState>()(
           riderName: null,
           etaMinutes: null,
         });
+        return "ok";
+      },
+
+      confirmPickup: (deliveryId, riderId, code) => {
+        const delivery = get().deliveries.find((d) => d.id === deliveryId);
+        if (!delivery || delivery.riderId !== riderId || delivery.status !== "at_pickup") return "invalid";
+        // A record without a code (made before the safeguard) starts the old way.
+        if (delivery.pickupCode === undefined) return "invalid";
+        const attempts = delivery.pickupAttempts ?? 0;
+        if (attempts >= OTP_MAX_ATTEMPTS) return "locked";
+
+        if (code.trim() !== delivery.pickupCode) {
+          const next = attempts + 1;
+          set((state) => ({
+            deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({ ...d, pickupAttempts: next })),
+          }));
+          return next >= OTP_MAX_ATTEMPTS ? "locked" : "wrong_code";
+        }
+
+        set((state) => ({
+          deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({
+            ...withStatus(d, "out_for_delivery", "rider"),
+            pickupAttempts: attempts,
+          })),
+        }));
+        useOrdersStore.getState().applyDeliveryUpdate(delivery.orderGroupId, {
+          status: "out_for_delivery",
+          label: "Picked up — out for delivery",
+        });
+        return "ok";
+      },
+
+      logCallAttempt: (deliveryId, riderId, nowMs) => {
+        const delivery = get().deliveries.find((d) => d.id === deliveryId);
+        if (!delivery || delivery.riderId !== riderId || delivery.status !== "at_dropoff") return "invalid";
+        const at = nowMs ?? Date.now();
+        set((state) => ({
+          deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({
+            ...d,
+            callAttempts: [...(d.callAttempts ?? []), at].slice(-10),
+          })),
+        }));
         return "ok";
       },
 

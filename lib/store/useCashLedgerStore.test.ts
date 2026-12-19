@@ -23,6 +23,7 @@ import { riderPayFor } from "@/lib/mock-data/deliveries";
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests } from "@/lib/testing/delivery";
 
 const ledger = () => useCashLedgerStore.getState();
 const deliveries = () => useDeliveryStore.getState();
@@ -61,9 +62,9 @@ function deliver(orderId: string, rider: string) {
   const d = deliveries().deliveries.find((x) => x.orderGroupId === `${orderId}-g1`)!;
   const accepted = deliveries().acceptOffer(d.id, rider);
   if (accepted !== "ok") return accepted;
-  deliveries().advance(d.id, rider);
-  deliveries().advance(d.id, rider);
-  deliveries().advance(d.id, rider);
+  advanceForTests(d.id, rider);
+  advanceForTests(d.id, rider);
+  advanceForTests(d.id, rider);
   return deliveries().completeDelivery(d.id, rider, d.otp);
 }
 
@@ -113,9 +114,9 @@ describe("cash on delivery and the cash ledger", () => {
       requestDeliveryForGroup("o1-g1");
       const d = deliveries().deliveries[0];
       deliveries().acceptOffer(d.id, rider);
-      deliveries().advance(d.id, rider);
-      deliveries().advance(d.id, rider);
-      deliveries().advance(d.id, rider);
+      advanceForTests(d.id, rider);
+      advanceForTests(d.id, rider);
+      advanceForTests(d.id, rider);
 
       expect(ledger().entries).toHaveLength(0); // not yet delivered
       deliveries().completeDelivery(d.id, rider, d.otp);

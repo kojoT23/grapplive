@@ -104,7 +104,7 @@ function onDeliveryChange(d: Delivery, was: Delivery, entry: DeliveryHistoryEntr
       }
       break;
     case "at_pickup":
-      seller("Your rider has arrived", `${name} is at your shop to collect the order.`);
+      seller("Your rider has arrived", `${name} is at your shop to collect the order. Give them your pickup code only when you hand over the parcel.`);
       break;
     case "out_for_delivery":
       buyer("Your order is on its way", `${name} has your order and is heading to you.`);

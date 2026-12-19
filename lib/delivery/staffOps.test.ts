@@ -23,6 +23,7 @@ import type { Delivery } from "@/lib/mock-data/deliveries";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests, reportCustomerUnavailableForTests } from "@/lib/testing/delivery";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -146,7 +147,7 @@ describe("staff operations", () => {
       requestDeliveryForGroup(G);
       const id = store().deliveries[0].id;
       store().acceptOffer(id, r);
-      store().advance(id, r);
+      advanceForTests(id, r);
       asStaff();
       store().staffReassign(id, "Rider stopped answering");
 
@@ -219,8 +220,8 @@ describe("staff operations", () => {
       requestDeliveryForGroup(G);
       const id = store().deliveries[0].id;
       store().acceptOffer(id, r);
-      store().advance(id, r);
-      store().advance(id, r); // picked up
+      advanceForTests(id, r);
+      advanceForTests(id, r); // picked up
       asStaff();
       expect(store().staffReassign(id)).toBe("invalid");
       expect(store().staffCancel(id)).toBe("invalid");
@@ -245,8 +246,8 @@ describe("staff operations", () => {
       requestDeliveryForGroup(G);
       const id = store().deliveries[0].id;
       store().acceptOffer(id, r);
-      for (let i = 0; i < 3; i++) store().advance(id, r);
-      store().reportFailure(id, r, "customer_unavailable");
+      for (let i = 0; i < 3; i++) advanceForTests(id, r);
+      reportCustomerUnavailableForTests(id, r);
       store().confirmReturn(id, r);
 
       requestDeliveryForGroup(G);
@@ -271,7 +272,7 @@ describe("staff operations", () => {
       requestDeliveryForGroup(G);
       const d = store().deliveries[0];
       store().acceptOffer(d.id, r);
-      for (let i = 0; i < 3; i++) store().advance(d.id, r);
+      for (let i = 0; i < 3; i++) advanceForTests(d.id, r);
       store().completeDelivery(d.id, r, d.otp);
       const entry = ledger().entries[0];
       ledger().handOver(entry.id, r);
@@ -377,7 +378,7 @@ describe("staff operations", () => {
       asStaff();
       useRiderStore.getState().staffSetSuspended(r, true);
       expect(activeDeliveryFor(store().deliveries, r)?.id).toBe(id);
-      expect(store().advance(id, r)).toBe("ok");
+      expect(advanceForTests(id, r)).toBe("ok");
     });
   });
 

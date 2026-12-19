@@ -16,6 +16,7 @@ import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { requestDeliveryForGroup } from "./dispatch";
 import type { Order, PaymentMethod } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests, reportCustomerUnavailableForTests } from "@/lib/testing/delivery";
 
 const G = "o1-g1";
 const store = () => useDeliveryStore.getState();
@@ -55,7 +56,7 @@ function run(rider: string, steps: number) {
   requestDeliveryForGroup(G);
   const id = store().deliveries[store().deliveries.length - 1].id;
   store().acceptOffer(id, rider);
-  for (let i = 2; i <= steps; i++) store().advance(id, rider);
+  for (let i = 2; i <= steps; i++) advanceForTests(id, rider);
   return id;
 }
 
@@ -84,7 +85,7 @@ describe("what a rider is paid when a delivery fails", () => {
   it("a customer-side failure pays half only once the seller confirms the parcel is back", () => {
     const rider = riderOnline();
     const id = run(rider, 4);
-    store().reportFailure(id, rider, "customer_unavailable");
+    reportCustomerUnavailableForTests(id, rider);
     expect(earnedFeeGHS(store().deliveries[0])).toBe(0); // still returning
 
     store().confirmReturn(id, rider);

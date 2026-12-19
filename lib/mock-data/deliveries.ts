@@ -167,6 +167,16 @@ export type Delivery = {
   riderName: string | null;
   otp: string;
   otpAttempts: number;
+  // Safeguards (ROADMAP.md §16 phase 7-B13), present on deliveries requested from now on; an older
+  // record without them behaves as before.
+  // pickupCode: a 4-digit code the SELLER holds and tells the rider when handing over the parcel;
+  // the rider cannot start the delivery without it (the mirror of the buyer's delivery code).
+  pickupCode?: string;
+  pickupAttempts?: number;
+  // requireWait: "customer not available" can only be reported at the door, after a wait and
+  // some call attempts (see lib/delivery/handover.ts). callAttempts: when the rider tapped Call.
+  requireWait?: boolean;
+  callAttempts?: number[];
   declinedBy: string[]; // rider ids who declined or let the offer expire
   offerSeenAt: Record<string, number>; // rider id -> when the offer was first shown
   failureReason?: FailureReason;

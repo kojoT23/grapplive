@@ -14,6 +14,7 @@ import { canRequestAgain, deliveryNeedsSeller } from "@/lib/mock-data/deliveries
 import { CASH_HOLD_LIMIT_GHS } from "@/lib/mock-data/cash";
 import type { Order, PaymentMethod, OrderStatus } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests } from "@/lib/testing/delivery";
 
 const BUYER = "+233501234567";
 const G = "o1-g1";
@@ -55,7 +56,7 @@ function progress(rider: string, upTo: number) {
   requestDeliveryForGroup(G);
   const id = store().deliveries[store().deliveries.length - 1].id;
   store().acceptOffer(id, rider);
-  for (let i = 2; i <= upTo; i++) store().advance(id, rider);
+  for (let i = 2; i <= upTo; i++) advanceForTests(id, rider);
   return id;
 }
 
@@ -126,7 +127,7 @@ describe("delivery lifecycle: cancelling, returns and disputes", () => {
       const id = progress(rider, 2);
       expect(store().releaseJob(id, stranger)).toBe("invalid");
 
-      store().advance(id, rider); // picked up
+      advanceForTests(id, rider); // picked up
       expect(store().releaseJob(id, rider)).toBe("invalid");
     });
   });

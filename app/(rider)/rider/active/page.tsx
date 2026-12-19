@@ -14,6 +14,8 @@ import { NavigateLinks } from "@/components/rider/NavigateLinks";
 import { CodeBoxes } from "@/components/rider/CodeBoxes";
 import { ActiveEmpty } from "@/components/rider/RiderEmptyStates";
 import { ContactBar } from "@/components/rider/ContactBar";
+import { countdownText, unreachableStatus, MIN_CALL_ATTEMPTS, callAttemptsSinceArrival } from "@/lib/delivery/handover";
+import { useNow } from "@/lib/hooks/useNow";
 import { SlideToConfirm } from "@/components/rider/SlideToConfirm";
 import { itemSummary, jobRef, riderStatusChip } from "@/lib/delivery/riderJob";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
@@ -50,12 +52,16 @@ export default function RiderActivePage() {
   const advance = useDeliveryStore((s) => s.advance);
   const completeDelivery = useDeliveryStore((s) => s.completeDelivery);
   const reportFailure = useDeliveryStore((s) => s.reportFailure);
+  const confirmPickup = useDeliveryStore((s) => s.confirmPickup);
+  const now = useNow();
   const confirmReturn = useDeliveryStore((s) => s.confirmReturn);
   const releaseJob = useDeliveryStore((s) => s.releaseJob);
   const orders = useOrdersStore((s) => s.orders);
 
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState("");
+  const [pickupCode, setPickupCode] = useState("");
+  const [pickupError, setPickupError] = useState("");
   const [showFailure, setShowFailure] = useState(false);
   const [finishedId, setFinishedId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -114,7 +120,13 @@ export default function RiderActivePage() {
   }
 
   const step = NEXT_STEP[active.status];
-  const failureReasons = failureReasonsFor(active.status);
+  // With the wait rule, "customer not available" can only be reported at the door, so it is not offered on the way.
+  const failureReasons = failureReasonsFor(active.status).filter(
+    (r) => !(r === "customer_unavailable" && active.requireWait && active.status !== "at_dropoff")
+  );
+  const waiting = active.requireWait && active.status === "at_dropoff" ? unreachableStatus(active, now) : null;
+  const needsPickupCode = active.status === "at_pickup" && active.pickupCode !== undefined;
+  const pickupLocked = (active.pickupAttempts ?? 0) >= OTP_MAX_ATTEMPTS;
   const locked = active.otpAttempts >= OTP_MAX_ATTEMPTS;
 
   const handleAdvance = () => advance(active.id, rider.id);
@@ -147,7 +159,26 @@ export default function RiderActivePage() {
   };
 
   const handleFailure = (reason: FailureReason) => {
-    if (reportFailure(active.id, rider.id, reason) === "ok") router.push("/rider");
+    const result = reportFailure(active.id, rider.id, reason);
+    if (result === "ok") router.push("/rider");
+    else if (result === "too_early") {
+      setOtpError("Wait at the door and try calling the buyer first. You can report it when the timer ends.");
+      setShowFailure(false);
+    }
+  };
+
+  const handleConfirmPickup = () => {
+    const result = confirmPickup(active.id, rider.id, pickupCode);
+    if (result === "ok") {
+      setPickupCode("");
+      setPickupError("");
+    } else if (result === "wrong_code") {
+      setPickupError(`That code is wrong. ${OTP_MAX_ATTEMPTS - (active.pickupAttempts ?? 0) - 1} tries left. Ask the seller to read it again.`);
+    } else if (result === "locked") {
+      setPickupError("Too many wrong tries. Contact GRAPPlive support to start this delivery.");
+    } else {
+      setPickupError("This delivery can't be started right now.");
+    }
   };
 
   // The order this delivery belongs to, for the item names and how it is paid (the delivery
@@ -328,6 +359,37 @@ export default function RiderActivePage() {
             onConfirm={handleConfirm}
           />
         </div>
+      ) : needsPickupCode ? (
+        <div className="mx-3 md:mx-5">
+          <div className="rounded-2xl border border-dashed border-gl-amber bg-gl-amber-soft-bg p-3 mb-3">
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-gl-amber-soft-text">
+              <IconShieldCheck size={16} aria-hidden="true" /> Pickup code
+            </div>
+            <p className="text-xs text-gl-text-secondary mt-0.5 mb-3">
+              Ask the seller for their 4-digit pickup code when they hand you the parcel. This makes sure you take the right parcel.
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gl-text">Seller&apos;s pickup code</span>
+              <CodeBoxes
+                value={pickupCode}
+                onChange={(next) => {
+                  setPickupCode(next);
+                  setPickupError("");
+                }}
+                disabled={pickupLocked}
+                label="Seller's 4-digit pickup code"
+              />
+            </div>
+          </div>
+          {pickupError && <p className="text-xs text-gl-red mb-2" role="alert">{pickupError}</p>}
+          <button
+            onClick={handleConfirmPickup}
+            disabled={pickupCode.length !== 4 || pickupLocked}
+            className="w-full bg-gl-brand text-white rounded-xl py-3 text-[13px] font-semibold active:opacity-90 disabled:opacity-40"
+          >
+            Confirm pickup
+          </button>
+        </div>
       ) : (
         step && (
           <div className="mx-3 md:mx-5">
@@ -341,20 +403,39 @@ export default function RiderActivePage() {
         )
       )}
 
+      {waiting && (
+        <div className="mx-3 md:mx-5 mt-3 rounded-2xl border border-gl-border bg-white p-3 shadow-sm" role="status">
+          <div className="text-[13px] font-semibold text-gl-text">
+            {waiting.waitLeftMs > 0 ? `Waiting for the buyer · ${countdownText(waiting.waitLeftMs)} left` : "You have waited long enough"}
+          </div>
+          <div className="text-xs text-gl-text-secondary mt-0.5">
+            Calls from the app: {Math.min(callAttemptsSinceArrival(active), MIN_CALL_ATTEMPTS)} of {MIN_CALL_ATTEMPTS}.{" "}
+            {waiting.allowed
+              ? "You can now report that the buyer is not available."
+              : "Tap Call buyer below and wait. Then you can report that the buyer is not available."}
+          </div>
+        </div>
+      )}
+
       {failureReasons.length > 0 && (
         <div className="mx-3 md:mx-5 mt-3">
           {showFailure ? (
             <div className="border border-gl-border rounded-lg p-3">
               <div className="text-xs font-semibold text-gl-text mb-2">What went wrong?</div>
-              {failureReasons.map((reason) => (
-                <button
-                  key={reason}
-                  onClick={() => handleFailure(reason)}
-                  className="w-full text-left text-[12px] text-gl-text py-2 border-b border-gl-bg-muted last:border-b-0 active:bg-gl-bg-muted"
-                >
-                  {failureReasonLabels[reason]}
-                </button>
-              ))}
+              {failureReasons.map((reason) => {
+                const blocked = reason === "customer_unavailable" && waiting !== null && !waiting.allowed;
+                return (
+                  <button
+                    key={reason}
+                    onClick={() => handleFailure(reason)}
+                    disabled={blocked}
+                    className="w-full text-left text-[12px] text-gl-text py-2 border-b border-gl-bg-muted last:border-b-0 active:bg-gl-bg-muted disabled:text-gl-text-muted disabled:active:bg-transparent"
+                  >
+                    {failureReasonLabels[reason]}
+                    {blocked ? " · after the wait and calls" : ""}
+                  </button>
+                );
+              })}
               <button
                 onClick={() => setShowFailure(false)}
                 className="w-full text-center text-xs text-gl-text-secondary pt-2.5 active:opacity-60"

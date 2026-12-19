@@ -7,6 +7,7 @@ import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
 import { etaTarget, minutesLeft, type Delivery } from "@/lib/mock-data/deliveries";
 import type { Order } from "@/lib/mock-data/orders";
 import { approveRiderIdForTests } from "@/lib/testing/riderId";
+import { advanceForTests } from "@/lib/testing/delivery";
 
 const BUYER = "+233501234567";
 const store = () => useDeliveryStore.getState();
@@ -44,9 +45,9 @@ function deliver(orderId: string, rider: string): string {
   requestDeliveryForGroup(`${orderId}-g1`);
   const d = store().deliveries.find((x) => x.orderGroupId === `${orderId}-g1`)!;
   store().acceptOffer(d.id, rider);
-  store().advance(d.id, rider);
-  store().advance(d.id, rider);
-  store().advance(d.id, rider);
+  advanceForTests(d.id, rider);
+  advanceForTests(d.id, rider);
+  advanceForTests(d.id, rider);
   store().completeDelivery(d.id, rider, d.otp);
   return d.id;
 }
