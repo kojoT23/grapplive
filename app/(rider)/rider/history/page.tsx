@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TabBar } from "@/components/ui/TabBar";
 import { HistoryEmpty } from "@/components/rider/RiderEmptyStates";
+import { RateBuyer } from "@/components/rider/RateBuyer";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
 import { riderTabs } from "@/lib/nav/rider-tabs";
@@ -165,6 +166,11 @@ export default function RiderHistoryPage() {
                         </>
                       )}
                     </dl>
+                  )}
+                  {open && (
+                    <div className="border-t border-gl-border px-3 py-2.5 empty:hidden">
+                      <RateBuyer delivery={d} riderId={rider?.id ?? ""} />
+                    </div>
                   )}
                 </div>
               );

@@ -14,6 +14,7 @@ import { NavigateLinks } from "@/components/rider/NavigateLinks";
 import { CodeBoxes } from "@/components/rider/CodeBoxes";
 import { ActiveEmpty } from "@/components/rider/RiderEmptyStates";
 import { ContactBar } from "@/components/rider/ContactBar";
+import { RateBuyer } from "@/components/rider/RateBuyer";
 import { countdownText, unreachableStatus, MIN_CALL_ATTEMPTS, callAttemptsSinceArrival } from "@/lib/delivery/handover";
 import { useNow } from "@/lib/hooks/useNow";
 import { SlideToConfirm } from "@/components/rider/SlideToConfirm";
@@ -100,6 +101,7 @@ export default function RiderActivePage() {
 
   if (finished && finished.status === "delivered") {
     return shell(
+      <>
       <div className="mx-3 md:mx-5 border-[1.5px] border-gl-green rounded-lg px-4 py-6 text-center">
         <div className="text-[13px] font-semibold text-gl-text mb-1">Delivered ✓</div>
         <div className="text-xs text-gl-text-secondary mb-4">
@@ -112,6 +114,10 @@ export default function RiderActivePage() {
           Back to jobs
         </Link>
       </div>
+      <div className="mx-3 md:mx-5 mt-3 rounded-2xl border border-gl-border bg-white p-3 shadow-sm empty:hidden">
+        <RateBuyer delivery={finished} riderId={rider.id} />
+      </div>
+      </>
     );
   }
 

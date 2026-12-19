@@ -4,6 +4,7 @@
 // out_for_delivery -> delivered); the finer rider steps (heading to pickup,
 // arrived, ...) live here.
 
+import type { BuyerRating } from "@/lib/delivery/buyerRating";
 import type { DeliveryPin } from "@/lib/mock-data/deliveryDetails";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
 
@@ -182,6 +183,8 @@ export type Delivery = {
   failureReason?: FailureReason;
   returnConfirmedAt?: number; // the seller (or support) confirmed the returned parcel arrived
   rating?: DeliveryRating;
+  // The rider's rating of the buyer, left once, within 24 hours (lib/delivery/buyerRating.ts).
+  buyerRating?: BuyerRating;
   createdAt: number;
   history: DeliveryHistoryEntry[];
 };

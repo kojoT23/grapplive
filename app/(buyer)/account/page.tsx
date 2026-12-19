@@ -20,6 +20,7 @@ import {
   IconPencil,
 } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
+import { RiderRatingNote } from "@/components/account/RiderRatingNote";
 import { buyerTabs } from "@/lib/nav/buyer-tabs";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { profileStats, recentlyViewedProductIds } from "@/lib/mock-data/profile";
@@ -181,6 +182,8 @@ export default function AccountPage() {
         </div>
         <IconChevronRight size={16} className="text-white/80" />
       </Link>
+
+      <RiderRatingNote />
 
       <div className="grid grid-cols-4 gap-y-4 px-3 md:px-5 pt-5 pb-4">
         <QuickAction

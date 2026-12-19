@@ -20,6 +20,7 @@ import {
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
 import { unreachableNote, unreachableStatus } from "@/lib/delivery/handover";
+import { buyerRatingProblem, canRateBuyer, type BuyerTag } from "@/lib/delivery/buyerRating";
 import { isRiderIdApprovedSync } from "@/lib/store/useRiderIdStore";
 import { isStaffSession } from "@/lib/store/useAppStore";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
@@ -72,6 +73,7 @@ export type FailureResult = StepResult | "too_early";
 export type PickupResult = "ok" | "wrong_code" | "locked" | "invalid";
 export type CompleteResult = "ok" | "wrong_otp" | "locked" | "invalid";
 export type RateResult = "ok" | "invalid" | "already_rated" | "not_buyer";
+export type RateBuyerResult = "ok" | "invalid" | "not_rider" | "already_rated" | "not_allowed" | "too_late";
 export type ReleaseResult = "ok" | "invalid";
 export type StartResult = "ok" | "invalid" | "busy" | "not_today";
 
@@ -99,6 +101,8 @@ type DeliveryState = {
   // The buyer rates the rider, once, after a completed delivery. Only the
   // phone that placed the order may rate it.
   rateDelivery: (deliveryId: string, buyerPhone: string, stars: number, comment?: string) => RateResult;
+  // The rider rates the buyer after the delivery (rules in lib/delivery/buyerRating.ts).
+  rateBuyer: (deliveryId: string, riderId: string, stars: number, tags: BuyerTag[], nowMs?: number) => RateBuyerResult;
   // After a customer-side failure the rider takes the parcel back and says so;
   // the seller then confirms it really arrived.
   confirmReturn: (deliveryId: string, riderId: string) => StepResult;
@@ -423,6 +427,26 @@ export const useDeliveryStore = create<DeliveryState>()(
             amountGHS: delivery.codAmountGHS - (delivery.feePaidInCash ? delivery.feeGHS : 0),
           });
         }
+        return "ok";
+      },
+
+      rateBuyer: (deliveryId, riderId, stars, tags, nowMs) => {
+        const delivery = get().deliveries.find((d) => d.id === deliveryId);
+        if (!delivery || delivery.riderId !== riderId) return "not_rider";
+        if (buyerRatingProblem(stars, tags)) return "invalid";
+        const now = nowMs ?? Date.now();
+        const can = canRateBuyer(delivery, now);
+        if (!can.ok) {
+          if (can.reason === "already_rated") return "already_rated";
+          if (can.reason === "too_late") return "too_late";
+          return "not_allowed";
+        }
+        set((state) => ({
+          deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({
+            ...d,
+            buyerRating: { stars, tags: [...new Set(tags)], at: now },
+          })),
+        }));
         return "ok";
       },
 

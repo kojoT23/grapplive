@@ -12,6 +12,7 @@ import { riderTabs } from "@/lib/nav/rider-tabs";
 import { ScheduledJobs } from "@/components/rider/ScheduledJobs";
 import { JobsTop, TodayCards, VerifiedRiderCard } from "@/components/rider/JobsTop";
 import { OnboardingChecklist, OpenRequestsByArea } from "@/components/rider/OnboardingBoxes";
+import { buyerRatingSummary, type BuyerSummary } from "@/lib/delivery/buyerRating";
 import { earnedSince, startOfDay } from "@/lib/delivery/earnings";
 import { deliveriesSince, kmOf, openRequestsByArea } from "@/lib/delivery/riderToday";
 import { riderRecipient } from "@/lib/mock-data/notifications";
@@ -27,7 +28,7 @@ import {
 } from "@/lib/store/useDeliveryStore";
 import { OFFER_SECONDS, riderPayFor, type Delivery } from "@/lib/mock-data/deliveries";
 
-function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string }) {
+function OfferCard({ delivery, riderId, buyer }: { delivery: Delivery; riderId: string; buyer: BuyerSummary }) {
   const router = useRouter();
   const markOfferSeen = useDeliveryStore((s) => s.markOfferSeen);
   const declineOffer = useDeliveryStore((s) => s.declineOffer);
@@ -113,6 +114,12 @@ function OfferCard({ delivery, riderId }: { delivery: Delivery; riderId: string 
             </div>
             <div className="text-xs text-gl-text-secondary">About {delivery.etaMinutes} mins</div>
           </div>
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-gl-border text-xs text-gl-text-secondary">
+          {buyer.average === null
+            ? "New buyer (not enough ratings yet)"
+            : `Buyer rated ${buyer.average.toFixed(1)} ★ by riders (${buyer.count} deliveries)`}
         </div>
 
         {delivery.codAmountGHS > 0 && (
@@ -281,7 +288,7 @@ export default function RiderJobsPage() {
           </div>
         </Link>
       ) : offer ? (
-        <OfferCard key={offer.id} delivery={offer} riderId={rider.id} />
+        <OfferCard key={offer.id} delivery={offer} riderId={rider.id} buyer={buyerRatingSummary(deliveries, offer.customerPhone)} />
       ) : (
         <div className="mx-3 md:mx-5 border border-dashed border-gl-border-strong rounded-lg px-4 py-8 text-center">
           <div className="text-[12px] font-semibold text-gl-text mb-1">
