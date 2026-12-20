@@ -46,7 +46,7 @@ function Slot({
           <IconPlus size={16} className="text-gl-text-muted" />
         )}
         {isThumbnail && preview && (
-          <span className="absolute top-1 left-1 bg-white/95 text-gl-text text-[7px] font-semibold px-1 py-0.5 rounded">
+          <span className="absolute top-1 left-1 bg-white/95 text-gl-text text-xs font-semibold px-1 py-0.5 rounded">
             Cover
           </span>
         )}

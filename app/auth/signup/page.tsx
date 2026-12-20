@@ -189,9 +189,9 @@ export default function SignupPhonePage() {
         <div className="mt-8 text-center">
           <p className="text-base text-gl-text-secondary">Need Support?</p>
           {supportUrl ? (
-            <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-lg font-bold text-gl-brand">
+            <Link href={supportUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-lg font-bold text-gl-brand">
               Contact customer service
-            </a>
+            </Link>
           ) : (
             <>
               <button type="button" onClick={() => setSupportNote(true)} className="mt-1 text-lg font-bold text-gl-brand">

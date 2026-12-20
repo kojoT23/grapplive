@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { IconBrandWhatsapp } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
@@ -49,14 +50,14 @@ export function DirectMomoPayCard({ group }: { group: FlatOrderGroup }) {
           </p>
           <div className="flex gap-2">
             {whatsappNumber && (
-              <a
+              <Link
                 href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-1.5 bg-white border border-gl-border-strong rounded-md py-2 text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
               >
                 <IconBrandWhatsapp size={14} /> Ask for their number
-              </a>
+              </Link>
             )}
             <button
               onClick={() => markBuyerPaid(group.id)}

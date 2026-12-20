@@ -424,12 +424,12 @@ export default function BuyerOrderDetailPage() {
                 {progress?.stale && <div className="text-xs text-gl-amber font-semibold">{progress.stale}</div>}
               </div>
               {riderForDelivery && (
-                <a
+                <Link
                   href={`tel:${riderForDelivery.phone}`}
                   className="flex items-center gap-1 text-xs font-semibold text-gl-brand active:opacity-60"
                 >
                   <IconPhone size={14} /> Call rider
-                </a>
+                </Link>
               )}
             </div>
             <div className="border-t border-gl-border pt-2.5">

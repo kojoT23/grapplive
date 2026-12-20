@@ -207,7 +207,7 @@ function SetupChecklist({ items }: { items: ChecklistItem[] }) {
             ) : (
               <div className="w-4 h-4 rounded-full border border-gl-border-strong shrink-0" />
             )}
-            <span className={`text-[10.5px] ${item.done ? "text-gl-text" : "text-gl-text-secondary"}`}>
+            <span className={`text-xs ${item.done ? "text-gl-text" : "text-gl-text-secondary"}`}>
               {item.label}
             </span>
           </div>
@@ -311,7 +311,7 @@ export default function SellerStorefrontPage() {
   };
 
   const handleCallOnWhatsApp = (req: BuyerRequest) => {
-    window.open(whatsAppLink(req.buyerPhone, req.productName), "_blank");
+    window.open(whatsAppLink(req.buyerPhone, req.productName), "_blank", "noopener,noreferrer");
     markReplied(req.id);
   };
 
@@ -539,7 +539,7 @@ export default function SellerStorefrontPage() {
             <div className="w-8 h-8 rounded-full bg-gl-bg-muted flex items-center justify-center mb-1.5">
               <IconMicrophone size={14} className="text-gl-text-muted" />
             </div>
-            <p className="text-[10.5px] text-gl-text-secondary px-6">
+            <p className="text-xs text-gl-text-secondary px-6">
               No requests yet — they&apos;ll show up here as buyers ask about your products.
             </p>
           </div>
@@ -795,7 +795,7 @@ export default function SellerStorefrontPage() {
                     <StarRow rating={review.rating} />
                     {product && <p className="text-xs text-gl-text-muted mt-1">On: {product.name}</p>}
                     {review.comment.trim() !== "" && (
-                      <p className="text-[10.5px] text-gl-text-secondary leading-relaxed mt-1.5">{review.comment}</p>
+                      <p className="text-xs text-gl-text-secondary leading-relaxed mt-1.5">{review.comment}</p>
                     )}
                   </div>
                 );
@@ -807,7 +807,7 @@ export default function SellerStorefrontPage() {
 
       {activeTab === "About" && (
         <div className="px-3 md:px-5 pt-3 pb-4">
-          <p className="text-[11.5px] text-gl-text-secondary leading-relaxed mb-4">
+          <p className="text-xs text-gl-text-secondary leading-relaxed mb-4">
             {displayAbout || "No store description yet."}
           </p>
 

@@ -123,13 +123,13 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
         </svg>
       )}
       {badge && BadgeIcon ? (
-        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+        <span className="absolute top-2 left-2 bg-white/95 text-gl-text text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
           <BadgeIcon size={10} className={badge.iconClass} />
           {badge.label}
         </span>
       ) : null}
       {soldToday ? (
-        <span className="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] font-medium px-1.5 py-0.5 rounded-md">
+        <span className="absolute bottom-2 left-2 bg-black/60 text-white text-xs font-medium px-1.5 py-0.5 rounded-md">
           {soldToday} sold today
         </span>
       ) : null}

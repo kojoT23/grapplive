@@ -85,7 +85,7 @@ export default function GrappStoreHomePage() {
             <div key={stat.label} className="text-center px-1">
               <Icon size={18} className="text-gl-green mx-auto mb-1.5" />
               <div className="text-[15px] font-bold text-gl-text leading-tight tracking-tight">{stat.value}</div>
-              <div className="text-[8.5px] text-gl-text-secondary leading-snug mt-0.5">{stat.label}</div>
+              <div className="text-xs text-gl-text-secondary leading-snug mt-0.5">{stat.label}</div>
             </div>
           );
         })}
