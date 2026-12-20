@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
+import { MAX_CART_QTY, cleanQuantity } from "@/lib/validation/limits";
 
 export type CartItem = {
   productId: string;
@@ -33,15 +34,18 @@ export const useCartStore = create<CartState>()(
       items: [],
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
-      addItem: (productId, quantity) =>
+      addItem: (productId, rawQuantity) =>
         set((state) => {
+          // Only a whole number of items, 1 to MAX_CART_QTY (lib/validation/limits.ts).
+          const quantity = cleanQuantity(rawQuantity);
+          if (quantity === null) return state;
           const existing = state.items.find((i) => i.productId === productId);
           // A line bought at an agreed price stays one item; adding the product again changes nothing.
           if (existing?.offerId) return state;
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.productId === productId ? { ...i, quantity: i.quantity + quantity } : i
+                i.productId === productId ? { ...i, quantity: Math.min(i.quantity + quantity, MAX_CART_QTY) } : i
               ),
             };
           }
@@ -54,12 +58,17 @@ export const useCartStore = create<CartState>()(
         })),
       removeItem: (productId) =>
         set((state) => ({ items: state.items.filter((i) => i.productId !== productId) })),
-      updateQuantity: (productId, quantity) =>
-        set((state) => ({
-          items: quantity <= 0
-            ? state.items.filter((i) => i.productId !== productId)
-            : state.items.map((i) => (i.productId === productId && !i.offerId ? { ...i, quantity } : i)),
-        })),
+      updateQuantity: (productId, rawQuantity) =>
+        set((state) => {
+          if (Number.isNaN(rawQuantity)) return state; // not a number: leave the line as it is
+          const quantity = cleanQuantity(rawQuantity);
+          return {
+            items:
+              quantity === null
+                ? state.items.filter((i) => i.productId !== productId) // 0 or less removes the line
+                : state.items.map((i) => (i.productId === productId && !i.offerId ? { ...i, quantity } : i)),
+          };
+        }),
       clearCart: () => set({ items: [] }),
     }),
     {

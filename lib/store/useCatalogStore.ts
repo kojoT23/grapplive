@@ -1,3 +1,4 @@
+import { productProblem } from "@/lib/validation/limits";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -188,6 +189,12 @@ function sellerTemplate() {
   };
 }
 
+// The input if it is a usable product (name trimmed), otherwise null.
+function acceptedProduct<T extends NewCatalogProductInput>(input: T): T | null {
+  const clean = { ...input, name: input.name.trim() };
+  return productProblem(clean, { strictMinOffer: false }) === null ? clean : null;
+}
+
 export const useCatalogStore = create<CatalogState>()(
   persist(
     (set, get) => ({
@@ -195,7 +202,11 @@ export const useCatalogStore = create<CatalogState>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
-      addProduct: (input) => {
+      addProduct: (rawInput) => {
+        // A product with an unusable name, price, stock or lowest offer is not saved (the screens
+        // say what is wrong first; this keeps the data clean whoever calls it). "" means not saved.
+        const input = acceptedProduct(rawInput);
+        if (!input) return "";
         const id = nextProductId(get().products);
         const newProduct: CatalogProduct = {
           id,
@@ -209,7 +220,9 @@ export const useCatalogStore = create<CatalogState>()(
         return id;
       },
 
-      updateProduct: (id, input) =>
+      updateProduct: (id, rawInput) => {
+        const input = acceptedProduct(rawInput);
+        if (!input) return;
         set((state) => ({
           products: state.products.map((p) =>
             p.id === id
@@ -228,7 +241,8 @@ export const useCatalogStore = create<CatalogState>()(
                 }
               : p
           ),
-        })),
+        }));
+      },
 
       adjustStock: (productId, delta) =>
         set((state) => ({

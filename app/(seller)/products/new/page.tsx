@@ -1,5 +1,6 @@
 "use client";
 
+import { productProblem } from "@/lib/validation/limits";
 import { ScheduledDeliveryToggle } from "@/components/products/ScheduledDeliveryToggle";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -46,7 +47,10 @@ export default function NewProductPage() {
     );
   }
 
-  const isValid = name.trim().length > 0 && Number(priceGHS) > 0 && Number(stock) >= 0;
+  // The first thing wrong, in words (lib/validation/limits.ts); shown once something has been typed.
+  const problem = productProblem({ name, priceGHS: Number(priceGHS), stockCount: Number(stock), allowOffers, minOfferGHS: allowOffers && minOffer !== "" ? Number(minOffer) : undefined, });
+  const isValid = problem === null;
+  const showProblem = problem !== null && (priceGHS !== "" || stock !== "");
 
   const handleSave = () => {
     if (!isValid) return;
@@ -149,6 +153,12 @@ export default function NewProductPage() {
       />
 
       <ScheduledDeliveryToggle value={scheduledDelivery} onChange={setScheduledDelivery} />
+
+      {showProblem && (
+        <p className="text-xs text-gl-red mb-2" role="alert">
+          {problem}
+        </p>
+      )}
 
       <button
         onClick={handleSave}

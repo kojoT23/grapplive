@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
+import { MAX_CART_QTY, cleanQuantity } from "@/lib/validation/limits";
 
 // Deliberately separate from useCartStore (marketplace). GrappStore is a
 // different merchant relationship — buyer confirmed this should not mix
@@ -28,13 +29,15 @@ export const useGrappStoreCartStore = create<GrappStoreCartState>()(
       items: [],
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
-      addItem: (productId, quantity) =>
+      addItem: (productId, rawQuantity) =>
         set((state) => {
+          const quantity = cleanQuantity(rawQuantity);
+          if (quantity === null) return state;
           const existing = state.items.find((i) => i.productId === productId);
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.productId === productId ? { ...i, quantity: i.quantity + quantity } : i
+                i.productId === productId ? { ...i, quantity: Math.min(i.quantity + quantity, MAX_CART_QTY) } : i
               ),
             };
           }
@@ -42,12 +45,17 @@ export const useGrappStoreCartStore = create<GrappStoreCartState>()(
         }),
       removeItem: (productId) =>
         set((state) => ({ items: state.items.filter((i) => i.productId !== productId) })),
-      updateQuantity: (productId, quantity) =>
-        set((state) => ({
-          items: quantity <= 0
-            ? state.items.filter((i) => i.productId !== productId)
-            : state.items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
-        })),
+      updateQuantity: (productId, rawQuantity) =>
+        set((state) => {
+          if (Number.isNaN(rawQuantity)) return state;
+          const quantity = cleanQuantity(rawQuantity);
+          return {
+            items:
+              quantity === null
+                ? state.items.filter((i) => i.productId !== productId)
+                : state.items.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
+          };
+        }),
       clearCart: () => set({ items: [] }),
     }),
     {

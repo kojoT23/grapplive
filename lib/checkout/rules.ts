@@ -1,3 +1,4 @@
+import { cleanQuantity } from "@/lib/validation/limits";
 import { groupPayable, groupTotal, type Order } from "@/lib/mock-data/orders";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 import type { LocationStatus } from "@/lib/store/useLocationStore";
@@ -32,7 +33,7 @@ export function coverageProblem(status: LocationStatus, areaName: string | null)
 export type CartProblem = {
   productId: string;
   name: string;
-  kind: "gone" | "unavailable" | "out_of_stock" | "low_stock" | "on_holiday";
+  kind: "gone" | "unavailable" | "out_of_stock" | "low_stock" | "on_holiday" | "bad_quantity";
   message: string;
   // null: the item can only be removed; a number: the quantity it can be set to.
   fixTo: number | null;
@@ -47,6 +48,17 @@ export function cartProblems(
   const problems: CartProblem[] = [];
   for (const item of items) {
     const product = products.find((p) => p.id === item.productId);
+    // A saved cart can hold a bad number (a negative or fractional quantity would cut the total).
+    if (cleanQuantity(item.quantity) !== item.quantity) {
+      problems.push({
+        productId: item.productId,
+        name: product?.name ?? "An item",
+        kind: "bad_quantity",
+        message: `The quantity of ${product?.name ?? "an item"} isn't valid.`,
+        fixTo: product ? (cleanQuantity(item.quantity) ?? null) : null,
+      });
+      continue;
+    }
     if (!product) {
       problems.push({
         productId: item.productId,
