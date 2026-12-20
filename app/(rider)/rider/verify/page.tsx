@@ -10,6 +10,7 @@ import { useRiderIdStatus } from "@/lib/hooks/useRiderIdStatus";
 import { idDetailsProblem, useRiderIdStore, type SubmitIdResult } from "@/lib/store/useRiderIdStore";
 import { riderIdTypeLabels, type RiderIdType } from "@/lib/mock-data/riderId";
 import { guarantorProblem } from "@/lib/rider/privateDetails";
+import { demoApproveRiderId } from "@/lib/delivery/demoRider";
 import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { formatWhen } from "@/lib/utils/formatWhen";
@@ -123,6 +124,20 @@ export default function VerifyIdPage() {
     <div className="pb-10">
       {header}
       <div className="px-3 md:px-5">
+        {process.env.NEXT_PUBLIC_DEMO_TOOLS === "true" && (
+          <div className="mb-3 rounded-xl border border-dashed border-gl-amber bg-gl-amber-soft-bg p-3">
+            <p className="text-xs font-semibold text-gl-amber-soft-text">Testing only</p>
+            <p className="text-xs text-gl-text-secondary mb-2">
+              This build has the demo shortcut on. It approves your own ID without staff, so you can try the rest of the rider app. It is marked as a demo approval.
+            </p>
+            <button
+              onClick={() => demoApproveRiderId(rider.id)}
+              className="min-h-[44px] rounded-xl bg-gl-brand px-4 text-xs font-semibold text-white active:opacity-90"
+            >
+              Approve my ID now (demo)
+            </button>
+          </div>
+        )}
         {status === "rejected" && latest && (
           <div className="border border-gl-red rounded-lg p-3 mb-3" role="status">
             <p className="text-xs font-semibold text-gl-red mb-0.5">Your ID wasn&apos;t approved</p>

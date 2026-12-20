@@ -13,6 +13,8 @@ import { ScheduledJobs } from "@/components/rider/ScheduledJobs";
 import { JobsTop, TodayCards, VerifiedRiderCard } from "@/components/rider/JobsTop";
 import { OnboardingChecklist, OpenRequestsByArea } from "@/components/rider/OnboardingBoxes";
 import { buyerRatingSummary, type BuyerSummary } from "@/lib/delivery/buyerRating";
+import { isDemoApproved } from "@/lib/delivery/demoRider";
+import { useRiderIdStore } from "@/lib/store/useRiderIdStore";
 import { earnedSince, startOfDay } from "@/lib/delivery/earnings";
 import { deliveriesSince, kmOf, openRequestsByArea } from "@/lib/delivery/riderToday";
 import { riderRecipient } from "@/lib/mock-data/notifications";
@@ -161,6 +163,8 @@ export default function RiderJobsPage() {
   const { status: idStatus, latest: idLatest, hydrated: idHydrated } = useRiderIdStatus(rider?.id);
   // A rider whose ID staff haven't approved is never shown as online and can't go online.
   const idApproved = idStatus === "approved";
+  const idSubmissions = useRiderIdStore((s) => s.submissions);
+  const demoApproved = rider ? isDemoApproved(idSubmissions, rider.id) : false;
   const online = storedOnline && idApproved;
   const setOnline = useRiderStore((s) => s.setOnline);
   const suspended = useRiderStore((s) => (rider ? s.suspendedByRider[rider.id] === true : false));
@@ -218,6 +222,11 @@ export default function RiderJobsPage() {
         bellRecipient={riderRecipient(rider.id)}
       />
 
+      {demoApproved && (
+        <p className="mx-3 md:mx-5 mb-3 rounded-xl bg-gl-amber-soft-bg px-3 py-2 text-xs font-semibold text-gl-amber-soft-text" role="status">
+          Demo mode: your ID was approved by the testing shortcut, not by GRAPPlive staff.
+        </p>
+      )}
       {idApproved && <VerifiedRiderCard trips={rider.tripsCompleted} rating={rider.rating} />}
 
       <TodayCards
