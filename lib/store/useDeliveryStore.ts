@@ -511,6 +511,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         }));
         useOrdersStore.getState().applyDeliveryUpdate(delivery.orderGroupId, {
           status: "ready_for_pickup",
+          failedAttempt: "seller",
           label: `Delivery attempt failed — ${failureReasonLabels[reason]}`,
           riderName: null,
           etaMinutes: null,
@@ -595,6 +596,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         }));
         useOrdersStore.getState().applyDeliveryUpdate(delivery.orderGroupId, {
           status: "ready_for_pickup",
+          failedAttempt: "buyer",
           label: "Seller confirmed the parcel is back",
         });
         return "ok";
@@ -755,6 +757,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         }));
         useOrdersStore.getState().applyDeliveryUpdate(delivery.orderGroupId, {
           status: "ready_for_pickup",
+          failedAttempt: "buyer",
           label: "GRAPPlive support confirmed the parcel is back with the seller",
         });
         return "ok";

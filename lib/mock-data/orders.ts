@@ -81,6 +81,8 @@ export type OrderItem = {
 // One OrderGroup = one merchant's portion of a checkout (AGENTS.md §42).
 // Sellers only ever see/act on their own OrderGroup.
 export type OrderGroup = {
+  // Set when a delivery attempt failed and the parcel is with the seller: whose side it was (7-B20).
+  failedAttempt?: "buyer" | "seller";
   id: string;
   sellerId: string;
   sellerName: string;

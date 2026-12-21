@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { IconArrowLeft, IconCircleCheck, IconCircle, IconPhone, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { canCancelGroup, cancelRefundGHS, cancelledMessage } from "@/lib/orders/cancel";
 import { flattenGroups, groupPayable, groupTotal, type OrderStatus } from "@/lib/mock-data/orders";
 import { useDeliveryStore, latestDeliveryForGroup } from "@/lib/store/useDeliveryStore";
 import { getRiderByIdSync } from "@/lib/store/useRiderIdentityStore";
@@ -289,18 +290,17 @@ export default function BuyerOrderDetailPage() {
     delivery !== undefined &&
     ACTIVE_DELIVERY_STATUSES.includes(delivery.status) &&
     delivery.status !== "returning";
-  // Any order can be called off until a rider is requested; a paid one is refunded.
-  const canCancel =
-    group.status === "awaiting_confirmation" ||
-    group.status === "ready_to_pack" ||
-    group.status === "preparing";
+  // An order can be called off until a rider is requested, or after a failed delivery attempt.
+  const canCancel = canCancelGroup(group);
   const paidOrder = group.paymentMethod !== "cash_on_delivery";
   const refundNote = paidOrder
-    ? `You'll be refunded GHS ${formatMoney(groupPayable(group))} by ${
+    ? `You'll be refunded GHS ${formatMoney(cancelRefundGHS(group))} by ${
         group.paymentMethod === "direct_momo" ? group.sellerName : "GRAPPlive"
       }.`
     : "You haven't paid yet, so nothing will be charged.";
+  const feeKept = paidOrder && group.failedAttempt === "buyer" && (group.deliveryFeeChargedGHS ?? 0) > 0;
   const groupRefunds = refundsForGroup(refunds, group.id);
+  const cancelledRefundGHS = groupRefunds[0]?.amountGHS;
   const dispute = disputeForGroup(disputes, group.id);
 
   const timeline = relevantSteps.map((step) => {
@@ -487,11 +487,14 @@ export default function BuyerOrderDetailPage() {
         {group.status === "cancelled" && (
           <div className="border border-gl-border rounded-lg p-3 mb-4">
             <div className="text-xs font-semibold text-gl-text-secondary mb-0.5">ORDER CANCELLED</div>
-            <div className="text-xs text-gl-text-secondary">You cancelled this order. Nothing was charged.</div>
+            <div className="text-xs text-gl-text-secondary">{cancelledMessage(group, cancelledRefundGHS)}</div>
           </div>
         )}
 
-        {canCancel && <CancelOrder groupId={group.id} refundNote={refundNote} />}
+        {canCancel && <CancelOrder
+            groupId={group.id}
+            refundNote={feeKept ? `${refundNote} The delivery fee isn't refunded because the delivery attempt failed.` : refundNote}
+          />}
 
         <h2 className="text-xs font-semibold text-gl-text mb-2.5">Tracking</h2>
         <div>

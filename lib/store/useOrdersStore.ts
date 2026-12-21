@@ -1,3 +1,4 @@
+import { canCancelGroup, cancelRefundGHS } from "@/lib/orders/cancel";
 import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -31,6 +32,7 @@ import { referralFor } from "@/lib/store/useReferralStore";
 // What the delivery side tells an order when a delivery moves along. Keeps
 // the order's coarse status/history in step with the finer delivery record.
 export type DeliveryUpdate = {
+  failedAttempt?: "buyer" | "seller";
   status: OrderStatus;
   label: string;
   riderName?: string | null; // null clears it, undefined leaves it
@@ -45,8 +47,6 @@ export type VoidResult = "ok" | "invalid" | "forbidden" | "not_completed" | "alr
 export type CancelResult = "ok" | "invalid" | "not_buyer" | "not_seller" | "not_cancellable";
 
 // An order can only be called off before a rider is requested.
-const PRE_DISPATCH: OrderStatus[] = ["awaiting_confirmation", "ready_to_pack", "preparing"];
-
 export type NewOrderGroupInput = {
   sellerId: string;
   sellerName: string;
@@ -188,7 +188,8 @@ function refundIfPaid(
     sellerId: group.sellerId,
     sellerName: group.sellerName,
     paymentMethod: group.paymentMethod,
-    amountGHS: groupPayable(group),
+    // A voided order was delivered, so it is refunded in full.
+    amountGHS: source === "voided_by_staff" ? groupPayable(group) : cancelRefundGHS(group),
     source,
     reason,
   });
@@ -286,6 +287,7 @@ export const useOrdersStore = create<OrdersState>()(
           orders: updateGroup(state.orders, groupId, (g) => ({
             ...g,
             status: "ready_for_pickup",
+            failedAttempt: undefined,
             riderName: undefined,
             etaMinutes: undefined,
             history: [
@@ -300,7 +302,7 @@ export const useOrdersStore = create<OrdersState>()(
         const group = order?.groups.find((g) => g.id === groupId);
         if (!order || !group) return "invalid";
         if (order.buyerPhone && order.buyerPhone !== buyerPhone) return "not_buyer";
-        if (!PRE_DISPATCH.includes(group.status)) return "not_cancellable";
+        if (!canCancelGroup(group)) return "not_cancellable";
 
         set((state) => ({
           orders: updateGroup(state.orders, groupId, (g) => ({
@@ -323,7 +325,7 @@ export const useOrdersStore = create<OrdersState>()(
           group.sellerId === sellerId &&
           (sellerId !== "grapplive-official" || isStaffSession());
         if (!mayAct) return "not_seller";
-        if (!PRE_DISPATCH.includes(group.status)) return "not_cancellable";
+        if (!canCancelGroup(group)) return "not_cancellable";
 
         const why = reason.trim() || "No reason given";
         set((state) => ({
@@ -353,6 +355,7 @@ export const useOrdersStore = create<OrdersState>()(
             ...g,
             ...(update.status === "delivered" && g.deliveredAt === undefined ? deliveredStamp(g) : {}),
             status: update.status,
+            ...(update.failedAttempt ? { failedAttempt: update.failedAttempt } : {}),
             riderName: update.riderName === undefined ? g.riderName : update.riderName ?? undefined,
             etaMinutes: update.etaMinutes === undefined ? g.etaMinutes : update.etaMinutes ?? undefined,
             history: [...g.history, entry(update.status, update.label, update.by ?? sessionActor())],

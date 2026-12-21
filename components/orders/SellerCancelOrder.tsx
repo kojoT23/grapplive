@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { canCancelGroup, cancelRefundGHS } from "@/lib/orders/cancel";
+import { formatMoney } from "@/lib/money";
 import type { FlatOrderGroup } from "@/lib/mock-data/orders";
-
-// Orders a seller can still call off: before a rider has been requested.
-const CANCELLABLE: FlatOrderGroup["status"][] = ["awaiting_confirmation", "ready_to_pack", "preparing"];
 
 const reasons = ["Out of stock", "Can't deliver to that area", "Buyer asked to cancel", "Other"];
 
@@ -23,7 +22,7 @@ export function SellerCancelOrder({
   const [reason, setReason] = useState(reasons[0]);
   const [error, setError] = useState("");
 
-  if (!CANCELLABLE.includes(group.status)) return null;
+  if (!canCancelGroup(group)) return null;
 
   const paid = group.paymentMethod !== "cash_on_delivery";
 
@@ -62,7 +61,7 @@ export function SellerCancelOrder({
       </div>
       <p className="text-xs text-gl-text-secondary mb-2">
         {paid
-          ? "The buyer has paid, so they'll be owed a refund."
+          ? `The buyer is owed a refund of GHS ${formatMoney(cancelRefundGHS(group))}.`
           : "The buyer hasn't paid (cash on delivery), so nothing needs refunding."}
       </p>
       {error && <p className="text-xs text-gl-red mb-1.5">{error}</p>}
