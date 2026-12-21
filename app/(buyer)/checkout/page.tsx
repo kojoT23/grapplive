@@ -24,7 +24,7 @@ import { bargainSavingGHS, escrowLine, payButtonLabel } from "@/lib/checkout/lab
 import { MOMO_NETWORKS } from "@/lib/checkout/momoNetworks";
 import { usePaymentPrefsStore } from "@/lib/store/usePaymentPrefsStore";
 import { DeliveryDayPicker, completeSlot, type PartialSlot } from "@/components/checkout/DeliveryDayPicker";
-import { cartProblems, coverageProblem, freeDeliveryNudges } from "@/lib/checkout/rules";
+import { cartProblems, coverageProblem, freeDeliveryNudges, subtotalsBySeller } from "@/lib/checkout/rules";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
 import type { Holiday } from "@/lib/seller/storeTools";
 
@@ -123,10 +123,13 @@ export default function CheckoutPage() {
 
   // Delivery is charged per seller (each ships separately). With Instant Confirm
   // GRAPPlive covers it; with the no-fee options the buyer pays it.
-  const sellerSubtotals = lineItems.reduce<Record<string, number>>((acc, { item, product }) => {
-    acc[product.sellerId] = (acc[product.sellerId] ?? 0) + unitPriceOf(item, product).unitGHS * item.quantity;
-    return acc;
-  }, {});
+  const sellerSubtotals = subtotalsBySeller(
+    lineItems.map(({ item, product }) => ({
+      sellerId: product.sellerId,
+      unitGHS: unitPriceOf(item, product).unitGHS,
+      quantity: item.quantity,
+    }))
+  );
   const deliveryFees = Object.entries(
     lineItems.reduce<Record<string, string>>((acc, { product }) => {
       acc[product.sellerId] = product.sellerName;

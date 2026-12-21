@@ -18,6 +18,9 @@ export function requestDeliveryForGroup(groupId: string): void {
   const order = orders.orders.find((o) => o.groups.some((g) => g.id === groupId));
   const group = order?.groups.find((g) => g.id === groupId);
   if (!order || !group) return;
+  // A screen left open can be out of date: never send a rider for an order that is
+  // cancelled, already delivered, or still waiting for its payment to be confirmed.
+  if (["cancelled", "delivered", "awaiting_confirmation"].includes(group.status)) return;
 
   // Never create a second offer while one is open or being delivered.
   const latest = latestDeliveryForGroup(useDeliveryStore.getState().deliveries, groupId);

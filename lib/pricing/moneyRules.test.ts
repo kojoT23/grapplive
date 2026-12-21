@@ -1,3 +1,6 @@
+import { subtotalsBySeller } from "@/lib/checkout/rules";
+import { heldTotal } from "@/lib/store/useCashLedgerStore";
+import type { CashEntry } from "@/lib/mock-data/cash";
 import { describe, expect, it } from "vitest";
 import type { PricingSettings } from "@/lib/mock-data/pricing";
 import { commissionFor, splitDeliveryFee } from "@/lib/pricing/rules";
@@ -55,5 +58,19 @@ describe("an order total", () => {
   it("is not pushed below a threshold by crumbs: a total of exactly GHS 0.30 is 0.30", () => {
     expect(groupTotal(group([{ priceGHS: 0.05, quantity: 6 }])) >= 0.3).toBe(true);
     expect(groupTotal(group([{ priceGHS: 0.1, quantity: 3 }])) >= 0.3).toBe(true); // plain 0.1 * 3 is 0.30000000000000004
+  });
+});
+
+describe("sums compared with a limit (7-B19)", () => {
+  const amounts = [166.1, 166.2, 167.7]; // plain addition gives 499.99999999999994
+
+  it("counts a rider's held cash of exactly GHS 500 as 500", () => {
+    const entries = amounts.map((amountGHS) => ({ riderId: "r1", status: "held", amountGHS }) as unknown as CashEntry);
+    expect(heldTotal(entries, "r1")).toBe(500);
+  });
+
+  it("gives checkout an exact subtotal for each seller", () => {
+    const lines = amounts.map((unitGHS) => ({ sellerId: "s1", unitGHS, quantity: 1 }));
+    expect(subtotalsBySeller(lines)).toEqual({ s1: 500 });
   });
 });

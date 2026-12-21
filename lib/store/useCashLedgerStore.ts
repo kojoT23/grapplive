@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -45,13 +46,13 @@ type CashLedgerState = {
 // Cash the rider is still responsible for: collected and not yet handed
 // over, handed over but disputed by the seller, or held against them by support.
 export function heldTotal(entries: CashEntry[], riderId: string): number {
-  return entries
+  return roundMoney(entries
     .filter(
       (e) =>
         e.riderId === riderId &&
         (e.status === "held" || e.status === "disputed" || e.status === "rider_liable")
     )
-    .reduce((sum, e) => sum + e.amountGHS, 0);
+    .reduce((sum, e) => sum + e.amountGHS, 0));
 }
 
 export function entriesForRider(entries: CashEntry[], riderId: string): CashEntry[] {

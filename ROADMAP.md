@@ -1187,6 +1187,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B16: Input hardening from a full audit: carts, catalog and checkout now refuse bad numbers (NaN, negative, fractional, huge); product forms say what is wrong.
 - ✅ 7-B17: Rule fixes from the audit (raw <a>, text under 12px, noopener, manifest colour) and a test that keeps them fixed.
 - ✅ 7-B18: Money audit: exact pesewa rounding (the old rounding was one pesewa off about 1 time in 400), exact totals, one display format, and tests against integer arithmetic.
+- ✅ 7-B19: Rider cash limit and checkout subtotals are rounded before being compared; delivery can no longer be requested for a cancelled, delivered or unconfirmed order.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only

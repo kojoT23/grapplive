@@ -157,3 +157,13 @@ export function paymentNextSteps(order: Order): string[] {
   }
   return steps;
 }
+
+// Each seller's items total, rounded to the pesewa, so checkout compares the same figure with the
+// free-delivery minimum as the placed order does (ROADMAP.md §16 phase 7-B19).
+export function subtotalsBySeller(
+  lines: { sellerId: string; unitGHS: number; quantity: number }[]
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const l of lines) totals[l.sellerId] = roundMoney((totals[l.sellerId] ?? 0) + l.unitGHS * l.quantity);
+  return totals;
+}
