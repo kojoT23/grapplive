@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 
 // "Make an Offer" (ROADMAP.md §16 phase 7y, after AGENTS.md §6.3 and the blueprint's Figure 1).
@@ -38,7 +39,7 @@ export type PriceOffer = {
   expiresAt: number; // when the side that has to act runs out of time
 };
 
-export const round2 = (n: number) => Math.round(n * 100) / 100;
+export const round2 = roundMoney;
 export const NOTE_MAX = 140;
 
 export const expiryFor = (status: "pending" | "countered" | "accepted", from: number) =>

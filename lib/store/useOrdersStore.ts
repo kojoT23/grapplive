@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -218,7 +219,7 @@ export const useOrdersStore = create<OrdersState>()(
 
           const groups: OrderGroup[] = groupInputs.map((input, idx) => {
             const { status: initialStatus, label: initialLabel } = initialStatusAndLabel(input.paymentMethod);
-            const sellerSubtotal = input.items.reduce((sum, i) => sum + i.priceGHS * i.quantity, 0);
+            const sellerSubtotal = roundMoney(input.items.reduce((sum, i) => sum + i.priceGHS * i.quantity, 0));
             const fee = deliveryFeeFor(input.paymentMethod, input.sellerId, deliveryArea ?? null, sellerSubtotal);
 
             return {

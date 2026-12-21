@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { flattenGroups, groupTotal, type Order, type PaymentMethod } from "@/lib/mock-data/orders";
 import type { Refund } from "@/lib/mock-data/refunds";
 
@@ -39,7 +40,7 @@ export type StatementLine = {
   balanceEffectGHS: number;
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 export function moneyHolderFor(method: PaymentMethod): MoneyHolder | null {
   if (method === "instant_confirm") return "grapplive";

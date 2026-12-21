@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney, roundMoney } from "@/lib/money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
@@ -17,7 +18,7 @@ import { catalogProducts } from "@/lib/mock-data/catalog";
 import { pickAlsoLike } from "@/lib/shop/startShopping";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function CartPage() {
@@ -47,7 +48,7 @@ export default function CartPage() {
   const hasHydrated = useCatalogStore((s) => s.hasHydrated);
   const alsoLike = pickAlsoLike(hasHydrated ? products : catalogProducts, lineItems.map((i) => i.product.id));
 
-  const total = lineItems.reduce((sum, i) => sum + i.unitGHS * i.quantity, 0);
+  const total = roundMoney(lineItems.reduce((sum, i) => sum + i.unitGHS * i.quantity, 0));
 
   return (
     <div className="pb-4">

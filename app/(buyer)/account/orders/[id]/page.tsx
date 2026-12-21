@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -188,7 +189,7 @@ function DisputeStatus({ dispute }: { dispute: Dispute }) {
     dispute.status === "open"
       ? "GRAPPlive is looking into it."
       : dispute.status === "refunded"
-        ? `Decided in your favour: GHS ${(dispute.resolution?.amountGHS ?? 0).toLocaleString("en-GH")} will be refunded.`
+        ? `Decided in your favour: GHS ${formatMoney((dispute.resolution?.amountGHS ?? 0))} will be refunded.`
         : "GRAPPlive decided not to refund this order.";
   return (
     <div className="border border-gl-border rounded-lg p-3 mb-4">
@@ -295,7 +296,7 @@ export default function BuyerOrderDetailPage() {
     group.status === "preparing";
   const paidOrder = group.paymentMethod !== "cash_on_delivery";
   const refundNote = paidOrder
-    ? `You'll be refunded GHS ${groupPayable(group).toLocaleString("en-GH")} by ${
+    ? `You'll be refunded GHS ${formatMoney(groupPayable(group))} by ${
         group.paymentMethod === "direct_momo" ? group.sellerName : "GRAPPlive"
       }.`
     : "You haven't paid yet, so nothing will be charged.";
@@ -343,7 +344,7 @@ export default function BuyerOrderDetailPage() {
               <div className="flex-1">
                 <div className="text-[12px] text-gl-text">{item.itemName} × {item.quantity}</div>
                 <div className="text-[12px] font-semibold text-gl-text mt-0.5">
-                  GHS {(item.priceGHS * item.quantity).toLocaleString("en-GH")}
+                  GHS {formatMoney((item.priceGHS * item.quantity))}
                 </div>
               </div>
             </div>
@@ -351,7 +352,7 @@ export default function BuyerOrderDetailPage() {
           {group.deliveryFeeGHS !== undefined && (
             <div className="flex justify-between text-xs text-gl-text-secondary pt-1">
               <span>Items</span>
-              <span>GHS {groupTotal(group).toLocaleString("en-GH")}</span>
+              <span>GHS {formatMoney(groupTotal(group))}</span>
             </div>
           )}
           {group.deliveryFeeGHS !== undefined && (
@@ -359,13 +360,13 @@ export default function BuyerOrderDetailPage() {
               <span>Delivery</span>
               <span>
                 {(group.deliveryFeeChargedGHS ?? 0) > 0
-                  ? `GHS ${group.deliveryFeeChargedGHS!.toLocaleString("en-GH")}`
+                  ? `GHS ${formatMoney(group.deliveryFeeChargedGHS!)}`
                   : "Covered by Instant Confirm"}
               </span>
             </div>
           )}
           <div className="text-xs font-semibold text-gl-text text-right">
-            Total: GHS {groupPayable(group).toLocaleString("en-GH")}
+            Total: GHS {formatMoney(groupPayable(group))}
           </div>
         </div>
 
@@ -401,7 +402,7 @@ export default function BuyerOrderDetailPage() {
           <div className="border border-gl-border rounded-lg p-3 mb-4">
             <div className="text-xs font-semibold text-gl-text mb-0.5">CASH ON DELIVERY</div>
             <div className="text-xs text-gl-text-secondary">
-              Pay GHS {groupPayable(group).toLocaleString("en-GH")} in cash to your rider when your order arrives.
+              Pay GHS {formatMoney(groupPayable(group))} in cash to your rider when your order arrives.
             </div>
           </div>
         )}
@@ -445,7 +446,7 @@ export default function BuyerOrderDetailPage() {
         {groupRefunds.map((r) => (
           <div key={r.id} className="border border-gl-border rounded-lg p-3 mb-4">
             <div className="text-xs font-semibold text-gl-text mb-0.5">
-              REFUND · GHS {r.amountGHS.toLocaleString("en-GH")}
+              REFUND · GHS {formatMoney(r.amountGHS)}
             </div>
             <div className={`text-xs ${r.status === "paid" ? "text-gl-green" : "text-gl-amber"} font-semibold`}>
               {r.status === "paid"

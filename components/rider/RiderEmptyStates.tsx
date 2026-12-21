@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconHistory, IconRoute } from "@tabler/icons-react";
@@ -80,7 +81,7 @@ export function ActiveEmpty({ riderId, riderArea }: { riderId: string; riderArea
         message={online ? "You're online. A request will appear on the Jobs screen." : "You're offline. Go online on the Jobs screen to get requests."}
         cta={online ? "Go to jobs" : "Go online"}
       />
-      <TodayCards earnedText={`GHS ${earnedToday.toLocaleString("en-GH")}`} deliveries={doneToday.length} km={kmOf(doneToday)} />
+      <TodayCards earnedText={`GHS ${formatMoney(earnedToday)}`} deliveries={doneToday.length} km={kmOf(doneToday)} />
       <OpenRequestsByArea areas={openRequestsByArea(deliveries)} riderArea={riderArea} />
       <HowItWorks />
     </>

@@ -1,12 +1,13 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useGrappStoreCartStore } from "@/lib/store/useGrappStoreCartStore";
 import { getOfficialProductById } from "@/lib/mock-data/officialCatalog";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function GrappStoreCartPage() {

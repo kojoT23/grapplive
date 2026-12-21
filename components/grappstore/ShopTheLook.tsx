@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -10,7 +11,7 @@ import { getLookProducts, getLookTotal, type GrappStoreLook } from "@/lib/mock-d
 import { productIllustrationByProductId } from "@/lib/mock-data/productIllustrations";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export function ShopTheLook({ look }: { look: GrappStoreLook }) {

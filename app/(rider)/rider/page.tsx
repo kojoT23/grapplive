@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -230,7 +231,7 @@ export default function RiderJobsPage() {
       {idApproved && <VerifiedRiderCard trips={rider.tripsCompleted} rating={rider.rating} />}
 
       <TodayCards
-        earnedText={`GHS ${earnedSince(deliveries, rider.id, dayStart).toLocaleString("en-GH")}`}
+        earnedText={`GHS ${formatMoney(earnedSince(deliveries, rider.id, dayStart))}`}
         deliveries={doneToday.length}
         km={kmOf(doneToday)}
       />
@@ -276,7 +277,7 @@ export default function RiderJobsPage() {
           }`}
         >
           <div className="text-xs font-semibold text-gl-text">
-            You&apos;re holding GHS {heldCash.toLocaleString("en-GH")} in cash
+            You&apos;re holding GHS {formatMoney(heldCash)} in cash
           </div>
           <div className="text-xs text-gl-text-secondary">
             {heldCash >= CASH_HOLD_LIMIT_GHS

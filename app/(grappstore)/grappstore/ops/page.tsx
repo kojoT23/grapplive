@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
@@ -113,7 +114,7 @@ export default function GrappStoreOpsPage() {
         <div className="mx-3 md:mx-5 mb-3 text-xs text-gl-text-secondary">
           {summary.cashDisputes > 0 ? `${summary.cashDisputes} cash dispute${summary.cashDisputes > 1 ? "s" : ""} open. ` : ""}
           {summary.cashOwedByRidersGHS > 0
-            ? `Riders owe GHS ${summary.cashOwedByRidersGHS.toLocaleString("en-GH")} in total.`
+            ? `Riders owe GHS ${formatMoney(summary.cashOwedByRidersGHS)} in total.`
             : ""}
         </div>
       )}

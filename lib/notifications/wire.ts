@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
@@ -36,7 +37,7 @@ import { OFFER_TTL_HOURS, AGREED_TTL_HOURS, type PriceOffer } from "@/lib/offers
 // (SMS / push / WhatsApp would hang off the same events once there's a backend.)
 
 const ghs = (n: number) => `GHS ${n.toLocaleString("en-GH")}`;
-const half = (fee: number) => Math.round(fee * 50) / 100;
+const half = (fee: number) => roundMoney(fee / 2);
 const orderHref = (groupId: string) => `/account/orders/${groupId}`;
 
 // ---- deliveries ----

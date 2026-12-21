@@ -1,7 +1,8 @@
+import { roundMoney } from "@/lib/money";
 import type { PricingSettings } from "@/lib/mock-data/pricing";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 // Does Instant Confirm cover delivery for this seller's part of the order?
 // Only at or above the minimum — below it the buyer still pays delivery.

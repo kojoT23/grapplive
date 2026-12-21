@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Link from "next/link";
 import { IconSearch, IconPlus } from "@tabler/icons-react";
@@ -15,7 +16,7 @@ import { isOnSale, stockLevel } from "@/lib/seller/storeTools";
 import { useNow } from "@/lib/hooks/useNow";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 const statusStyles: Record<ProductStatus, { label: string; bg: string; text: string }> = {

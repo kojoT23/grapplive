@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { flattenGroups, type Order } from "@/lib/mock-data/orders";
 import type { Refund } from "@/lib/mock-data/refunds";
 
@@ -26,7 +27,7 @@ export type RevenueSummary = {
   totalGHS: number; // commission + delivery share + Instant Confirm - free delivery cost
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 export function revenueSummary(orders: Order[], refunds: Refund[], since = 0): RevenueSummary {
   const refunded = new Set(refunds.map((r) => r.orderGroupId));

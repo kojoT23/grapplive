@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { FAILED_DELIVERY_FEE_SHARE, riderPayFor, type Delivery } from "@/lib/mock-data/deliveries";
 import type { CashOut } from "@/lib/mock-data/cash";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -22,7 +23,7 @@ export function completedFor(deliveries: Delivery[], riderId: string): Delivery[
 // Half of a rider's pay for a trip (what a failed delivery that wasn't the
 // rider's fault pays). Pass riderPayFor(delivery).
 export function halfFeeGHS(riderPayGHS: number): number {
-  return Math.round(riderPayGHS * FAILED_DELIVERY_FEE_SHARE * 100) / 100;
+  return roundMoney(riderPayGHS * FAILED_DELIVERY_FEE_SHARE);
 }
 
 // What the rider has earned from one delivery, in GHS.
@@ -88,7 +89,7 @@ export function availableToCashOut(
   // Rounded to the pesewa: pay now has pesewas in it, and floating-point sums
   // would otherwise leave dust like 11.899999999999999.
   const available = totalEarned(deliveries, riderId) - keptFromCash(deliveries, riderId) - cashedOut;
-  return Math.max(0, Math.round(available * 100) / 100);
+  return Math.max(0, roundMoney(available));
 }
 
 // Cash out everything currently available. Returns the amount, or 0 when

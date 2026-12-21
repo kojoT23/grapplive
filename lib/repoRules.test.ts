@@ -48,6 +48,24 @@ describe("repo rules", () => {
     expect(bad).toEqual([]);
   });
 
+  it("rounds money only through roundMoney, shows it only through formatMoney", () => {
+    const ts = (dir: string, out: string[] = []): string[] => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) ts(path, out);
+        else if (/\.tsx?$/.test(path) && !/\.test\./.test(path)) out.push(path);
+      }
+      return out;
+    };
+    // Rating averages are not money; the helper itself is allowed to do the sum.
+    const notMoney = ["lib/money.ts", "lib/store/useRiderIdentityStore.ts"];
+    const handRolled = [...ts("lib"), ...ts("app"), ...ts("components")]
+      .filter((f) => !notMoney.includes(f.replace(/\\/g, "/")))
+      .filter((f) => /Math\.round\([^;\n]*\*\s*100\)\s*\/\s*100/.test(read(f)));
+    expect(handRolled).toEqual([]);
+    expect(screens.filter((f) => read(f).includes('toLocaleString("en-GH")'))).toEqual([]);
+  });
+
   it("keeps the manifest in the brand colour", () => {
     expect(JSON.parse(readFileSync("public/manifest.json", "utf8")).theme_color).toBe("#D23F1B");
   });

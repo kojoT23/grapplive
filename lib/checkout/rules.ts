@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { cleanQuantity } from "@/lib/validation/limits";
 import { groupPayable, groupTotal, type Order } from "@/lib/mock-data/orders";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
@@ -115,7 +116,7 @@ export function freeDeliveryNudges(
     .map(([sellerId, subtotal]) => ({
       sellerId,
       sellerName: sellerNames[sellerId] ?? "this seller",
-      remainingGHS: Math.round((minGHS - subtotal) * 100) / 100,
+      remainingGHS: roundMoney(minGHS - subtotal),
     }));
 }
 

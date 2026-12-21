@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -25,7 +26,7 @@ import { ProductReviews } from "@/components/ui/ProductReviews";
 import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 function isLightColor(hex: string) {

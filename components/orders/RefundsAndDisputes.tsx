@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { pendingForSeller, useRefundsStore } from "@/lib/store/useRefundsStore";
 import { openForSeller, useDisputesStore } from "@/lib/store/useDisputesStore";
@@ -69,7 +70,7 @@ export function RefundsAndDisputes({ sellerId }: { sellerId: string }) {
         <div key={r.id} className="border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg mb-2">
           <div className="text-xs font-semibold text-gl-brand-soft-text mb-0.5">REFUND TO SEND</div>
           <div className="text-xs text-gl-text mb-0.5">
-            Send GHS {r.amountGHS.toLocaleString("en-GH")} back to the buyer for order {r.orderGroupId}.
+            Send GHS {formatMoney(r.amountGHS)} back to the buyer for order {r.orderGroupId}.
           </div>
           <div className="text-xs text-gl-text-secondary mb-2">{r.reason}</div>
           <button

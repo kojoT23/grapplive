@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -224,7 +225,7 @@ export default function ProductPage() {
             checkout. Delivery is free from the minimum with Instant Confirm, which
             is also the option where GRAPPlive holds the payment until delivery. */}
         <p className="text-xs text-gl-text-secondary mb-2.5">
-          Free delivery over GHS {freeDeliveryMinGHS.toLocaleString("en-GH")} with Instant Confirm, and GRAPPlive holds
+          Free delivery over GHS {formatMoney(freeDeliveryMinGHS)} with Instant Confirm, and GRAPPlive holds
           your payment until it&apos;s delivered.
         </p>
 

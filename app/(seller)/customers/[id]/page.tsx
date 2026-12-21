@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { IconArrowLeft, IconCrown, IconPlus } from "@tabler/icons-react";
@@ -8,7 +9,7 @@ import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { useCustomersStore } from "@/lib/store/useCustomersStore";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function CustomerProfilePage() {

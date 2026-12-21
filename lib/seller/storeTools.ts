@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import type { CatalogProduct } from "@/lib/mock-data/catalog";
 
 // The small tools a seller uses to run a shop day to day (ROADMAP.md §16 phase 5c):
@@ -45,7 +46,7 @@ export function saleProblem(percent: number, durationHours: number): string | nu
   return null;
 }
 
-export const salePrice = (basePriceGHS: number, percent: number) => Math.round(basePriceGHS * (1 - percent / 100) * 100) / 100;
+export const salePrice = (basePriceGHS: number, percent: number) => roundMoney(basePriceGHS * (1 - percent / 100));
 
 export const saleEndsAtFrom = (now: number, durationHours: number) => now + durationHours * HOUR;
 

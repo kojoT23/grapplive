@@ -1,12 +1,13 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useRouter } from "next/navigation";
 import { IconCircleCheck } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { orderTotals, paymentNextSteps } from "@/lib/checkout/rules";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function CheckoutConfirmationPage() {

@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { groupTotal, type Order } from "@/lib/mock-data/orders";
 
 // Source tags on shop links (ROADMAP.md §16 phase 6b): ?ref=instagram on a link tells
@@ -48,7 +49,7 @@ export function ordersBySource(orders: Order[], sellerId: string): SourceRow[] {
       const source = g.referredBy ?? "direct";
       const row = rows.get(source) ?? { source, orders: 0, valueGHS: 0 };
       row.orders += 1;
-      row.valueGHS = Math.round((row.valueGHS + groupTotal(g)) * 100) / 100;
+      row.valueGHS = roundMoney(row.valueGHS + groupTotal(g));
       rows.set(source, row);
     }
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { IconMinus, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -77,7 +78,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
 
   const prices = cart.map((l) => Number(l.price));
   const badPrice = prices.some((p) => !Number.isFinite(p) || p < 0) || cart.some((l) => l.price.trim() === "");
-  const total = badPrice ? 0 : Math.round(cart.reduce((s, l, i) => s + l.quantity * prices[i], 0) * 100) / 100;
+  const total = badPrice ? 0 : roundMoney(cart.reduce((s, l, i) => s + l.quantity * prices[i], 0));
 
   const save = () => {
     if (badPrice) {

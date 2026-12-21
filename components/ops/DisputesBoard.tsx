@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { useRefundsStore } from "@/lib/store/useRefundsStore";
@@ -15,7 +16,7 @@ function formatWhen(ms: number) {
   return new Date(ms).toLocaleString("en-GH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-const ghs = (n: number) => `GHS ${n.toLocaleString("en-GH")}`;
+const ghs = (n: number) => `GHS ${formatMoney(n)}`;
 
 function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
   const staffResolve = useDisputesStore((s) => s.staffResolve);

@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { groupTotal, type OrderGroup, type Order } from "@/lib/mock-data/orders";
 import type { CashEntry } from "@/lib/mock-data/cash";
 import type {
@@ -13,7 +14,7 @@ import type {
 
 // Pure rules for the sales book, so the store and screens stay thin.
 
-export const round2 = (n: number) => Math.round(n * 100) / 100;
+export const round2 = roundMoney;
 
 export const paymentLabels: Record<SalePayment, string> = { cash: "Cash", momo: "MoMo", other: "Other" };
 export const sourceLabels: Record<SaleSource, string> = {

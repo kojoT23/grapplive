@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { useNow } from "@/lib/hooks/useNow";
@@ -37,7 +38,7 @@ function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
         <div className="text-[12px] font-semibold text-gl-text">
           {entry.riderName} → {entry.sellerName}
         </div>
-        <span className="text-[12px] font-semibold text-gl-text shrink-0">GHS {entry.amountGHS.toLocaleString("en-GH")}</span>
+        <span className="text-[12px] font-semibold text-gl-text shrink-0">GHS {formatMoney(entry.amountGHS)}</span>
       </div>
       <div className="text-xs text-gl-text-secondary mt-0.5">
         {statusLabels[entry.status]} · collected {formatWhen(entry.collectedAt)} · order {entry.orderGroupId}

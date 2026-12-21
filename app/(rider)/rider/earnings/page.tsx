@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconCircleCheckFilled } from "@tabler/icons-react";
@@ -31,7 +32,7 @@ const EMPTY_CASH_OUTS: CashOut[] = [];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function ghs(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 function formatWhen(ms: number) {

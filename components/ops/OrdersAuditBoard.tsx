@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useOrdersStore, type VoidResult } from "@/lib/store/useOrdersStore";
 import {
@@ -12,7 +13,7 @@ import {
 } from "@/lib/mock-data/orders";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
-const ghs = (n: number) => `GHS ${n.toLocaleString("en-GH")}`;
+const ghs = (n: number) => `GHS ${formatMoney(n)}`;
 const MAX_SHOWN = 40;
 
 const voidErrors: Record<Exclude<VoidResult, "ok">, string> = {

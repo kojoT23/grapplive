@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import Link from "next/link";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
@@ -63,5 +64,5 @@ export default function GrappStoreOrdersPage() {
 }
 
 function formatGHSInline(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }

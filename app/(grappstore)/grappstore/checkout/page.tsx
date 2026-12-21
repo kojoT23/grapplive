@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney, roundMoney } from "@/lib/money";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft } from "@tabler/icons-react";
@@ -12,7 +13,7 @@ import { getOfficialProductById } from "@/lib/mock-data/officialCatalog";
 import { deliveryFeeFor } from "@/lib/mock-data/deliveryFees";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function GrappStoreCheckoutPage() {
@@ -30,7 +31,7 @@ export default function GrappStoreCheckoutPage() {
       Boolean(row.product)
     );
 
-  const subtotal = rows.reduce((sum, { item, product }) => sum + product.priceGHS * item.quantity, 0);
+  const subtotal = roundMoney(rows.reduce((sum, { item, product }) => sum + product.priceGHS * item.quantity, 0));
   // GrappStore has no service-charge option, so the buyer pays delivery.
   const delivery = deliveryFeeFor("grapplive_fulfilled", "grapplive-official", areaName, subtotal);
   const total = subtotal + delivery.chargedToBuyerGHS;

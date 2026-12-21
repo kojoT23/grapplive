@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useCashLedgerStore, pendingForSeller } from "@/lib/store/useCashLedgerStore";
 
 // Shown on a seller's (or GrappStore's) orders page when a rider says they've
@@ -19,7 +20,7 @@ export function CashToConfirm({ sellerId }: { sellerId: string }) {
         <div key={e.id} className="border-[1.5px] border-gl-brand rounded-lg p-3 bg-gl-brand-soft-bg mb-2">
           <div className="text-xs font-semibold text-gl-brand-soft-text mb-0.5">CASH FROM A RIDER</div>
           <div className="text-xs text-gl-text mb-2">
-            {e.riderName} says they handed you GHS {e.amountGHS.toLocaleString("en-GH")} for order{" "}
+            {e.riderName} says they handed you GHS {formatMoney(e.amountGHS)} for order{" "}
             {e.orderGroupId}.
           </div>
           <button

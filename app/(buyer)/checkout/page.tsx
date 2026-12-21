@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,7 @@ import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
 import type { Holiday } from "@/lib/seller/storeTools";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function CheckoutPage() {

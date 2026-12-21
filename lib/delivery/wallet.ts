@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { riderPayFor, type Delivery, type DeliveryStatus } from "@/lib/mock-data/deliveries";
 import type { CashOut } from "@/lib/mock-data/cash";
 import { earnedAt, earnedFeeGHS } from "@/lib/delivery/earnings";
@@ -7,7 +8,7 @@ import { jobRef } from "@/lib/delivery/riderJob";
 // figures the earnings rules already produce (earnings.ts); nothing here decides what a rider
 // is paid. The list adds up to the same "available to cash out" figure as the balance card.
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 // Trips the rider is on now whose pay they get once the buyer's code is entered.
 const PENDING_STATUSES: DeliveryStatus[] = ["heading_to_pickup", "at_pickup", "out_for_delivery", "at_dropoff"];

@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -113,7 +114,7 @@ export const usePayoutsStore = create<PayoutsState>()(
       // real money, and it only ever touches the seller it's called for.
       requestPayout: (sellerId, statementNetGHS = 0) => {
         const current = get().payoutsBySeller[sellerId] ?? seedPayoutsFor(sellerId);
-        const available = Math.round((current.balanceGHS + statementNetGHS) * 100) / 100;
+        const available = roundMoney(current.balanceGHS + statementNetGHS);
         if (available <= 0) return;
         const record: PayoutRecord = {
           id: nextPayoutId(),
@@ -125,7 +126,7 @@ export const usePayoutsStore = create<PayoutsState>()(
           patchPayouts(state, sellerId, {
             // The statement keeps counting from the orders, so what's carried
             // becomes the negative of it: available is now exactly zero.
-            balanceGHS: Math.round(-statementNetGHS * 100) / 100 + 0, // + 0 turns -0 into 0
+            balanceGHS: roundMoney(-statementNetGHS), // roundMoney never returns -0
             history: [record, ...current.history],
           })
         );

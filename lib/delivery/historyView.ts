@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import type { Delivery } from "@/lib/mock-data/deliveries";
 import { earnedFeeGHS } from "@/lib/delivery/earnings";
 
@@ -17,7 +18,7 @@ export type HistorySummary = { total: number; delivered: number; notDelivered: n
 export function historySummary(list: Delivery[]): HistorySummary {
   const delivered = list.filter((d) => d.status === "delivered").length;
   const earned = list.reduce((sum, d) => sum + earnedFeeGHS(d), 0);
-  return { total: list.length, delivered, notDelivered: list.length - delivered, earnedGHS: Math.round(earned * 100) / 100 };
+  return { total: list.length, delivered, notDelivered: list.length - delivered, earnedGHS: roundMoney(earned) };
 }
 
 export type HistoryOutcome = "Delivered" | "Returned" | "Cancelled" | "Failed";

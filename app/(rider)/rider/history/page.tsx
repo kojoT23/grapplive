@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { TabBar } from "@/components/ui/TabBar";
 import { HistoryEmpty } from "@/components/rider/RiderEmptyStates";
@@ -52,7 +53,7 @@ export default function RiderHistoryPage() {
             {[
               { label: "Deliveries", value: String(summary.total) },
               { label: "Delivered", value: String(summary.delivered) },
-              { label: "Earned", value: `GHS ${summary.earnedGHS.toLocaleString("en-GH")}` },
+              { label: "Earned", value: `GHS ${formatMoney(summary.earnedGHS)}` },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border border-gl-border bg-white px-2 py-2.5 text-center shadow-sm">
                 <div className="text-xs text-gl-text-secondary">{s.label}</div>

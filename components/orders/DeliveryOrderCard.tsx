@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useNow } from "@/lib/hooks/useNow";
 import { deliverySummary, statusHeadline } from "@/lib/delivery/statusText";
@@ -101,7 +102,7 @@ export function DeliveryOrderCard({
         <span className={`text-xs font-semibold ${warn ? "text-gl-amber" : "text-gl-brand"}`}>{heading}</span>
       </div>
       <div className="text-xs text-gl-text mb-0.5">{items}</div>
-      <div className="text-xs text-gl-text-secondary">GHS {total.toLocaleString("en-GH")}</div>
+      <div className="text-xs text-gl-text-secondary">GHS {formatMoney(total)}</div>
       <div className="text-xs text-gl-text-secondary mt-1">{detail}</div>
       {progress?.eta && (
         <div className={`text-xs mt-0.5 ${progress.eta.tone === "late" ? "text-gl-amber font-semibold" : "text-gl-text-secondary"}`}>{progress.eta.text}</div>

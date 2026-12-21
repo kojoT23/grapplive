@@ -1,3 +1,4 @@
+import { roundMoney } from "@/lib/money";
 import type { ReferralSource } from "@/lib/seller/referral";
 import type { DeliveryDetails } from "@/lib/mock-data/deliveryDetails";
 import type { DeliverySlot } from "@/lib/mock-data/deliverySlots";
@@ -215,7 +216,7 @@ export function flattenGroups(orders: Order[]): FlatOrderGroup[] {
 }
 
 export function groupTotal(group: OrderGroup): number {
-  return group.items.reduce((sum, i) => sum + i.priceGHS * i.quantity, 0);
+  return roundMoney(group.items.reduce((sum, i) => sum + i.priceGHS * i.quantity, 0));
 }
 
 // What the buyer pays for this group: the items plus any delivery fee they

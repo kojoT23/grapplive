@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import { useRiderIdentityStore, riderVehicles } from "@/lib/store/useRiderIdentityStore";
 import { useRiderStore } from "@/lib/store/useRiderStore";
@@ -43,7 +44,7 @@ function RiderCard({ rider }: { rider: RiderIdentity }) {
         {rider.rating === null ? "no rating yet" : `★ ${rider.rating.toFixed(1)}`}
       </div>
       <div className="text-xs text-gl-text-secondary">
-        {held > 0 ? `Holding GHS ${held.toLocaleString("en-GH")} cash` : "No cash held"}
+        {held > 0 ? `Holding GHS ${formatMoney(held)} cash` : "No cash held"}
         {active ? ` · on a delivery (${active.sellerName} → ${active.dropoffArea})` : ""}
       </div>
       <button

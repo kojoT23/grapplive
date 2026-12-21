@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import Link from "next/link";
 import { IconChevronRight, IconBroadcast, IconBriefcase, IconSpeakerphone, IconBuildingStore, IconCircleCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
@@ -17,7 +18,7 @@ import { PostToFeedCard } from "@/components/feed/PostToFeedCard";
 import { OffersWaitingCard } from "@/components/seller/OffersWaitingCard";
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 export default function DashboardPage() {

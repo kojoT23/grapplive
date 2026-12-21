@@ -1,9 +1,10 @@
+import { roundMoney } from "@/lib/money";
 import type { PaymentMethod } from "@/lib/mock-data/orders";
 
 // Wording on the checkout screen that depends on the chosen payment method or an agreed price
 // (ROADMAP.md §16 phase 7z). Pure, so it can be tested.
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 // What the pay button says. The Instant Confirm wording follows the mockup ("Pay GHS 165 with
 // Instant Confirm"); the other two don't say "pay" because the money isn't taken by GRAPPlive

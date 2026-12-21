@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconPlus } from "@tabler/icons-react";
@@ -25,7 +26,7 @@ const PREPARING_STATUSES: OrderStatus[] = [
 const DELIVERED_STATUSES: OrderStatus[] = ["delivered"];
 
 function formatGHS(amount: number) {
-  return `GHS ${amount.toLocaleString("en-GH")}`;
+  return `GHS ${formatMoney(amount)}`;
 }
 
 function itemsSummary(group: FlatOrderGroup) {
