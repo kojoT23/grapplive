@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthPromptModal } from "@/components/ui/AuthPromptModal";
 import { NotificationWiring } from "@/components/notifications/NotificationWiring";
 import { ShopTimers } from "@/components/system/ShopTimers";
+import { SaveWarning } from "@/components/system/SaveWarning";
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo/previews";
 
 // One font for the whole app, served from our own files (ROADMAP.md §16 phase 7d). Without
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AuthPromptModal />
           <NotificationWiring />
           <ShopTimers />
+          <SaveWarning />
         </div>
       </body>
     </html>

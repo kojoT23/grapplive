@@ -1,4 +1,5 @@
 import { createJSONStorage } from "zustand/middleware";
+import { reportSave } from "@/lib/utils/save-status";
 
 // Every persisted store in this app (cart, wishlist, catalog, orders...)
 // writes to the SAME origin-wide localStorage quota (~5-10MB total,
@@ -31,9 +32,11 @@ export const safeJSONStorage = createJSONStorage(() => ({
   setItem: (name, value) => {
     try {
       localStorage.setItem(name, value);
+      reportSave(name, true);
     } catch {
-      // Quota exceeded, or storage blocked (private browsing, etc).
-      // Nothing more useful to do client-side — see comment above.
+      // Quota exceeded, or storage blocked (private browsing, etc). The
+      // person is told, because the change will be gone after a reload.
+      reportSave(name, false);
     }
   },
   removeItem: (name) => {
