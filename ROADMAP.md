@@ -1196,6 +1196,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B25: Money out, customers and owing for the walk-in till.
 - ✅ 7-B26: Nearby orders on foot or by bicycle for the walk-in till.
 - ✅ 7-B27: A walk-in shop's item list no longer links to the online Products pages.
+- ✅ 7-B28: The walk-in shop can switch to buying, and its More page shows only attendants and how you sell.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only

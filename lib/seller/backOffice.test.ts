@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backOfficeTools, promoteTools, toolsFor } from "./backOffice";
+import { backOfficeTools, promoteTools, toolsFor, toolsForShopType } from "./backOffice";
 
 const ids = (tools: { id: string }[]) => tools.map((t) => t.id);
 
@@ -31,5 +31,12 @@ describe("back office tools", () => {
       const path = tool.href.split("#")[0];
       expect(existsSync(join(process.cwd(), "app", "(seller)", path, "page.tsx")), tool.href).toBe(true);
     }
+  });
+});
+
+describe("walk-in shop (7-B28)", () => {
+  it("sees only attendants and how you sell", () => {
+    expect(toolsForShopType(backOfficeTools, true).map((t) => t.id)).toEqual(["team", "selling"]);
+    expect(toolsForShopType(backOfficeTools, false)).toEqual(backOfficeTools);
   });
 });

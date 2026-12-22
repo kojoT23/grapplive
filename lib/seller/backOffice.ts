@@ -49,4 +49,9 @@ export const promoteTools: HubTool[] = [
   { id: "live", href: "/storefront/go-live", label: "Go live or schedule a live", description: "Sell on video and let buyers know when.", icon: "live", needs: "manage_team" },
 ];
 
+// A walk-in shop sells nothing online, so it gets only the tools that fit it (7-B28).
+const WALK_IN_TOOLS = ["team", "selling"];
+export const toolsForShopType = (tools: HubTool[], walkIn: boolean): HubTool[] =>
+  walkIn ? tools.filter((t) => WALK_IN_TOOLS.includes(t.id)) : tools;
+
 export const toolsFor = (tools: HubTool[], role: ShopRole): HubTool[] => tools.filter((t) => canShop(role, t.needs));

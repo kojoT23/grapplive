@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { IconBook, IconWalk, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
+import { useAppStore } from "@/lib/store/useAppStore";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { isStaleDay, openDayOf } from "@/lib/sales/rules";
@@ -25,7 +27,14 @@ const cards = [
 
 export function TillHome() {
   const { shopName } = useTillShop();
-  const { sellerId } = useShopOperator();
+  const { sellerId, isAttendant } = useShopOperator();
+  const router = useRouter();
+  const { roles, addRole, setActiveRole } = useAppStore();
+  const switchToBuying = () => {
+    if (!roles.includes("shop")) addRole("shop");
+    setActiveRole("shop");
+    router.push("/home");
+  };
   const [now] = useState(() => Date.now());
   const entries = useSalesBookStore((s) => s.entries);
   const days = useSalesBookStore((s) => s.days);
@@ -69,6 +78,11 @@ export function TillHome() {
       <Link href="/sales/ready" className="block text-center text-xs font-semibold text-gl-brand py-3">
         Add items from the ready list
       </Link>
+      {!isAttendant && (
+        <button onClick={switchToBuying} className="w-full border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text active:bg-gl-bg-muted">
+          Switch to buying
+        </button>
+      )}
       <TillTabs active="/dashboard" />
     </div>
   );
