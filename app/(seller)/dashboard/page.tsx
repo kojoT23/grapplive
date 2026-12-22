@@ -3,6 +3,8 @@
 import { formatMoney } from "@/lib/money";
 import Link from "next/link";
 import { IconChevronRight, IconBroadcast, IconBriefcase, IconSpeakerphone, IconBuildingStore, IconCircleCheck } from "@tabler/icons-react";
+import { TillHome } from "@/components/till/TillHome";
+import { useTillShop } from "@/components/till/shared";
 import { TabBar } from "@/components/ui/TabBar";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useDashboardSummary } from "@/lib/hooks/useDashboardSummary";
@@ -25,6 +27,7 @@ export default function DashboardPage() {
   const { isChecking } = useRequireAuth("sell");
   const { data, isLoading } = useDashboardSummary();
   const sellerId = useCurrentSellerId();
+  const { walkIn } = useTillShop();
 
   if (isChecking || isLoading || !data) {
     return (
@@ -33,6 +36,8 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  if (walkIn) return <TillHome />;
 
   const { summary, lastLive } = data;
   const hasAttentionItems = summary.ordersNeedingAttention > 0;

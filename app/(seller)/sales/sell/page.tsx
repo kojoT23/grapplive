@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { OperatorBar } from "@/components/sales/OperatorBar";
+import { salesErrorText } from "@/components/sales/errors";
+import { ReceiptButton, TillTabs, useTillShop } from "@/components/till/shared";
+import { formatMoney, roundMoney } from "@/lib/money";
+import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
+import { useShopOperator } from "@/lib/hooks/useShopOperator";
+import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
+import { openDayOf } from "@/lib/sales/rules";
+import { NOTES_GHS } from "@/lib/sales/till";
+
+const step = "w-11 h-11 rounded-lg border border-gl-border-strong text-[18px] font-semibold text-gl-text active:bg-gl-bg-muted";
+const field = "min-w-0 border border-gl-border-strong rounded-lg px-3 py-2 text-[13px] text-gl-text outline-none";
+
+export default function SellPage() {
+  const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
+  const { shopName } = useTillShop();
+  const { sellerId } = useShopOperator();
+  const { quickItems, entries, hasHydrated, startDay, recordSale, addQuickItem } = useSalesBookStore();
+  const [order, setOrder] = useState<Record<string, number>>({});
+  const [given, setGiven] = useState<number | null>(null);
+  const [savedId, setSavedId] = useState("");
+  const [error, setError] = useState("");
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+
+  if (isChecking || !hasHydrated) return null;
+
+  // Best sellers first, so the usual things need no scrolling.
+  const sold = new Map<string, number>();
+  for (const e of entries) if (!e.voided && e.kind === "sale") for (const l of e.lines) sold.set(l.itemKey, (sold.get(l.itemKey) ?? 0) + l.quantity);
+  const items = quickItems
+    .filter((q) => q.sellerId === sellerId && !q.archived)
+    .sort((a, b) => (sold.get(`q:${b.id}`) ?? 0) - (sold.get(`q:${a.id}`) ?? 0) || a.name.localeCompare(b.name));
+  const total = roundMoney(items.reduce((s, q) => s + (order[q.id] ?? 0) * q.priceGHS, 0));
+  const saved = entries.find((e) => e.id === savedId);
+
+  const change = (id: string, by: number) => {
+    setSavedId("");
+    setError("");
+    setGiven(null);
+    setOrder((o) => ({ ...o, [id]: Math.max(0, (o[id] ?? 0) + by) }));
+  };
+
+  const pay = (payment: "cash" | "momo") => {
+    // The first sale opens the day, with the cash counted at the last close.
+    if (!openDayOf(useSalesBookStore.getState().days, sellerId)) {
+      const started = startDay();
+      if (!started.ok) return setError(salesErrorText[started.error]);
+    }
+    const lines = items.filter((q) => order[q.id]).map((q) => ({ itemKey: `q:${q.id}`, quantity: order[q.id] }));
+    const result = recordSale({ lines, payment, source: "in_person" });
+    if (!result.ok) return setError(salesErrorText[result.error]);
+    setOrder({});
+    setGiven(null);
+    setSavedId(result.id);
+  };
+
+  const add = () => {
+    const result = addQuickItem({ name, priceGHS: Number(price) });
+    if (!result.ok) return setError(salesErrorText[result.error]);
+    change(result.id, 1);
+    setName("");
+    setPrice("");
+  };
+
+  return (
+    <div className="px-3 md:px-5 pt-3.5 pb-20">
+      <OperatorBar />
+      <div className="sticky top-0 bg-white py-2 flex items-baseline justify-between border-b border-gl-border">
+        <span className="text-xs text-gl-text-secondary">Order total</span>
+        <span className="text-[20px] font-semibold text-gl-text">GHS {formatMoney(total)}</span>
+      </div>
+      {saved && (
+        <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 my-2 flex items-center justify-between text-xs text-gl-text">
+          Saved GHS {formatMoney(saved.totalGHS)}
+          <ReceiptButton entry={saved} shop={shopName} />
+        </div>
+      )}
+      <ul>
+        {items.map((q) => (
+          <li key={q.id} className="flex items-center gap-2 py-1.5 border-b border-gl-border">
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] font-semibold text-gl-text truncate">{q.name}</div>
+              <div className="text-xs text-gl-text-secondary">GHS {formatMoney(q.priceGHS)}</div>
+            </div>
+            {!!order[q.id] && (
+              <>
+                <button className={step} onClick={() => change(q.id, -1)} aria-label={`One less ${q.name}`}>−</button>
+                <span className="w-6 text-center text-[13px] font-semibold text-gl-text">{order[q.id]}</span>
+              </>
+            )}
+            <button className={step} onClick={() => change(q.id, 1)} aria-label={`Add ${q.name}`}>+</button>
+          </li>
+        ))}
+      </ul>
+      {items.length === 0 && (
+        <Link href="/sales/ready" className="block text-center text-xs font-semibold text-gl-brand py-3">Tick items from the ready list</Link>
+      )}
+      {total > 0 && (
+        <div className="my-3">
+          <div className="text-xs text-gl-text-secondary mb-1">Cash given (optional)</div>
+          <div className="flex flex-wrap gap-1.5 mb-1.5">
+            {NOTES_GHS.filter((n) => n >= total).map((n) => (
+              <button key={n} onClick={() => setGiven(n)} className={`px-3 py-2 rounded-lg border text-xs font-semibold ${given === n ? "border-gl-brand bg-gl-brand-soft-bg" : "border-gl-border-strong"}`}>{n}</button>
+            ))}
+          </div>
+          {given !== null && <p className="text-[15px] font-semibold text-gl-text mb-1.5">Change: GHS {formatMoney(roundMoney(given - total))}</p>}
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => pay("cash")} className="bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold">Cash</button>
+            <button onClick={() => pay("momo")} className="border border-gl-brand text-gl-brand rounded-lg py-3 text-[13px] font-semibold">MoMo</button>
+          </div>
+        </div>
+      )}
+      {error && <p role="alert" className="text-xs text-gl-red my-2">{error}</p>}
+      <div className="flex gap-2 my-3">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New item" aria-label="New item name" className={`flex-1 ${field}`} />
+        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price" aria-label="New item price" inputMode="decimal" className={`w-20 ${field}`} />
+        <button onClick={add} className="border border-gl-border-strong rounded-lg px-3 text-xs font-semibold text-gl-text">Add item</button>
+      </div>
+      <Link href="/sales/close" className="block text-center text-xs font-semibold text-gl-text-secondary py-2">Close day</Link>
+      <TillTabs active="/sales/sell" />
+    </div>
+  );
+}

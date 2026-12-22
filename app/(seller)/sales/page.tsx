@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IconAlertTriangle, IconArrowLeft } from "@tabler/icons-react";
@@ -7,6 +9,8 @@ import { OperatorBar } from "@/components/sales/OperatorBar";
 import { EntryRow } from "@/components/sales/EntryRow";
 import { SaleComposer } from "@/components/sales/SaleComposer";
 import { salesErrorText } from "@/components/sales/errors";
+import { useRouter } from "next/navigation";
+import { useTillShop } from "@/components/till/shared";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useNow } from "@/lib/hooks/useNow";
@@ -79,6 +83,11 @@ function StartDayCard({ sellerId }: { sellerId: string }) {
 
 export default function SalesBookPage() {
   const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
+  const { walkIn } = useTillShop();
+  const router = useRouter();
+  useEffect(() => {
+    if (walkIn) router.replace("/sales/sell");
+  }, [walkIn, router]);
   const { sellerId, actor, isAttendant } = useShopOperator();
   const hydrated = useSalesBookStore((s) => s.hasHydrated);
   const days = useSalesBookStore((s) => s.days);

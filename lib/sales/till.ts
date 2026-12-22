@@ -1,0 +1,30 @@
+// The walk-in shop's till (ROADMAP.md §16 phase 7-B24). Pure helpers for its screens.
+import { formatMoney } from "@/lib/money";
+import type { SaleEntry } from "./types";
+
+// Names only: each shop sets its own price. A single and a pack are separate items.
+export const READY_ITEMS = [
+  "Bread", "Sachet water", "Milo sachet", "Milk (small tin)", "Milk sachet", "Sugar (small)", "Rice (1 olonka)", "Gari (1 olonka)",
+  "Cooking oil (small)", "Tomato paste sachet", "Sardine", "Mackerel (tin)", "Egg", "Indomie", "Biscuit", "Toffee",
+  "Soft drink", "Malt", "Key soap", "Washing powder sachet", "Toothpaste", "Toilet roll", "Matches", "Mosquito coil",
+];
+
+export const NOTES_GHS = [5, 10, 20, 50, 100, 200];
+
+export function receiptLines(shop: string, e: SaleEntry): string[] {
+  return [
+    shop,
+    new Date(e.soldAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+    ...e.lines.map((l) => `${l.quantity} x ${l.name}   ${formatMoney(l.quantity * l.unitPriceGHS)}`),
+    `Total   GHS ${formatMoney(e.totalGHS)}`,
+    `Paid: ${e.payment === "momo" ? "MoMo" : e.payment === "cash" ? "Cash" : "Other"}`,
+  ];
+}
+
+export function takingsOn(entries: SaleEntry[], sellerId: string, now: number) {
+  const today = entries.filter(
+    (e) => e.sellerId === sellerId && e.kind === "sale" && !e.voided && !e.replacesEntryId && new Date(e.soldAt).toDateString() === new Date(now).toDateString()
+  );
+  const sum = (p: SaleEntry["payment"]) => today.filter((e) => e.payment === p).reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100;
+  return { cash: sum("cash"), momo: sum("momo"), total: today.reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100 };
+}
