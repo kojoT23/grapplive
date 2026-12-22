@@ -88,7 +88,7 @@ export function VerificationCard() {
     title = "Get ID verified";
     const d = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
     body = `A badge buyers trust, and your payouts released after ${d(pricing.verifiedPayoutHoldDays)} instead of ${d(pricing.payoutHoldDays)}.`;
-  } else if (sellerType === "shop" && !status.businessVerified) {
+  } else if ((sellerType === "shop" || sellerType === "walk_in_shop") && !status.businessVerified) {
     title = "Add your registered business";
     body = "Optional: an extra badge for shops and businesses.";
   }

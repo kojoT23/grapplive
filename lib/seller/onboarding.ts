@@ -3,17 +3,18 @@ import type { PricingSettings } from "@/lib/mock-data/pricing";
 // What a new seller is told and asked at signup, the checklist that gets them
 // started, and when they can be paid (ROADMAP.md §16 phase 5).
 
-// ---- "What best describes you?" ----
+// ---- "How do you sell?" ----
 
-export type SellerType = "shop" | "individual" | "reseller_creator";
+// "shop" meant any shop or business before 7-B23, so it stays the online seller's value: nobody
+// who already sells listed products is moved to the walk-in shop.
+export type SellerType = "walk_in_shop" | "shop" | "individual" | "reseller_creator";
 
-// A hint, not a rule: it shapes what we suggest to a seller (which verification
-// step to offer first, what the checklist stresses later) and changes no money
-// rule. People pick the wrong one, so nothing is blocked or granted by it.
+// Which screens a seller is offered. It changes no money rule and can be changed later.
 export const SELLER_TYPES: { value: SellerType; label: string; hint: string }[] = [
-  { value: "shop", label: "A shop or business", hint: "I sell products regularly, with a brand or stock." },
-  { value: "individual", label: "An individual seller", hint: "I sell a few things, now and then." },
-  { value: "reseller_creator", label: "A reseller or creator", hint: "I sell other people's products, or promote them." },
+  { value: "walk_in_shop", label: "I have a shop", hint: "Provisions, cosmetics, hardware. People walk in, or I send to them nearby." },
+  { value: "shop", label: "I sell online", hint: "People see my goods on their phone and I deliver." },
+  { value: "individual", label: "I sell small small", hint: "A few things, now and then." },
+  { value: "reseller_creator", label: "I sell other people's goods", hint: "I get my share when they buy." },
 ];
 
 export function isSellerType(value: unknown): value is SellerType {

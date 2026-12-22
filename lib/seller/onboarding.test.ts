@@ -21,8 +21,8 @@ describe("the commission note at signup", () => {
 });
 
 describe("what best describes you", () => {
-  it("offers three plain choices", () => {
-    expect(SELLER_TYPES.map((t) => t.value)).toEqual(["shop", "individual", "reseller_creator"]);
+  it("offers four plain choices, the walk-in shop first", () => {
+    expect(SELLER_TYPES.map((t) => t.value)).toEqual(["walk_in_shop", "shop", "individual", "reseller_creator"]);
   });
   it("tells a real choice from anything else", () => {
     expect(isSellerType("shop")).toBe(true);

@@ -51,6 +51,7 @@ type SellerIdentityState = {
   // Returns the existing seller id for `phone` if one exists; otherwise
   // creates a fresh identity and returns its new id. `name` is only used
   // when actually creating a new (non-demo) identity.
+  setSellerType: (phone: string, sellerType: SellerType) => void;
   getOrCreateSellerId: (phone: string, name: string, sellerType?: SellerType) => string;
 };
 
@@ -60,6 +61,13 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
       identitiesByPhone: {},
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
+
+      setSellerType: (phone, sellerType) =>
+        set((state) => {
+          const identity = state.identitiesByPhone[phone];
+          if (!identity) return state;
+          return { identitiesByPhone: { ...state.identitiesByPhone, [phone]: { ...identity, sellerType } } };
+        }),
 
       getOrCreateSellerId: (phone, name, sellerType) => {
         const existing = get().identitiesByPhone[phone];

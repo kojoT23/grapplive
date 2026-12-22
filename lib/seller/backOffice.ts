@@ -35,6 +35,7 @@ export const backOfficeTools: HubTool[] = [
   { id: "analytics", href: "/analytics", label: "Analytics", description: "How your shop is doing.", icon: "analytics", needs: "view_reports" },
   { id: "payouts", href: "/payouts", label: "Payouts", description: "Money from your sales and when it is released.", icon: "payouts", needs: "view_reports" },
   { id: "team", href: "/sales/team", label: "Team and attendants", description: "Add the people who help you in the shop and set their PINs.", icon: "team", needs: "manage_team" },
+  { id: "selling", href: "/storefront/selling", label: "How you sell", description: "Change what best fits your business.", icon: "salesBook", needs: "manage_team" },
   { id: "verification", href: "/verification", label: "Verification", description: "Get your ID or business checked so buyers trust your shop.", icon: "verification", needs: "manage_team" },
   { id: "holiday", href: "/storefront/holiday", label: "Holiday mode", description: "Pause orders while you are away.", icon: "holiday", needs: "manage_team" },
 ];

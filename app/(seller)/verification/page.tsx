@@ -171,7 +171,7 @@ export default function VerificationPage() {
         <h2 id="biz-heading" className="text-xs font-semibold text-gl-text mb-0.5">
           Business registered <span className="font-normal text-gl-text-secondary">(optional)</span>
         </h2>
-        {sellerType === "shop" && <p className="text-xs text-gl-brand-soft-text mb-1">Recommended for shops and businesses.</p>}
+        {(sellerType === "shop" || sellerType === "walk_in_shop") && <p className="text-xs text-gl-brand-soft-text mb-1">Recommended for shops and businesses.</p>}
         <StatusLine kind="business" pending={status.pending.includes("business")} rejectedNote={rejected("business")} done={status.businessVerified} />
         {!status.idVerified && (
           <p className="text-xs text-gl-text-secondary">Verify your ID first. Not everyone has a registered business, and you don&apos;t need one to sell.</p>

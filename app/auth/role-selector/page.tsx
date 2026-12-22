@@ -14,7 +14,8 @@ import { VehiclePayoutFields, type VehiclePayoutValues } from "@/components/ride
 import { normalizeGhPhone, payoutProblem, plateProblem } from "@/lib/rider/privateDetails";
 import { useRiderPrivateStore } from "@/lib/store/useRiderPrivateStore";
 import { usePricingStore } from "@/lib/store/usePricingStore";
-import { SELLER_TYPES, commissionNote, type SellerType } from "@/lib/seller/onboarding";
+import { SellerTypeCards } from "@/components/seller/SellerTypeCards";
+import { commissionNote, type SellerType } from "@/lib/seller/onboarding";
 import { IconShoppingBag, IconBuildingStore, IconMotorbike, IconCircleCheck, IconCircle, IconBike, IconCar, IconCheck } from "@tabler/icons-react";
 
 export default function RoleSelectorPage() {
@@ -228,27 +229,14 @@ export default function RoleSelectorPage() {
         {shopNameError && <p className="text-xs text-gl-red mb-1">{shopNameError}</p>}
 
         <fieldset className="mt-3 mb-3">
-          <legend className="text-xs font-semibold text-gl-text mb-1.5">What best describes you?</legend>
-          <div role="radiogroup" aria-label="What best describes you?" className="flex flex-col gap-2">
-            {SELLER_TYPES.map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                role="radio"
-                aria-checked={sellerType === t.value}
-                onClick={() => {
-                  setSellerType(t.value);
-                  setSellerTypeError("");
-                }}
-                className={`text-left border rounded-lg px-3 py-2 transition-colors ${
-                  sellerType === t.value ? "border-[1.5px] border-gl-brand bg-gl-brand-soft-bg" : "border-gl-border-strong"
-                }`}
-              >
-                <div className="text-xs font-semibold text-gl-text">{t.label}</div>
-                <div className="text-xs text-gl-text-secondary">{t.hint}</div>
-              </button>
-            ))}
-          </div>
+          <legend className="text-xs font-semibold text-gl-text mb-1.5">How do you sell?</legend>
+          <SellerTypeCards
+            value={sellerType}
+            onChange={(type) => {
+              setSellerType(type);
+              setSellerTypeError("");
+            }}
+          />
           {sellerTypeError && (
             <p className="text-xs text-gl-red mt-1.5" role="alert">
               {sellerTypeError}
@@ -256,7 +244,7 @@ export default function RoleSelectorPage() {
           )}
         </fieldset>
 
-        <p className="text-xs text-gl-text bg-gl-green-soft-bg rounded-lg px-3 py-2 mb-4">{commissionNote(pricing)}</p>
+        <p className="text-xs text-gl-text bg-gl-green-soft-bg rounded-lg px-3 py-2 mb-4">{sellerType === "walk_in_shop" ? "No commission on what you sell in your shop or send nearby. It applies only to app orders." : commissionNote(pricing)}</p>
         <button
           onClick={handleCreateShop}
           className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-[13px] font-semibold mb-2.5 transition-transform active:scale-[0.98] active:opacity-90"
