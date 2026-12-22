@@ -90,7 +90,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
       lines: cart.map((l, i) => ({ itemKey: l.itemKey, quantity: l.quantity, unitPriceGHS: prices[i] })),
       payment,
       source,
-      ...(replaces ? { replacesEntryId: replaces.id, cashTakenToday: cashTaken } : {}),
+      ...(replaces ? { replacesEntryId: replaces.id, cashTakenToday: cashTaken, customerId: replaces.customerId } : {}),
     });
     if (!result.ok) {
       setError(salesErrorText[result.error]);
@@ -267,7 +267,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
             </ul>
 
             <div className="flex flex-wrap gap-1.5 mb-1.5" role="group" aria-label="Paid with">
-              {PAYMENTS.map((p) => (
+              {(replaces?.customerId ? [...PAYMENTS, "owing" as const] : PAYMENTS).map((p) => (
                 <button key={p} onClick={() => setPayment(p)} aria-pressed={payment === p} className={chip(payment === p)}>
                   {paymentLabels[p]}
                 </button>

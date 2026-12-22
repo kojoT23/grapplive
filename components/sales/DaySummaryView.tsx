@@ -16,7 +16,7 @@ function Row({ label, value, strong, note }: { label: string; value: string; str
 // One day's numbers: the same view for the open day (live) and a closed day (frozen).
 export function DaySummaryView({ summary }: { summary: DaySummary }) {
   const sources = SOURCES.filter((s) => summary.bySource[s] > 0);
-  const payments = PAYMENTS.filter((p) => summary.byPayment[p] > 0);
+  const payments = ([...PAYMENTS, "owing"] as const).filter((p) => summary.byPayment[p] > 0);
   return (
     <div className="space-y-2.5">
       <section className="border border-gl-border rounded-lg p-3" aria-label="Sales">
@@ -47,6 +47,8 @@ export function DaySummaryView({ summary }: { summary: DaySummary }) {
         <Row label="Cash sales" value={ghs(summary.cashSalesGHS)} />
         {(summary.replacementCashGHS ?? 0) > 0 && <Row label="Cash taken for replaced sales" value={ghs(summary.replacementCashGHS ?? 0)} />}
         {summary.cashHandedBackGHS > 0 && <Row label="Cash handed back (corrections)" value={`-${ghs(summary.cashHandedBackGHS)}`} />}
+        {(summary.debtCashGHS ?? 0) > 0 && <Row label="Old debts paid in cash" value={ghs(summary.debtCashGHS ?? 0)} />}
+        {(summary.moneyOutGHS ?? 0) > 0 && <Row label="Money taken out" value={`-${ghs(summary.moneyOutGHS ?? 0)}`} />}
         <Row label="Cash you should have" value={ghs(summary.expectedCashGHS)} strong />
         {payments.length > 0 && (
           <p className="text-xs text-gl-text-secondary mt-1">

@@ -16,9 +16,10 @@ export function useLiveDaySummary(day: SalesDay | undefined): DaySummary | null 
   const days = useSalesBookStore((s) => s.days);
   const orders = useOrdersStore((s) => s.orders);
   const cashEntries = useCashLedgerStore((s) => s.entries);
+  const cashNotes = useSalesBookStore((s) => s.cashNotes);
   const now = useNow();
   return useMemo(
-    () => (day ? buildDaySummary({ day, entries, orders, cashEntries, now: Math.max(now, day.openedAt), from: windowStart(day, days) }) : null),
-    [day, days, entries, orders, cashEntries, now]
+    () => (day ? buildDaySummary({ day, entries, orders, cashEntries, cashNotes, now: Math.max(now, day.openedAt), from: windowStart(day, days) }) : null),
+    [day, days, entries, orders, cashEntries, cashNotes, now]
   );
 }

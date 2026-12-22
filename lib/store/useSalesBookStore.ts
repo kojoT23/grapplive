@@ -11,6 +11,7 @@ import { currentOperatorActorSync } from "@/lib/store/useShopTeamStore";
 import {
   buildDaySummary,
   canCorrect,
+  customerBalance,
   canShop,
   countedProblem,
   defaultOpeningFloat,
@@ -27,7 +28,7 @@ import {
   SOURCES,
   windowStart,
 } from "@/lib/sales/rules";
-import type { QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
+import type { CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
 
 // The sales book (ROADMAP.md §16 phase 6a). Every action checks WHO is acting (a
 // seller session, and the operator at the shop's phone: owner or attendant) and
@@ -60,6 +61,7 @@ export type NewSaleInput = {
   // A sale entered to put right an earlier one from a closed day (owner only).
   replacesEntryId?: string;
   cashTakenToday?: boolean; // only counts on a cash replacement
+  customerId?: string; // required when the payment is "owing"
 };
 
 type SalesState = {
@@ -77,6 +79,11 @@ type SalesState = {
   closeDay: (input: { countedGHS: number; note?: string }) => SalesOutcome<{ differenceGHS: number }>;
 
   addQuickItem: (input: { name: string; priceGHS: number; stockCount?: number }) => SalesOutcome<{ id: string }>;
+  customers: ShopCustomer[];
+  cashNotes: CashNote[];
+  addCustomer: (input: { name: string; phone?: string; landmark?: string }) => SalesOutcome<{ id: string }>;
+  addCashNote: (input: { kind: CashNote["kind"]; amountGHS: number; method: "cash" | "momo"; reason?: string; customerId?: string }) => SalesOutcome;
+  voidCashNote: (id: string) => SalesOutcome;
   updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
 
@@ -141,12 +148,15 @@ export const useSalesBookStore = create<SalesState>()(
       recordSale: (input) => {
         const sellerId = session();
         if (!sellerId) return { ok: false, error: "forbidden" };
+        if (input.payment === "owing" && !get().customers.some((c) => c.id === input.customerId && c.sellerId === sellerId)) {
+          return { ok: false, error: "invalid" };
+        }
         const by = currentOperatorActorSync();
         if (!canShop(by.role, "record")) return { ok: false, error: "forbidden" };
         const day = openDayOf(get().days, sellerId);
         if (!day) return { ok: false, error: "no_open_day" };
         if (input.lines.length === 0) return { ok: false, error: "empty" };
-        if (!PAYMENTS.includes(input.payment) || !SOURCES.includes(input.source)) return { ok: false, error: "invalid" };
+        if ((input.payment !== "owing" && !PAYMENTS.includes(input.payment)) || !SOURCES.includes(input.source)) return { ok: false, error: "invalid" };
 
         if (input.replacesEntryId) {
           if (!canShop(by.role, "correct_closed_day")) return { ok: false, error: "forbidden" };
@@ -211,6 +221,7 @@ export const useSalesBookStore = create<SalesState>()(
           sync: "pending",
           ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}),
           ...(input.replacesEntryId ? { replacesEntryId: input.replacesEntryId } : {}),
+          ...(input.payment === "owing" ? { customerId: input.customerId } : {}),
           ...(input.replacesEntryId && input.payment === "cash" && input.cashTakenToday ? { cashTakenToday: true } : {}),
         };
         set((s) => ({ entries: [entry, ...s.entries] }));
@@ -291,6 +302,7 @@ export const useSalesBookStore = create<SalesState>()(
           day,
           entries: get().entries,
           orders: useOrdersStore.getState().orders,
+          cashNotes: get().cashNotes,
           cashEntries: useCashLedgerStore.getState().entries,
           now,
           from: windowStart(day, get().days),
@@ -317,6 +329,58 @@ export const useSalesBookStore = create<SalesState>()(
           ),
         }));
         return { ok: true, differenceGHS };
+      },
+
+      customers: [],
+      cashNotes: [],
+
+      addCustomer: ({ name, phone, landmark }) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        if (!sellerId || !canShop(by.role, "record")) return { ok: false, error: "forbidden" };
+        if (!name.trim() || name.trim().length > 40) return { ok: false, error: "invalid" };
+        const customer: ShopCustomer = {
+          id: crypto.randomUUID(), sellerId, name: name.trim(), createdAt: Date.now(), createdBy: by,
+          ...(phone?.trim() ? { phone: phone.trim().slice(0, 20) } : {}),
+          ...(landmark?.trim() ? { landmark: landmark.trim().slice(0, 80) } : {}),
+        };
+        set((s) => ({ customers: [...s.customers, customer] }));
+        return { ok: true, id: customer.id };
+      },
+
+      addCashNote: ({ kind, amountGHS, method, reason, customerId }) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        // Taking money out of the till is the owner's; anyone on the till can receive a debt.
+        if (!sellerId || !canShop(by.role, "record") || (kind === "money_out" && by.role !== "owner")) return { ok: false, error: "forbidden" };
+        if (!(amountGHS > 0) || amountGHS > MAX_PRICE_GHS || round2(amountGHS) !== amountGHS) return { ok: false, error: "invalid" };
+        if (kind === "money_out" && !reason?.trim()) return { ok: false, error: "invalid" };
+        if (kind === "debt_payment") {
+          const known = get().customers.some((c) => c.id === customerId && c.sellerId === sellerId);
+          if (!known || amountGHS > customerBalance(customerId!, get().entries, get().cashNotes)) return { ok: false, error: "invalid" };
+        }
+        if (!openDayOf(get().days, sellerId)) {
+          const started = get().startDay();
+          if (!started.ok) return started;
+        }
+        const note: CashNote = {
+          id: crypto.randomUUID(), sellerId, dayId: openDayOf(get().days, sellerId)!.id, kind, amountGHS, method, at: Date.now(), by,
+          ...(reason?.trim() ? { reason: reason.trim().slice(0, 80) } : {}),
+          ...(customerId ? { customerId } : {}),
+        };
+        set((s) => ({ cashNotes: [...s.cashNotes, note] }));
+        return { ok: true };
+      },
+
+      // A mistake can be struck out while its day is open. The record stays.
+      voidCashNote: (id) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        const note = get().cashNotes.find((n) => n.id === id && n.sellerId === sellerId && !n.voided);
+        if (!note) return { ok: false, error: "not_found" };
+        if (by.role !== "owner" || openDayOf(get().days, note.sellerId)?.id !== note.dayId) return { ok: false, error: "forbidden" };
+        set((s) => ({ cashNotes: s.cashNotes.map((n) => (n.id === id ? { ...n, voided: { at: Date.now(), by } } : n)) }));
+        return { ok: true };
       },
 
       addQuickItem: ({ name, priceGHS, stockCount }) => {

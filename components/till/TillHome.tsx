@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { IconBook, IconCalendar, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { IconBook, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -14,9 +14,11 @@ import { TillTabs, useTillShop } from "./shared";
 const cards = [
   { href: "/sales/receipts", label: "Receipts", icon: IconReceipt },
   { href: "/sales/items", label: "My items", icon: IconList },
+  { href: "/sales/customers", label: "Customers & owing", icon: IconUsers },
+  { href: "/sales/money-out", label: "Money out", icon: IconCash },
   { href: "/sales/close", label: "Close day", icon: IconLock },
   { href: "/sales/days", label: "Past days", icon: IconCalendar },
-  { href: "/sales/team", label: "Attendants", icon: IconUsers },
+  { href: "/sales/team", label: "Attendants", icon: IconUserCog },
   { href: "/back-office", label: "More", icon: IconBook },
 ];
 
@@ -41,7 +43,7 @@ export function TillHome() {
       <div className="bg-gl-bg-muted rounded-lg px-3 py-2.5 mb-3">
         <div className="text-xs text-gl-text-secondary">Today</div>
         <div className="text-[18px] font-semibold text-gl-text">GHS {formatMoney(today.total)}</div>
-        <div className="text-xs text-gl-text-secondary">Cash {formatMoney(today.cash)} · MoMo {formatMoney(today.momo)}</div>
+        <div className="text-xs text-gl-text-secondary">Cash {formatMoney(today.cash)} · MoMo {formatMoney(today.momo)} · Owing {formatMoney(today.owing)}</div>
       </div>
       {open && isStaleDay(open, now) && (
         <Link href="/sales/close" className="block text-xs font-semibold bg-gl-amber-soft-bg text-gl-amber-soft-text rounded-lg px-3 py-2 mb-3">

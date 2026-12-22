@@ -26,6 +26,9 @@ export default function SellPage() {
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [owing, setOwing] = useState(false);
+  const [debtor, setDebtor] = useState("");
+  const { customers, addCustomer } = useSalesBookStore();
 
   if (isChecking || !hasHydrated) return null;
 
@@ -45,18 +48,19 @@ export default function SellPage() {
     setOrder((o) => ({ ...o, [id]: Math.max(0, (o[id] ?? 0) + by) }));
   };
 
-  const pay = (payment: "cash" | "momo") => {
+  const pay = (payment: "cash" | "momo" | "owing", customerId?: string) => {
     // The first sale opens the day, with the cash counted at the last close.
     if (!openDayOf(useSalesBookStore.getState().days, sellerId)) {
       const started = startDay();
       if (!started.ok) return setError(salesErrorText[started.error]);
     }
     const lines = items.filter((q) => order[q.id]).map((q) => ({ itemKey: `q:${q.id}`, quantity: order[q.id] }));
-    const result = recordSale({ lines, payment, source: "in_person" });
+    const result = recordSale({ lines, payment, source: "in_person", customerId });
     if (!result.ok) return setError(salesErrorText[result.error]);
     setOrder({});
     setGiven(null);
     setSavedId(result.id);
+    setOwing(false);
   };
 
   const add = () => {
@@ -113,6 +117,26 @@ export default function SellPage() {
             <button onClick={() => pay("cash")} className="bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold">Cash</button>
             <button onClick={() => pay("momo")} className="border border-gl-brand text-gl-brand rounded-lg py-3 text-[13px] font-semibold">MoMo</button>
           </div>
+          <button onClick={() => setOwing(!owing)} className="w-full text-xs font-semibold text-gl-text-secondary py-2.5">Owing (pays later)</button>
+          {owing && (
+            <div className="flex flex-wrap gap-1.5">
+              {customers.filter((c) => c.sellerId === sellerId).map((c) => (
+                <button key={c.id} onClick={() => pay("owing", c.id)} className="border border-gl-border-strong rounded-lg px-3 py-2 text-xs font-semibold text-gl-text">{c.name}</button>
+              ))}
+              <input value={debtor} onChange={(e) => setDebtor(e.target.value)} placeholder="New name" aria-label="New customer name" className={`flex-1 ${field}`} />
+              <button
+                onClick={() => {
+                  const added = addCustomer({ name: debtor });
+                  if (!added.ok) return setError(salesErrorText[added.error]);
+                  setDebtor("");
+                  pay("owing", added.id);
+                }}
+                className="bg-gl-brand text-white rounded-lg px-3 text-xs font-semibold"
+              >
+                Save as owing
+              </button>
+            </div>
+          )}
         </div>
       )}
       {error && <p role="alert" className="text-xs text-gl-red my-2">{error}</p>}

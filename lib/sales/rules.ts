@@ -8,6 +8,7 @@ import type {
   SaleEntry,
   SaleLine,
   SalePayment,
+  CashNote,
   SaleSource,
   SalesDay,
   ShopRole,
@@ -17,7 +18,7 @@ import type {
 
 export const round2 = roundMoney;
 
-export const paymentLabels: Record<SalePayment, string> = { cash: "Cash", momo: "MoMo", other: "Other" };
+export const paymentLabels: Record<SalePayment, string> = { cash: "Cash", momo: "MoMo", other: "Other", owing: "Owing" };
 export const sourceLabels: Record<SaleSource, string> = {
   in_person: "In person",
   whatsapp: "WhatsApp",
@@ -188,6 +189,7 @@ export function buildDaySummary(input: {
   entries: SaleEntry[]; // every entry; this picks the day's own
   orders: Order[];
   cashEntries: CashEntry[];
+  cashNotes?: CashNote[];
   now: number; // the end of the window: now for an open day, the close time for a closed one
   from?: number; // the start of the window for app orders and handovers (see windowStart); defaults to the day's own opening
 }): DaySummary {
@@ -197,7 +199,7 @@ export function buildDaySummary(input: {
 
   const sales = entries.filter(isTodaysSale);
   const bySource: Record<SaleSource, number> = { in_person: 0, whatsapp: 0, instagram: 0, tiktok: 0, other: 0 };
-  const byPayment: Record<SalePayment, number> = { cash: 0, momo: 0, other: 0 };
+  const byPayment: Record<SalePayment, number> = { cash: 0, momo: 0, other: 0, owing: 0 };
   let discounts = 0;
   const items = new Map<string, ItemTotal>();
   const addItem = (key: string, name: string, quantity: number, revenue: number) => {
@@ -230,6 +232,9 @@ export function buildDaySummary(input: {
   );
 
   const cashSalesGHS = byPayment.cash;
+  const notes = (input.cashNotes ?? []).filter((n) => n.sellerId === day.sellerId && n.dayId === day.id && !n.voided && n.method === "cash");
+  const moneyOutGHS = round2(notes.filter((n) => n.kind === "money_out").reduce((s, n) => s + n.amountGHS, 0));
+  const debtCashGHS = round2(notes.filter((n) => n.kind === "debt_payment").reduce((s, n) => s + n.amountGHS, 0));
   // Cash really paid today for a sale that replaces an earlier one (7-B21).
   const replacementCashGHS = round2(fixes.filter((e) => e.cashTakenToday && e.payment === "cash").reduce((s, e) => s + e.totalGHS, 0));
   const codHandoverGHS = round2(
@@ -261,7 +266,9 @@ export function buildDaySummary(input: {
     cashSalesGHS,
     cashHandedBackGHS,
     replacementCashGHS,
-    expectedCashGHS: round2(day.openingFloatGHS + cashSalesGHS + replacementCashGHS - cashHandedBackGHS),
+    moneyOutGHS,
+    debtCashGHS,
+    expectedCashGHS: round2(day.openingFloatGHS + cashSalesGHS + replacementCashGHS + debtCashGHS - moneyOutGHS - cashHandedBackGHS),
     codHandoverGHS,
   };
 }
@@ -281,3 +288,10 @@ export function correctionsToDay(day: SalesDay, entries: SaleEntry[]): { entries
 export const actorLabel = (a: { role: ShopRole; name: string }) => (a.role === "owner" ? `${a.name} (owner)` : a.name);
 
 export const ghs = (n: number) => `GHS ${n.toLocaleString("en-GH", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+
+// What a customer still owes: their "owing" sales that stand, less what they have paid (7-B25).
+export function customerBalance(customerId: string, entries: SaleEntry[], notes: CashNote[]): number {
+  const owed = entries.filter((e) => e.customerId === customerId && e.kind === "sale" && e.payment === "owing" && !e.voided && !isCorrected(e, entries));
+  const paid = notes.filter((n) => n.customerId === customerId && n.kind === "debt_payment" && !n.voided);
+  return roundMoney(owed.reduce((s, e) => s + e.totalGHS, 0) - paid.reduce((s, n) => s + n.amountGHS, 0));
+}

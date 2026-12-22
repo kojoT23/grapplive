@@ -4,7 +4,7 @@
 // is voided (same day) or corrected with a new entry (after the day is closed),
 // and each says who, when and why.
 
-export type SalePayment = "cash" | "momo" | "other";
+export type SalePayment = "cash" | "momo" | "other" | "owing";
 export type SaleSource = "in_person" | "whatsapp" | "instagram" | "tiktok" | "other";
 
 // Who recorded or changed something. The owner is the signed-in seller; an
@@ -56,6 +56,7 @@ export type SaleEntry = {
   // the earlier day, so it stays out of today's sales and till).
   replacesEntryId?: string;
   cashTakenToday?: boolean; // on a replacement: the customer paid cash for it today
+  customerId?: string; // who owes, on an "owing" sale
 };
 
 export type ItemTotal = { key: string; name: string; quantity: number; revenueGHS: number };
@@ -80,6 +81,8 @@ export type DaySummary = {
   cashHandedBackGHS: number;
   replacementCashGHS?: number; // missing on days closed before 7-B21
   expectedCashGHS: number; // float + cash sales + replacement cash - cash handed back
+  moneyOutGHS?: number; // cash taken from the till (7-B25)
+  debtCashGHS?: number; // old debts paid in cash today (7-B25)
   codHandoverGHS: number; // cash-on-delivery money the rider handed over today; shown on its own, not in the till
 };
 
@@ -117,4 +120,22 @@ export type QuickItem = {
   createdAt: number;
   createdBy: ShopActor;
   archived?: { at: number; by: ShopActor };
+};
+
+// A shop's regular. Never shown to buyers or other sellers.
+export type ShopCustomer = { id: string; sellerId: string; name: string; phone?: string; landmark?: string; createdAt: number; createdBy: ShopActor };
+
+// Money that moved without a sale: cash taken from the till, or a debt paid. Never deleted.
+export type CashNote = {
+  id: string;
+  sellerId: string;
+  dayId: string;
+  kind: "money_out" | "debt_payment";
+  amountGHS: number;
+  method: "cash" | "momo";
+  reason?: string;
+  customerId?: string;
+  at: number;
+  by: ShopActor;
+  voided?: { at: number; by: ShopActor };
 };

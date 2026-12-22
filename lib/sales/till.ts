@@ -17,7 +17,7 @@ export function receiptLines(shop: string, e: SaleEntry): string[] {
     new Date(e.soldAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
     ...e.lines.map((l) => `${l.quantity} x ${l.name}   ${formatMoney(l.quantity * l.unitPriceGHS)}`),
     `Total   GHS ${formatMoney(e.totalGHS)}`,
-    `Paid: ${e.payment === "momo" ? "MoMo" : e.payment === "cash" ? "Cash" : "Other"}`,
+    `Paid: ${e.payment === "momo" ? "MoMo" : e.payment === "cash" ? "Cash" : e.payment === "owing" ? "Not yet (owing)" : "Other"}`,
   ];
 }
 
@@ -26,5 +26,5 @@ export function takingsOn(entries: SaleEntry[], sellerId: string, now: number) {
     (e) => e.sellerId === sellerId && e.kind === "sale" && !e.voided && !e.replacesEntryId && new Date(e.soldAt).toDateString() === new Date(now).toDateString()
   );
   const sum = (p: SaleEntry["payment"]) => today.filter((e) => e.payment === p).reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100;
-  return { cash: sum("cash"), momo: sum("momo"), total: today.reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100 };
+  return { cash: sum("cash"), momo: sum("momo"), owing: sum("owing"), total: today.reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100 };
 }
