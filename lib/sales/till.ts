@@ -16,6 +16,7 @@ export function receiptLines(shop: string, e: SaleEntry): string[] {
     shop,
     new Date(e.soldAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
     ...e.lines.map((l) => `${l.quantity} x ${l.name}   ${formatMoney(l.quantity * l.unitPriceGHS)}`),
+    ...(e.deliveryGHS ? [`Delivery   ${formatMoney(e.deliveryGHS)}`] : []),
     `Total   GHS ${formatMoney(e.totalGHS)}`,
     `Paid: ${e.payment === "momo" ? "MoMo" : e.payment === "cash" ? "Cash" : e.payment === "owing" ? "Not yet (owing)" : "Other"}`,
   ];

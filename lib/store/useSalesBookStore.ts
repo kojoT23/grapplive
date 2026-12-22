@@ -28,7 +28,7 @@ import {
   SOURCES,
   windowStart,
 } from "@/lib/sales/rules";
-import type { CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
+import type { NearbyOrder, CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
 
 // The sales book (ROADMAP.md §16 phase 6a). Every action checks WHO is acting (a
 // seller session, and the operator at the shop's phone: owner or attendant) and
@@ -62,6 +62,7 @@ export type NewSaleInput = {
   replacesEntryId?: string;
   cashTakenToday?: boolean; // only counts on a cash replacement
   customerId?: string; // required when the payment is "owing"
+  deliveryGHS?: number;
 };
 
 type SalesState = {
@@ -84,6 +85,10 @@ type SalesState = {
   addCustomer: (input: { name: string; phone?: string; landmark?: string }) => SalesOutcome<{ id: string }>;
   addCashNote: (input: { kind: CashNote["kind"]; amountGHS: number; method: "cash" | "momo"; reason?: string; customerId?: string }) => SalesOutcome;
   voidCashNote: (id: string) => SalesOutcome;
+  nearbyOrders: NearbyOrder[];
+  sendNearby: (input: { customerId: string; lines: { itemKey: string; quantity: number }[]; chargeGHS: number }) => SalesOutcome;
+  deliverNearby: (id: string, payment: "cash" | "momo" | "owing") => SalesOutcome;
+  cancelNearby: (id: string) => SalesOutcome;
   updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
 
@@ -148,6 +153,8 @@ export const useSalesBookStore = create<SalesState>()(
       recordSale: (input) => {
         const sellerId = session();
         if (!sellerId) return { ok: false, error: "forbidden" };
+        const delivery = input.deliveryGHS ?? 0;
+        if (!(delivery >= 0 && delivery <= MAX_PRICE_GHS && round2(delivery) === delivery)) return { ok: false, error: "invalid" };
         if (input.payment === "owing" && !get().customers.some((c) => c.id === input.customerId && c.sellerId === sellerId)) {
           return { ok: false, error: "invalid" };
         }
@@ -213,7 +220,8 @@ export const useSalesBookStore = create<SalesState>()(
           lines,
           payment: input.payment,
           source: input.source,
-          totalGHS: linesTotal(lines),
+          totalGHS: round2(linesTotal(lines) + delivery),
+          ...(delivery ? { deliveryGHS: delivery } : {}),
           soldAt,
           enteredAt: now,
           by,
@@ -380,6 +388,49 @@ export const useSalesBookStore = create<SalesState>()(
         if (!note) return { ok: false, error: "not_found" };
         if (by.role !== "owner" || openDayOf(get().days, note.sellerId)?.id !== note.dayId) return { ok: false, error: "forbidden" };
         set((s) => ({ cashNotes: s.cashNotes.map((n) => (n.id === id ? { ...n, voided: { at: Date.now(), by } } : n)) }));
+        return { ok: true };
+      },
+
+      nearbyOrders: [],
+
+      sendNearby: ({ customerId, lines, chargeGHS }) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        if (!sellerId || !canShop(by.role, "record")) return { ok: false, error: "forbidden" };
+        const known = get().customers.some((c) => c.id === customerId && c.sellerId === sellerId);
+        if (!known || lines.length === 0 || !(chargeGHS >= 0 && chargeGHS <= MAX_PRICE_GHS && round2(chargeGHS) === chargeGHS)) {
+          return { ok: false, error: "invalid" };
+        }
+        const priced: NearbyOrder["lines"] = [];
+        for (const l of lines) {
+          const q = get().quickItems.find((x) => `q:${x.id}` === l.itemKey && x.sellerId === sellerId && !x.archived);
+          if (!q) return { ok: false, error: "not_found" };
+          if (lineProblem({ quantity: l.quantity, unitPriceGHS: q.priceGHS })) return { ok: false, error: "invalid" };
+          priced.push({ itemKey: l.itemKey, name: q.name, quantity: l.quantity, unitPriceGHS: q.priceGHS });
+        }
+        const order: NearbyOrder = { id: crypto.randomUUID(), sellerId, customerId, lines: priced, chargeGHS, by, at: Date.now(), status: "out" };
+        set((s) => ({ nearbyOrders: [...s.nearbyOrders, order] }));
+        return { ok: true };
+      },
+
+      // Delivery is when it becomes a sale: the price agreed when it was sent, stock and money now.
+      deliverNearby: (id, payment) => {
+        const order = get().nearbyOrders.find((n) => n.id === id && n.sellerId === session() && n.status === "out");
+        if (!order) return { ok: false, error: "not_found" };
+        if (!openDayOf(get().days, order.sellerId)) {
+          const started = get().startDay();
+          if (!started.ok) return started;
+        }
+        const sale = get().recordSale({ lines: order.lines, payment, source: "in_person", customerId: order.customerId, deliveryGHS: order.chargeGHS });
+        if (!sale.ok) return sale;
+        set((s) => ({ nearbyOrders: s.nearbyOrders.map((n) => (n.id === id ? { ...n, status: "delivered", saleId: sale.id } : n)) }));
+        return { ok: true };
+      },
+
+      cancelNearby: (id) => {
+        const order = get().nearbyOrders.find((n) => n.id === id && n.sellerId === session() && n.status === "out");
+        if (!order) return { ok: false, error: "not_found" };
+        set((s) => ({ nearbyOrders: s.nearbyOrders.map((n) => (n.id === id ? { ...n, status: "cancelled" } : n)) }));
         return { ok: true };
       },
 

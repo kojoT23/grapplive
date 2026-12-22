@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { salesErrorText } from "@/components/sales/errors";
@@ -18,6 +19,7 @@ const field = "min-w-0 border border-gl-border-strong rounded-lg px-3 py-2 text-
 export default function SellPage() {
   const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
   const { shopName } = useTillShop();
+  const router = useRouter();
   const { sellerId } = useShopOperator();
   const { quickItems, entries, hasHydrated, startDay, recordSale, addQuickItem } = useSalesBookStore();
   const [order, setOrder] = useState<Record<string, number>>({});
@@ -28,6 +30,9 @@ export default function SellPage() {
   const [price, setPrice] = useState("");
   const [owing, setOwing] = useState(false);
   const [debtor, setDebtor] = useState("");
+  const [sending, setSending] = useState(false);
+  const [charge, setCharge] = useState("");
+  const sendNearby = useSalesBookStore((s) => s.sendNearby);
   const { customers, addCustomer } = useSalesBookStore();
 
   if (isChecking || !hasHydrated) return null;
@@ -61,6 +66,16 @@ export default function SellPage() {
     setGiven(null);
     setSavedId(result.id);
     setOwing(false);
+  };
+
+  const send = (customerId: string) => {
+    const lines = items.filter((q) => order[q.id]).map((q) => ({ itemKey: `q:${q.id}`, quantity: order[q.id] }));
+    const result = sendNearby({ customerId, lines, chargeGHS: Number(charge || 0) });
+    if (!result.ok) return setError(salesErrorText[result.error]);
+    setOrder({});
+    setSending(false);
+    setCharge("");
+    router.push("/sales/nearby");
   };
 
   const add = () => {
@@ -134,6 +149,27 @@ export default function SellPage() {
                 className="bg-gl-brand text-white rounded-lg px-3 text-xs font-semibold"
               >
                 Save as owing
+              </button>
+            </div>
+          )}
+          <button onClick={() => setSending(!sending)} className="w-full border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text">Send nearby (pay on arrival)</button>
+          {sending && (
+            <div className="flex flex-wrap gap-1.5 mt-1.5">
+              <input value={charge} onChange={(e) => setCharge(e.target.value)} inputMode="decimal" placeholder="Delivery charge (empty = free)" aria-label="Delivery charge" className={`w-full ${field}`} />
+              {customers.filter((c) => c.sellerId === sellerId).map((c) => (
+                <button key={c.id} onClick={() => send(c.id)} className="border border-gl-border-strong rounded-lg px-3 py-2 text-xs font-semibold text-gl-text">{c.name}</button>
+              ))}
+              <input value={debtor} onChange={(e) => setDebtor(e.target.value)} placeholder="New name" aria-label="New nearby customer" className={`flex-1 ${field}`} />
+              <button
+                onClick={() => {
+                  const added = addCustomer({ name: debtor });
+                  if (!added.ok) return setError(salesErrorText[added.error]);
+                  setDebtor("");
+                  send(added.id);
+                }}
+                className="bg-gl-brand text-white rounded-lg px-3 text-xs font-semibold"
+              >
+                Save and send
               </button>
             </div>
           )}

@@ -57,6 +57,7 @@ export type SaleEntry = {
   replacesEntryId?: string;
   cashTakenToday?: boolean; // on a replacement: the customer paid cash for it today
   customerId?: string; // who owes, on an "owing" sale
+  deliveryGHS?: number; // the shop's own charge for sending nearby, part of the total
 };
 
 export type ItemTotal = { key: string; name: string; quantity: number; revenueGHS: number };
@@ -138,4 +139,18 @@ export type CashNote = {
   at: number;
   by: ShopActor;
   voided?: { at: number; by: ShopActor };
+};
+
+// An order the shop sends to someone close by, on foot or by bicycle (7-B26). It becomes a sale
+// only when it is delivered. Cancelled ones are kept.
+export type NearbyOrder = {
+  id: string;
+  sellerId: string;
+  customerId: string;
+  lines: { itemKey: string; name: string; quantity: number; unitPriceGHS: number }[];
+  chargeGHS: number;
+  by: ShopActor;
+  at: number;
+  status: "out" | "delivered" | "cancelled";
+  saleId?: string;
 };
