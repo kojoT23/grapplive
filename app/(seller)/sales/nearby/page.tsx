@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { salesErrorText } from "@/components/sales/errors";
+import { NewRequest, PlayNote } from "@/components/till/voice";
 import { TillTabs, useTillShop } from "@/components/till/shared";
 import { formatMoney, roundMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -20,11 +21,12 @@ export default function NearbyPage() {
 
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
-      <h1 className="text-[14px] font-semibold text-gl-text mb-2">Nearby orders</h1>
+      <h1 className="text-[14px] font-semibold text-gl-text mb-2">To deliver</h1>
+      <NewRequest />
       {error && <p role="alert" className="text-xs text-gl-red mb-2">{error}</p>}
       {out.length === 0 && (
         <p className="text-xs text-gl-text-secondary">
-          Nothing on the way. <Link href="/sales/sell" className="font-semibold text-gl-brand">Start an order</Link> and tap Send nearby.
+          Nothing on the way. <Link href="/sales/sell" className="font-semibold text-gl-brand">Start an order</Link> and tap Send to deliver.
         </p>
       )}
       <ul className="space-y-2">
@@ -41,6 +43,8 @@ export default function NearbyPage() {
               </div>
               <div className="text-xs text-gl-text-secondary">{[c?.phone, c?.landmark].filter(Boolean).join(" · ")}</div>
               <div className="text-xs text-gl-text my-1">{list}</div>
+              {n.message && <p className="text-xs text-gl-text-secondary whitespace-pre-wrap mb-1">Asked: {n.message}</p>}
+              {n.audioId && <PlayNote id={n.audioId} />}
               <div className="grid grid-cols-3 gap-1.5">
                 {(["cash", "momo", "owing"] as const).map((p) => (
                   <button

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { MAX_PRICE_GHS, stockProblem } from "@/lib/validation/limits";
+import { deleteVoice } from "@/lib/utils/voiceStore";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { getCurrentSellerIdSync } from "@/lib/store/useSellerIdentityStore";
@@ -28,7 +29,7 @@ import {
   SOURCES,
   windowStart,
 } from "@/lib/sales/rules";
-import type { NearbyOrder, CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
+import type { OrderRequest, NearbyOrder, CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
 
 // The sales book (ROADMAP.md §16 phase 6a). Every action checks WHO is acting (a
 // seller session, and the operator at the shop's phone: owner or attendant) and
@@ -86,9 +87,14 @@ type SalesState = {
   addCashNote: (input: { kind: CashNote["kind"]; amountGHS: number; method: "cash" | "momo"; reason?: string; customerId?: string }) => SalesOutcome;
   voidCashNote: (id: string) => SalesOutcome;
   nearbyOrders: NearbyOrder[];
-  sendNearby: (input: { customerId: string; lines: { itemKey: string; quantity: number }[]; chargeGHS: number }) => SalesOutcome;
+  sendNearby: (input: { customerId: string; lines: { itemKey: string; quantity: number }[]; chargeGHS: number; requestId?: string }) => SalesOutcome;
   deliverNearby: (id: string, payment: "cash" | "momo" | "owing") => SalesOutcome;
   cancelNearby: (id: string) => SalesOutcome;
+  requests: OrderRequest[];
+  activeRequestId?: string;
+  addRequest: (input: { id?: string; text?: string; hasAudio?: boolean }) => SalesOutcome<{ id: string }>;
+  pickRequest: (id: string | undefined) => void;
+  closeRequest: (id: string) => void;
   updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
 
@@ -392,8 +398,29 @@ export const useSalesBookStore = create<SalesState>()(
       },
 
       nearbyOrders: [],
+      requests: [],
 
-      sendNearby: ({ customerId, lines, chargeGHS }) => {
+      addRequest: ({ id, text, hasAudio }) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const clean = text?.trim().slice(0, 500);
+        if (!clean && !hasAudio) return { ok: false, error: "invalid" };
+        const request: OrderRequest = { id: id ?? crypto.randomUUID(), sellerId, hasAudio: !!hasAudio, at: Date.now(), ...(clean ? { text: clean } : {}) };
+        set((s) => ({ requests: [...s.requests, request] }));
+        return { ok: true, id: request.id };
+      },
+
+      pickRequest: (id) => set({ activeRequestId: id }),
+
+      // A request that won't become an order is closed, not deleted. Its audio goes.
+      closeRequest: (id) => {
+        const request = get().requests.find((r) => r.id === id && r.sellerId === session());
+        if (!request) return;
+        if (request.hasAudio) void deleteVoice(request.id);
+        set((s) => ({ requests: s.requests.map((r) => (r.id === id ? { ...r, closed: true } : r)), activeRequestId: s.activeRequestId === id ? undefined : s.activeRequestId }));
+      },
+
+      sendNearby: ({ customerId, lines, chargeGHS, requestId }) => {
         const sellerId = session();
         const by = currentOperatorActorSync();
         if (!sellerId || !canShop(by.role, "record")) return { ok: false, error: "forbidden" };
@@ -409,7 +436,14 @@ export const useSalesBookStore = create<SalesState>()(
           priced.push({ itemKey: l.itemKey, name: q.name, quantity: l.quantity, unitPriceGHS: q.priceGHS });
         }
         const order: NearbyOrder = { id: crypto.randomUUID(), sellerId, customerId, lines: priced, chargeGHS, by, at: Date.now(), status: "out" };
-        set((s) => ({ nearbyOrders: [...s.nearbyOrders, order] }));
+        const asked = get().requests.find((r) => r.id === requestId && r.sellerId === sellerId);
+        if (asked?.text) order.message = asked.text;
+        if (asked?.hasAudio) order.audioId = asked.id;
+        set((s) => ({
+          nearbyOrders: [...s.nearbyOrders, order],
+          requests: s.requests.map((r) => (r.id === asked?.id ? { ...r, closed: true } : r)),
+          activeRequestId: asked ? undefined : s.activeRequestId,
+        }));
         return { ok: true };
       },
 
@@ -423,6 +457,7 @@ export const useSalesBookStore = create<SalesState>()(
         }
         const sale = get().recordSale({ lines: order.lines, payment, source: "in_person", customerId: order.customerId, deliveryGHS: order.chargeGHS });
         if (!sale.ok) return sale;
+        if (order.audioId) void deleteVoice(order.audioId);
         set((s) => ({ nearbyOrders: s.nearbyOrders.map((n) => (n.id === id ? { ...n, status: "delivered", saleId: sale.id } : n)) }));
         return { ok: true };
       },
@@ -430,6 +465,7 @@ export const useSalesBookStore = create<SalesState>()(
       cancelNearby: (id) => {
         const order = get().nearbyOrders.find((n) => n.id === id && n.sellerId === session() && n.status === "out");
         if (!order) return { ok: false, error: "not_found" };
+        if (order.audioId) void deleteVoice(order.audioId);
         set((s) => ({ nearbyOrders: s.nearbyOrders.map((n) => (n.id === id ? { ...n, status: "cancelled" } : n)) }));
         return { ok: true };
       },

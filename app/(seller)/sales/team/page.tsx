@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { OperatorBar } from "@/components/sales/OperatorBar";
+import { useTillShop } from "@/components/till/shared";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useShopTeamStore, type TeamError } from "@/lib/store/useShopTeamStore";
@@ -53,6 +55,7 @@ export default function TeamPage() {
   const resetAttendantPin = useShopTeamStore((s) => s.resetAttendantPin);
   const disableAttendant = useShopTeamStore((s) => s.disableAttendant);
 
+  const { walkIn } = useTillShop();
   const [ownerPin, setOwnerPinText] = useState("");
   const [ownerMsg, setOwnerMsg] = useState("");
   const [name, setName] = useState("");
@@ -100,12 +103,13 @@ export default function TeamPage() {
   return (
     <div className="pb-8">
       <div className="flex items-center gap-2 px-3 md:px-5 pt-3.5 pb-2">
-        <Link href="/sales" aria-label="Back to the sales book" className="active:opacity-60">
+        <Link href={walkIn ? "/dashboard" : "/sales"} aria-label="Back" className="active:opacity-60">
           <IconArrowLeft size={16} className="text-gl-text" />
         </Link>
         <h1 className="text-[14px] font-semibold text-gl-text">Team</h1>
       </div>
 
+      <OperatorBar />
       <div className="px-3 md:px-5 space-y-2.5">
         <p className="text-xs text-gl-text-secondary">
           Attendants use this phone to record sales and close the day. They can&apos;t see payouts, reports or past days, or change products. Each has a PIN, so the sales book

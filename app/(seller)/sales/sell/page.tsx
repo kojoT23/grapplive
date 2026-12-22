@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { salesErrorText } from "@/components/sales/errors";
+import { PlayNote } from "@/components/till/voice";
 import { ReceiptButton, TillTabs, useTillShop } from "@/components/till/shared";
 import { formatMoney, roundMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -20,7 +21,9 @@ export default function SellPage() {
   const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
   const { shopName } = useTillShop();
   const router = useRouter();
-  const { sellerId } = useShopOperator();
+  const { sellerId, isAttendant } = useShopOperator();
+  const request = useSalesBookStore((s) => s.requests.find((r) => r.id === s.activeRequestId && r.sellerId === sellerId));
+  const pickRequest = useSalesBookStore((s) => s.pickRequest);
   const { quickItems, entries, hasHydrated, startDay, recordSale, addQuickItem } = useSalesBookStore();
   const [order, setOrder] = useState<Record<string, number>>({});
   const [given, setGiven] = useState<number | null>(null);
@@ -70,7 +73,7 @@ export default function SellPage() {
 
   const send = (customerId: string) => {
     const lines = items.filter((q) => order[q.id]).map((q) => ({ itemKey: `q:${q.id}`, quantity: order[q.id] }));
-    const result = sendNearby({ customerId, lines, chargeGHS: Number(charge || 0) });
+    const result = sendNearby({ customerId, lines, chargeGHS: Number(charge || 0), requestId: request?.id });
     if (!result.ok) return setError(salesErrorText[result.error]);
     setOrder({});
     setSending(false);
@@ -89,6 +92,15 @@ export default function SellPage() {
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
       <OperatorBar />
+      {request && (
+        <div className="bg-gl-amber-soft-bg rounded-lg px-3 py-2 mb-2 text-xs text-gl-text">
+          {request.text && <p className="whitespace-pre-wrap">{request.text}</p>}
+          <div className="flex justify-between">
+            {request.hasAudio ? <PlayNote id={request.id} /> : <span />}
+            <button onClick={() => pickRequest(undefined)} className="font-semibold text-gl-text-secondary py-1">Put aside</button>
+          </div>
+        </div>
+      )}
       <div className="sticky top-0 bg-white py-2 flex items-baseline justify-between border-b border-gl-border">
         <span className="text-xs text-gl-text-secondary">Order total</span>
         <span className="text-[20px] font-semibold text-gl-text">GHS {formatMoney(total)}</span>
@@ -116,7 +128,7 @@ export default function SellPage() {
           </li>
         ))}
       </ul>
-      {items.length === 0 && (
+      {items.length === 0 && !isAttendant && (
         <Link href="/sales/ready" className="block text-center text-xs font-semibold text-gl-brand py-3">Tick items from the ready list</Link>
       )}
       {total > 0 && (
@@ -152,7 +164,7 @@ export default function SellPage() {
               </button>
             </div>
           )}
-          <button onClick={() => setSending(!sending)} className="w-full border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text">Send nearby (pay on arrival)</button>
+          <button onClick={() => setSending(!sending)} className="w-full border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text">Send to deliver (pay on arrival)</button>
           {sending && (
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               <input value={charge} onChange={(e) => setCharge(e.target.value)} inputMode="decimal" placeholder="Delivery charge (empty = free)" aria-label="Delivery charge" className={`w-full ${field}`} />

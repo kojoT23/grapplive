@@ -152,5 +152,10 @@ export type NearbyOrder = {
   by: ShopActor;
   at: number;
   status: "out" | "delivered" | "cancelled";
+  message?: string; // what the customer asked, as pasted
+  audioId?: string; // the voice note, deleted once the order ends
   saleId?: string;
 };
+
+// A message or voice note waiting to be made into an order (7-B29).
+export type OrderRequest = { id: string; sellerId: string; text?: string; hasAudio: boolean; at: number; closed?: boolean };

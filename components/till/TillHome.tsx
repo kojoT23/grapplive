@@ -18,7 +18,7 @@ const cards = [
   { href: "/sales/items", label: "My items", icon: IconList },
   { href: "/sales/customers", label: "Customers & owing", icon: IconUsers },
   { href: "/sales/money-out", label: "Money out", icon: IconCash },
-  { href: "/sales/nearby", label: "Nearby", icon: IconWalk },
+  { href: "/sales/nearby", label: "To deliver", icon: IconWalk },
   { href: "/sales/close", label: "Close day", icon: IconLock },
   { href: "/sales/days", label: "Past days", icon: IconCalendar },
   { href: "/sales/team", label: "Attendants", icon: IconUserCog },
@@ -63,7 +63,7 @@ export function TillHome() {
       )}
       {onTheWay > 0 && (
         <Link href="/sales/nearby" className="block text-xs font-semibold text-gl-brand mb-3">
-          {onTheWay} nearby {onTheWay === 1 ? "order" : "orders"} on the way
+          {onTheWay} {onTheWay === 1 ? "order" : "orders"} to deliver
         </Link>
       )}
       {low.length > 0 && <p className="text-xs text-gl-text-secondary mb-3">Running low: {low.map((q) => q.name).join(", ")}</p>}
