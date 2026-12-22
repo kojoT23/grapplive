@@ -40,6 +40,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
   );
   const [payment, setPayment] = useState<SalePayment>(replaces?.payment ?? "cash");
   const [source, setSource] = useState<SaleSource>(replaces?.source ?? "in_person");
+  const [cashTaken, setCashTaken] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
@@ -89,7 +90,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
       lines: cart.map((l, i) => ({ itemKey: l.itemKey, quantity: l.quantity, unitPriceGHS: prices[i] })),
       payment,
       source,
-      ...(replaces ? { replacesEntryId: replaces.id } : {}),
+      ...(replaces ? { replacesEntryId: replaces.id, cashTakenToday: cashTaken } : {}),
     });
     if (!result.ok) {
       setError(salesErrorText[result.error]);
@@ -283,6 +284,12 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
               <p className="text-xs text-gl-red mb-1.5" role="alert">
                 {error}
               </p>
+            )}
+            {replaces && payment === "cash" && (
+              <label className="flex items-start gap-2 text-xs text-gl-text mb-1.5">
+                <input type="checkbox" checked={cashTaken} onChange={(e) => setCashTaken(e.target.checked)} className="mt-0.5" />
+                <span>The customer paid this cash into the till today</span>
+              </label>
             )}
             <button onClick={save} className="w-full bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold active:opacity-80">
               {replaces ? "Save the right sale" : "Save sale"} · {ghs(total)}

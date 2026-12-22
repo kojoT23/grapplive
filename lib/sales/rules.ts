@@ -1,4 +1,5 @@
 import { roundMoney } from "@/lib/money";
+import { MAX_PRICE_GHS, MAX_STOCK } from "@/lib/validation/limits";
 import { groupTotal, type OrderGroup, type Order } from "@/lib/mock-data/orders";
 import type { CashEntry } from "@/lib/mock-data/cash";
 import type {
@@ -65,9 +66,14 @@ export function canShop(role: ShopRole, action: ShopAction): boolean {
 
 // ---- sale entry checks ----
 
+// A till can hold more than one item's price limit, so counted cash has its own ceiling (7-B21).
+export const MAX_COUNTED_GHS = 10 * MAX_PRICE_GHS;
+
 export function lineProblem(line: Pick<SaleLine, "quantity" | "unitPriceGHS">): string | null {
   if (!Number.isInteger(line.quantity) || line.quantity < 1) return "Quantity must be a whole number of at least 1.";
+  if (line.quantity > MAX_STOCK) return `Quantity can't be more than ${MAX_STOCK.toLocaleString("en-GH")}.`;
   if (!Number.isFinite(line.unitPriceGHS) || line.unitPriceGHS < 0) return "Price can't be negative.";
+  if (line.unitPriceGHS > MAX_PRICE_GHS) return `Price can't be more than GHS ${MAX_PRICE_GHS.toLocaleString("en-GH")}.`;
   if (round2(line.unitPriceGHS) !== line.unitPriceGHS) return "Price can have at most 2 decimal places.";
   return null;
 }
@@ -77,6 +83,7 @@ export const linesTotal = (lines: Pick<SaleLine, "quantity" | "unitPriceGHS">[])
 
 export function countedProblem(counted: number): string | null {
   if (!Number.isFinite(counted) || counted < 0) return "Enter the cash you counted (0 or more).";
+  if (counted > MAX_COUNTED_GHS) return `Cash can't be more than GHS ${MAX_COUNTED_GHS.toLocaleString("en-GH")}.`;
   if (round2(counted) !== counted) return "Cash can have at most 2 decimal places.";
   return null;
 }
@@ -146,6 +153,9 @@ export const openingDifference = (openingFloatGHS: number, lastCounted: number |
 
 export const isCorrected = (entry: SaleEntry, entries: SaleEntry[]) =>
   entries.some((e) => e.kind === "correction" && e.correctsEntryId === entry.id);
+
+// A corrected sale takes one replacement; voiding that replacement allows another (7-B21).
+export const isReplaced = (entry: SaleEntry, entries: SaleEntry[]) => entries.some((e) => e.replacesEntryId === entry.id && !e.voided);
 
 // A sale from a closed day can be corrected once, by the owner, and only while it
 // hasn't been voided. (A same-day mistake is voided instead.)
@@ -220,6 +230,8 @@ export function buildDaySummary(input: {
   );
 
   const cashSalesGHS = byPayment.cash;
+  // Cash really paid today for a sale that replaces an earlier one (7-B21).
+  const replacementCashGHS = round2(fixes.filter((e) => e.cashTakenToday && e.payment === "cash").reduce((s, e) => s + e.totalGHS, 0));
   const codHandoverGHS = round2(
     cashEntries
       .filter((c) => c.sellerId === day.sellerId && c.status === "settled" && c.settledAt !== undefined && c.settledAt >= from && c.settledAt <= now)
@@ -248,7 +260,8 @@ export function buildDaySummary(input: {
       : {}),
     cashSalesGHS,
     cashHandedBackGHS,
-    expectedCashGHS: round2(day.openingFloatGHS + cashSalesGHS - cashHandedBackGHS),
+    replacementCashGHS,
+    expectedCashGHS: round2(day.openingFloatGHS + cashSalesGHS + replacementCashGHS - cashHandedBackGHS),
     codHandoverGHS,
   };
 }

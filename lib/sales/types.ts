@@ -55,6 +55,7 @@ export type SaleEntry = {
   // A sale entered to put right an earlier one (its money was already counted on
   // the earlier day, so it stays out of today's sales and till).
   replacesEntryId?: string;
+  cashTakenToday?: boolean; // on a replacement: the customer paid cash for it today
 };
 
 export type ItemTotal = { key: string; name: string; quantity: number; revenueGHS: number };
@@ -77,7 +78,8 @@ export type DaySummary = {
   openingDifferenceGHS?: number; // opening cash minus what the last close counted; missing when there was no last close
   cashSalesGHS: number;
   cashHandedBackGHS: number;
-  expectedCashGHS: number; // float + cash sales - cash handed back
+  replacementCashGHS?: number; // missing on days closed before 7-B21
+  expectedCashGHS: number; // float + cash sales + replacement cash - cash handed back
   codHandoverGHS: number; // cash-on-delivery money the rider handed over today; shown on its own, not in the till
 };
 

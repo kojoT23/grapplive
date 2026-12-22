@@ -7,7 +7,7 @@ import { SaleComposer } from "@/components/sales/SaleComposer";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
-import { isCorrected, openDayOf } from "@/lib/sales/rules";
+import { isCorrected, isReplaced, openDayOf } from "@/lib/sales/rules";
 
 // After the owner corrects a sale from a closed day, this records what the sale
 // really was. The sale carries a link to the one it replaces.
@@ -29,7 +29,7 @@ export default function ReplaceSalePage() {
   }
 
   const original = entries.find((e) => e.id === id && e.sellerId === sellerId && e.kind === "sale");
-  const ready = original && isCorrected(original, entries);
+  const ready = original && isCorrected(original, entries) && !isReplaced(original, entries);
   const hasOpenDay = !!openDayOf(days, sellerId);
 
   return (
@@ -41,7 +41,7 @@ export default function ReplaceSalePage() {
         <h1 className="text-[14px] font-semibold text-gl-text">Record the right sale</h1>
       </div>
       {!ready ? (
-        <p className="px-3 md:px-5 text-xs text-gl-text-secondary">That sale can&apos;t be found, or it hasn&apos;t been corrected yet.</p>
+        <p className="px-3 md:px-5 text-xs text-gl-text-secondary">That sale can&apos;t be found, hasn&apos;t been corrected yet, or already has its replacement.</p>
       ) : !hasOpenDay ? (
         <p className="px-3 md:px-5 text-xs text-gl-text-secondary">
           Start today&apos;s sales first.{" "}

@@ -45,6 +45,7 @@ export function DaySummaryView({ summary }: { summary: DaySummary }) {
           </p>
         )}
         <Row label="Cash sales" value={ghs(summary.cashSalesGHS)} />
+        {(summary.replacementCashGHS ?? 0) > 0 && <Row label="Cash taken for replaced sales" value={ghs(summary.replacementCashGHS ?? 0)} />}
         {summary.cashHandedBackGHS > 0 && <Row label="Cash handed back (corrections)" value={`-${ghs(summary.cashHandedBackGHS)}`} />}
         <Row label="Cash you should have" value={ghs(summary.expectedCashGHS)} strong />
         {payments.length > 0 && (

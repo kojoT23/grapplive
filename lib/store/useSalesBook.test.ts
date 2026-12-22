@@ -473,3 +473,38 @@ describe("opening cash against the last close (phase 7o)", () => {
     expect(book().days[1].openingFloatGHS).toBe(book().days[1].lastCountedGHS);
   });
 });
+
+describe("replacements and limits (7-B21)", () => {
+  const sell = (quantity: number, extra: object = {}) =>
+    book().recordSale({ lines: [{ itemKey: P1, quantity }], payment: "cash", source: "in_person", ...extra });
+  const closedSale = () => {
+    openDay(0);
+    const r = sell(1);
+    if (!r.ok) throw new Error(r.error);
+    book().closeDay({ countedGHS: 89 });
+    openDay(89);
+    return r.id;
+  };
+
+  it("takes one replacement, only after the correction", () => {
+    const id = closedSale();
+    expect(sell(1, { replacesEntryId: id }).ok).toBe(false);
+    book().correctEntry(id, "wrong amount");
+    expect(sell(1, { replacesEntryId: id }).ok).toBe(true);
+    expect(sell(1, { replacesEntryId: id })).toEqual({ ok: false, error: "not_correctable" });
+  });
+
+  it("counts cash handed back and cash paid for the replacement", () => {
+    const id = closedSale();
+    book().correctEntry(id, "refunded", { cashHandedBackToday: true });
+    sell(1, { replacesEntryId: id, cashTakenToday: true });
+    expect(book().closeDay({ countedGHS: 89 })).toEqual({ ok: true, differenceGHS: 0 });
+  });
+
+  it("refuses amounts that can only be typing slips", () => {
+    openDay(0);
+    expect(sell(100_001).ok).toBe(false);
+    expect(book().recordSale({ lines: [{ itemKey: P1, quantity: 1, unitPriceGHS: 1_000_001 }], payment: "cash", source: "in_person" }).ok).toBe(false);
+    expect(book().addQuickItem({ name: "x", priceGHS: 1e15 }).ok).toBe(false);
+  });
+});

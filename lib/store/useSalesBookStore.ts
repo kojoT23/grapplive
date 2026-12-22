@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { MAX_PRICE_GHS, stockProblem } from "@/lib/validation/limits";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { getCurrentSellerIdSync } from "@/lib/store/useSellerIdentityStore";
@@ -14,6 +15,8 @@ import {
   countedProblem,
   defaultOpeningFloat,
   lastCountedGHS,
+  isCorrected,
+  isReplaced,
   itemKeyFor,
   lineProblem,
   linesTotal,
@@ -56,6 +59,7 @@ export type NewSaleInput = {
   soldAt?: number; // only when entered after the fact; defaults to now
   // A sale entered to put right an earlier one from a closed day (owner only).
   replacesEntryId?: string;
+  cashTakenToday?: boolean; // only counts on a cash replacement
 };
 
 type SalesState = {
@@ -148,6 +152,7 @@ export const useSalesBookStore = create<SalesState>()(
           if (!canShop(by.role, "correct_closed_day")) return { ok: false, error: "forbidden" };
           const original = get().entries.find((e) => e.id === input.replacesEntryId && e.sellerId === sellerId);
           if (!original || original.kind !== "sale") return { ok: false, error: "not_found" };
+          if (!isCorrected(original, get().entries) || isReplaced(original, get().entries)) return { ok: false, error: "not_correctable" };
         }
 
         const now = Date.now();
@@ -206,6 +211,7 @@ export const useSalesBookStore = create<SalesState>()(
           sync: "pending",
           ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}),
           ...(input.replacesEntryId ? { replacesEntryId: input.replacesEntryId } : {}),
+          ...(input.replacesEntryId && input.payment === "cash" && input.cashTakenToday ? { cashTakenToday: true } : {}),
         };
         set((s) => ({ entries: [entry, ...s.entries] }));
         // Stock follows the sale (the same stock rule orders use; it never goes below zero).
@@ -320,8 +326,8 @@ export const useSalesBookStore = create<SalesState>()(
         if (!canShop(by.role, "add_quick_item")) return { ok: false, error: "forbidden" };
         const clean = name.trim().replace(/\s+/g, " ");
         if (clean.length < 1 || clean.length > 60) return { ok: false, error: "invalid" };
-        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
-        if (stockCount !== undefined && (!Number.isInteger(stockCount) || stockCount < 0)) return { ok: false, error: "invalid" };
+        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || priceGHS > MAX_PRICE_GHS || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
+        if (stockCount !== undefined && stockProblem(stockCount)) return { ok: false, error: "invalid" };
         const taken = get().quickItems.some((q) => q.sellerId === sellerId && !q.archived && q.name.toLowerCase() === clean.toLowerCase());
         if (taken) return { ok: false, error: "name_taken" };
         const item: QuickItem = {
@@ -346,8 +352,8 @@ export const useSalesBookStore = create<SalesState>()(
         const name = patch.name === undefined ? item.name : patch.name.trim().replace(/\s+/g, " ");
         const priceGHS = patch.priceGHS ?? item.priceGHS;
         if (name.length < 1 || name.length > 60) return { ok: false, error: "invalid" };
-        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
-        if (patch.stockCount !== undefined && (!Number.isInteger(patch.stockCount) || patch.stockCount < 0)) return { ok: false, error: "invalid" };
+        if (!Number.isFinite(priceGHS) || priceGHS <= 0 || priceGHS > MAX_PRICE_GHS || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
+        if (patch.stockCount !== undefined && stockProblem(patch.stockCount)) return { ok: false, error: "invalid" };
         const clash = get().quickItems.some((q) => q.id !== id && q.sellerId === sellerId && !q.archived && q.name.toLowerCase() === name.toLowerCase());
         if (clash) return { ok: false, error: "name_taken" };
         set((s) => ({
