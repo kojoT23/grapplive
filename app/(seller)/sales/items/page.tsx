@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { useTillShop } from "@/components/till/shared";
 import { salesErrorText } from "@/components/sales/errors";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -130,6 +131,7 @@ function ItemCard({ item }: { item: QuickItem }) {
 export default function QuickItemsPage() {
   const { isChecking } = useRequireAuth("sell");
   const { sellerId } = useShopOperator();
+  const { walkIn } = useTillShop();
   const hydrated = useSalesBookStore((s) => s.hasHydrated);
   const quickItems = useSalesBookStore((s) => s.quickItems);
   const active = useMemo(() => quickItems.filter((q) => q.sellerId === sellerId && !q.archived).sort((a, b) => a.name.localeCompare(b.name)), [quickItems, sellerId]);
@@ -146,18 +148,24 @@ export default function QuickItemsPage() {
   return (
     <div className="pb-8">
       <div className="flex items-center gap-2 px-3 md:px-5 pt-3.5 pb-2">
-        <Link href="/sales" aria-label="Back to the sales book" className="active:opacity-60">
+        <Link href={walkIn ? "/dashboard" : "/sales"} aria-label="Back" className="active:opacity-60">
           <IconArrowLeft size={16} className="text-gl-text" />
         </Link>
-        <h1 className="text-[14px] font-semibold text-gl-text">Quick items</h1>
+        <h1 className="text-[14px] font-semibold text-gl-text">{walkIn ? "My items" : "Quick items"}</h1>
       </div>
-      <p className="px-3 md:px-5 text-xs text-gl-text-secondary mb-2.5">
-        Things you sell in the shop but not online. Buyers never see them. Your online products are managed under{" "}
-        <Link href="/products" className="font-semibold text-gl-brand">
-          Products
-        </Link>
-        . Add a new quick item from the sales book.
-      </p>
+      {walkIn ? (
+        <p className="px-3 md:px-5 text-xs text-gl-text-secondary mb-2.5">
+          The things you sell in your shop. Buyers never see them. Add more while selling.
+        </p>
+      ) : (
+        <p className="px-3 md:px-5 text-xs text-gl-text-secondary mb-2.5">
+          Things you sell in the shop but not online. Buyers never see them. Your online products are managed under{" "}
+          <Link href="/products" className="font-semibold text-gl-brand">
+            Products
+          </Link>
+          . Add a new quick item from the sales book.
+        </p>
+      )}
       <div className="px-3 md:px-5">
         {active.length === 0 ? (
           <p className="text-xs text-gl-text-secondary">No quick items yet.</p>
