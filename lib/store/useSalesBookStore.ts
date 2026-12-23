@@ -95,6 +95,7 @@ type SalesState = {
   addRequest: (input: { id?: string; text?: string; hasAudio?: boolean }) => SalesOutcome<{ id: string }>;
   pickRequest: (id: string | undefined) => void;
   closeRequest: (id: string) => void;
+  nameBuyer: (entryId: string, name: string) => void;
   updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
 
@@ -398,6 +399,14 @@ export const useSalesBookStore = create<SalesState>()(
       },
 
       nearbyOrders: [],
+
+      // Written once, for the receipt. It changes no money or stock.
+      nameBuyer: (entryId, name) => {
+        const clean = name.trim().slice(0, 40);
+        const sellerId = session();
+        if (!clean || !sellerId) return;
+        set((s) => ({ entries: s.entries.map((e) => (e.id === entryId && e.sellerId === sellerId && !e.buyerName ? { ...e, buyerName: clean } : e)) }));
+      },
       requests: [],
 
       addRequest: ({ id, text, hasAudio }) => {

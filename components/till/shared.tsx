@@ -1,10 +1,12 @@
 "use client";
 
 import { IconHome, IconList, IconShoppingCart } from "@tabler/icons-react";
+import { useState } from "react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useSellerIdentityStore } from "@/lib/store/useSellerIdentityStore";
+import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { receiptLines } from "@/lib/sales/till";
 import type { SaleEntry } from "@/lib/sales/types";
 
@@ -26,8 +28,8 @@ export function TillTabs({ active }: { active: string }) {
 
 // The receipt as a picture, shared from the shop's own phone. Where the browser can't share a
 // picture, WhatsApp opens with the same receipt as text.
-function shareReceipt(shop: string, entry: SaleEntry) {
-  const lines = receiptLines(shop, entry);
+function shareReceipt(shop: string, entry: SaleEntry, buyer?: string) {
+  const lines = receiptLines(shop, entry, buyer);
   const asText = () => window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
   const canvas = document.createElement("canvas");
   canvas.width = 720;
@@ -49,9 +51,24 @@ function shareReceipt(shop: string, entry: SaleEntry) {
 }
 
 export function ReceiptButton({ entry, shop }: { entry: SaleEntry; shop: string }) {
+  const customer = useSalesBookStore((s) => s.customers.find((c) => c.id === entry.customerId)?.name);
+  const nameBuyer = useSalesBookStore((s) => s.nameBuyer);
+  const [name, setName] = useState("");
+  const known = customer ?? entry.buyerName;
   return (
-    <button onClick={() => shareReceipt(shop, entry)} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
-      Send receipt
-    </button>
+    <span className="flex items-center gap-2">
+      {!known && (
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Buyer (optional)" aria-label="Buyer's name" className="w-32 min-w-0 border border-gl-border-strong rounded-lg px-2 py-1 text-xs text-gl-text bg-white outline-none" />
+      )}
+      <button
+        onClick={() => {
+          nameBuyer(entry.id, name);
+          shareReceipt(shop, entry, known ?? (name.trim() || undefined));
+        }}
+        className="text-xs font-semibold text-gl-brand py-1 active:opacity-60"
+      >
+        Send receipt
+      </button>
+    </span>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
+import { TillTeam } from "@/components/till/TillTeam";
 import { useTillShop } from "@/components/till/shared";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -73,6 +74,8 @@ export default function TeamPage() {
       </div>
     );
   }
+
+  if (walkIn) return <TillTeam />;
 
   const removed = (members ?? []).filter((a) => a.disabled);
 

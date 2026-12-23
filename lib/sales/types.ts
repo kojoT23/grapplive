@@ -57,6 +57,7 @@ export type SaleEntry = {
   replacesEntryId?: string;
   cashTakenToday?: boolean; // on a replacement: the customer paid cash for it today
   customerId?: string; // who owes, on an "owing" sale
+  buyerName?: string; // for the receipt, when the buyer asks for their name on it
   deliveryGHS?: number; // the shop's own charge for sending nearby, part of the total
 };
 

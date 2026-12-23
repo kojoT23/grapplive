@@ -11,10 +11,12 @@ export const READY_ITEMS = [
 
 export const NOTES_GHS = [5, 10, 20, 50, 100, 200];
 
-export function receiptLines(shop: string, e: SaleEntry): string[] {
+export function receiptLines(shop: string, e: SaleEntry, buyer?: string): string[] {
   return [
     shop,
     new Date(e.soldAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+    `Served by: ${e.by.role === "owner" ? "Owner" : e.by.name}`,
+    ...(buyer ? [`Buyer: ${buyer}`] : []),
     ...e.lines.map((l) => `${l.quantity} x ${l.name}   ${formatMoney(l.quantity * l.unitPriceGHS)}`),
     ...(e.deliveryGHS ? [`Delivery   ${formatMoney(e.deliveryGHS)}`] : []),
     `Total   GHS ${formatMoney(e.totalGHS)}`,
