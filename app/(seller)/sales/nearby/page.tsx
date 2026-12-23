@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { salesErrorText } from "@/components/sales/errors";
 import { NewRequest, PlayNote } from "@/components/till/voice";
-import { TillTabs, useTillShop } from "@/components/till/shared";
+import { ReceiptButton, TillTabs, useTillShop } from "@/components/till/shared";
 import { formatMoney, roundMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -16,13 +16,28 @@ export default function NearbyPage() {
   const { sellerId } = useShopOperator();
   const { nearbyOrders, customers, hasHydrated, deliverNearby, cancelNearby } = useSalesBookStore();
   const [error, setError] = useState("");
+  const [byMessage, setByMessage] = useState(false);
+  const [doneId, setDoneId] = useState("");
+  const { entries, requests } = useSalesBookStore();
   if (isChecking || !hasHydrated) return null;
+  const done = entries.find((e) => e.id === doneId);
+  const waiting = requests.some((r) => r.sellerId === sellerId && !r.closed);
   const out = nearbyOrders.filter((n) => n.sellerId === sellerId && n.status === "out");
 
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
       <h1 className="text-[14px] font-semibold text-gl-text mb-2">To deliver</h1>
-      <NewRequest />
+      {done && (
+        <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 mb-2 flex items-center justify-between gap-2 text-xs text-gl-text">
+          Saved GHS {formatMoney(done.totalGHS)}
+          <ReceiptButton entry={done} shop={shopName} />
+        </div>
+      )}
+      {byMessage || waiting ? (
+        <NewRequest />
+      ) : (
+        <button onClick={() => setByMessage(true)} className="text-xs font-semibold text-gl-brand py-2 mb-1">Order came by message?</button>
+      )}
       {error && <p role="alert" className="text-xs text-gl-red mb-2">{error}</p>}
       {out.length === 0 && (
         <p className="text-xs text-gl-text-secondary">
@@ -52,6 +67,7 @@ export default function NearbyPage() {
                     onClick={() => {
                       const r = deliverNearby(n.id, p);
                       setError(r.ok ? "" : salesErrorText[r.error]);
+                      if (r.ok) setDoneId(useSalesBookStore.getState().nearbyOrders.find((x) => x.id === n.id)?.saleId ?? "");
                     }}
                     className="bg-gl-brand text-white rounded-lg py-2.5 text-xs font-semibold"
                   >

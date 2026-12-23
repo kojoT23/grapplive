@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { salesErrorText } from "@/components/sales/errors";
@@ -20,7 +19,6 @@ const field = "min-w-0 border border-gl-border-strong rounded-lg px-3 py-2 text-
 export default function SellPage() {
   const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
   const { shopName } = useTillShop();
-  const router = useRouter();
   const { sellerId, isAttendant } = useShopOperator();
   const request = useSalesBookStore((s) => s.requests.find((r) => r.id === s.activeRequestId && r.sellerId === sellerId));
   const pickRequest = useSalesBookStore((s) => s.pickRequest);
@@ -34,6 +32,7 @@ export default function SellPage() {
   const [owing, setOwing] = useState(false);
   const [debtor, setDebtor] = useState("");
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState("");
   const [charge, setCharge] = useState("");
   const sendNearby = useSalesBookStore((s) => s.sendNearby);
   const { customers, addCustomer } = useSalesBookStore();
@@ -51,6 +50,7 @@ export default function SellPage() {
 
   const change = (id: string, by: number) => {
     setSavedId("");
+    setSent("");
     setError("");
     setGiven(null);
     setOrder((o) => ({ ...o, [id]: Math.max(0, (o[id] ?? 0) + by) }));
@@ -78,7 +78,8 @@ export default function SellPage() {
     setOrder({});
     setSending(false);
     setCharge("");
-    router.push("/sales/nearby");
+    const name = useSalesBookStore.getState().customers.find((c) => c.id === customerId)?.name;
+    setSent(`Sent to ${name}, GHS ${formatMoney(roundMoney(total + Number(charge || 0)))}`);
   };
 
   const add = () => {
@@ -111,6 +112,12 @@ export default function SellPage() {
           <ReceiptButton entry={saved} shop={shopName} />
         </div>
       )}
+      {sent && (
+        <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 my-2 flex justify-between gap-2 text-xs text-gl-text">
+          {sent}
+          <Link href="/sales/nearby" className="font-semibold text-gl-brand">To deliver</Link>
+        </div>
+      )}
       <ul>
         {items.map((q) => (
           <li key={q.id} className="flex items-center gap-2 py-1.5 border-b border-gl-border">
@@ -128,8 +135,8 @@ export default function SellPage() {
           </li>
         ))}
       </ul>
-      {items.length === 0 && !isAttendant && (
-        <Link href="/sales/ready" className="block text-center text-xs font-semibold text-gl-brand py-3">Tick items from the ready list</Link>
+      {(items.length === 0 || isAttendant) && (
+        <Link href="/sales/ready" className="block text-center text-xs font-semibold text-gl-brand py-3">Add items from the ready list</Link>
       )}
       {total > 0 && (
         <div className="my-3">

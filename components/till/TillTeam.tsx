@@ -5,6 +5,7 @@ import { useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { PinPad } from "@/components/ui/PinPad";
+import { useCashCount } from "./CashCount";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useShopTeamStore } from "@/lib/store/useShopTeamStore";
 
@@ -23,6 +24,7 @@ export function TillTeam() {
   const [handTo, setHandTo] = useState("");
   const [removing, setRemoving] = useState("");
   const [message, setMessage] = useState("");
+  const count = useCashCount();
 
   const add = () => {
     const r = addAttendant(name, pin);
@@ -62,11 +64,15 @@ export function TillTeam() {
                     Give phone
                   </button>
                 </div>
-                {handTo === a.id && (
+                {handTo === a.id && count.field}
+                {handTo === a.id && count.ready && (
                   <PinPad
                     onComplete={(entered) => {
                       const result = switchToAttendant(a.id, entered);
-                      if (result === "ok") setHandTo("");
+                      if (result === "ok") {
+                        count.save(a.name);
+                        setHandTo("");
+                      }
                       setMessage(result === "ok" ? `${a.name} is now selling.` : result === "locked" ? "Too many wrong tries. Wait 5 minutes." : "Wrong PIN.");
                     }}
                     error=""

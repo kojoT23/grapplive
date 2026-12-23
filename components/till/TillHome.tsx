@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { IconBook, IconWalk, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
 import { useAppStore } from "@/lib/store/useAppStore";
@@ -20,6 +20,7 @@ const cards = [
   { href: "/sales/money-out", label: "Money out", icon: IconCash },
   { href: "/sales/nearby", label: "To deliver", icon: IconWalk },
   { href: "/sales/close", label: "Close day", icon: IconLock },
+  { href: "/sales/report", label: "Reports", icon: IconChartBar },
   { href: "/sales/days", label: "Past days", icon: IconCalendar },
   { href: "/sales/team", label: "Attendants", icon: IconUserCog },
   { href: "/back-office", label: "More", icon: IconBook },
@@ -65,6 +66,9 @@ export function TillHome() {
         <Link href="/sales/nearby" className="block text-xs font-semibold text-gl-brand mb-3">
           {onTheWay} {onTheWay === 1 ? "order" : "orders"} to deliver
         </Link>
+      )}
+      {quickItems.some((q) => q.sellerId === sellerId && q.pending && !q.archived) && (
+        <Link href="/sales/items" className="block text-xs font-semibold text-gl-brand mb-3">New items to check</Link>
       )}
       {low.length > 0 && <p className="text-xs text-gl-text-secondary mb-3">Running low: {low.map((q) => q.name).join(", ")}</p>}
       <div className="grid grid-cols-3 gap-2">

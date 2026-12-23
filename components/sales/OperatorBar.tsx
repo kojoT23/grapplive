@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconUserCircle, IconX } from "@tabler/icons-react";
+import { useCashCount } from "@/components/till/CashCount";
 import { PinPad } from "@/components/ui/PinPad";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useShopTeamStore, type Attendant } from "@/lib/store/useShopTeamStore";
@@ -21,11 +22,15 @@ function SwitchSheet({ onClose }: { onClose: () => void }) {
   const switchToAttendant = useShopTeamStore((s) => s.switchToAttendant);
   const [target, setTarget] = useState<"owner" | Attendant | null>(null);
   const [error, setError] = useState("");
+  const count = useCashCount();
 
   const enter = (pin: string) => {
     if (!target) return;
     const result = target === "owner" ? switchToOwner(pin) : switchToAttendant(target.id, pin);
-    if (result === "ok") onClose();
+    if (result === "ok") {
+      count.save(target === "owner" ? "Owner" : target.name);
+      onClose();
+    }
     else setError(pinProblemText[result]);
   };
 
@@ -49,7 +54,8 @@ function SwitchSheet({ onClose }: { onClose: () => void }) {
 
         {target ? (
           <>
-            <PinPad onComplete={enter} error={error} />
+            {count.field}
+            {count.ready && <PinPad onComplete={enter} error={error} />}
             <button
               onClick={() => {
                 setTarget(null);

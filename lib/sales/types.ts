@@ -121,6 +121,7 @@ export type QuickItem = {
   stockCount?: number; // optional: leave out to not track stock
   createdAt: number;
   createdBy: ShopActor;
+  pending?: boolean; // added by an attendant; the owner has not accepted it yet
   archived?: { at: number; by: ShopActor };
 };
 
@@ -160,3 +161,16 @@ export type NearbyOrder = {
 
 // A message or voice note waiting to be made into an order (7-B29).
 export type OrderRequest = { id: string; sellerId: string; text?: string; hasAudio: boolean; at: number; closed?: boolean };
+
+// The till counted as the phone changed hands (7-B31).
+export type TillHandover = {
+  id: string;
+  sellerId: string;
+  dayId: string;
+  at: number;
+  from: ShopActor;
+  toName: string;
+  countedGHS: number;
+  expectedCashGHS: number;
+  differenceGHS: number;
+};

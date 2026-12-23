@@ -1,6 +1,6 @@
 "use client";
 
-import { IconHome, IconList, IconShoppingCart } from "@tabler/icons-react";
+import { IconChartBar, IconReceipt, IconHome, IconList, IconShoppingCart } from "@tabler/icons-react";
 import { useState } from "react";
 import { TabBar } from "@/components/ui/TabBar";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -23,7 +23,12 @@ export function TillTabs({ active }: { active: string }) {
     { href: "/sales/sell", label: "Sell", icon: IconShoppingCart },
     { href: "/sales/items", label: "Items", icon: IconList },
   ];
-  return <TabBar tabs={isAttendant ? [tabs[1]] : tabs} activeHref={active} />;
+  const attendantTabs = [
+    tabs[1],
+    { href: "/sales/receipts", label: "Receipts", icon: IconReceipt },
+    { href: "/sales/report", label: "My work", icon: IconChartBar },
+  ];
+  return <TabBar tabs={isAttendant ? attendantTabs : tabs} activeHref={active} />;
 }
 
 // The receipt as a picture, shared from the shop's own phone. Where the browser can't share a

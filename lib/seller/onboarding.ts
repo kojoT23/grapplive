@@ -13,8 +13,6 @@ export type SellerType = "walk_in_shop" | "shop" | "individual" | "reseller_crea
 export const SELLER_TYPES: { value: SellerType; label: string; hint: string }[] = [
   { value: "walk_in_shop", label: "I have a shop", hint: "Provisions, cosmetics, hardware. People walk in, or I send to them nearby." },
   { value: "shop", label: "I sell online", hint: "People see my goods on their phone and I deliver." },
-  { value: "individual", label: "I sell small small", hint: "A few things, now and then." },
-  { value: "reseller_creator", label: "I sell other people's goods", hint: "I get my share when they buy." },
 ];
 
 export function isSellerType(value: unknown): value is SellerType {

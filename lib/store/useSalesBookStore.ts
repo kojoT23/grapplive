@@ -29,7 +29,7 @@ import {
   SOURCES,
   windowStart,
 } from "@/lib/sales/rules";
-import type { OrderRequest, NearbyOrder, CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
+import type { ShopActor, TillHandover, OrderRequest, NearbyOrder, CashNote, ShopCustomer, QuickItem, SaleEntry, SaleLine, SalePayment, SaleSource, SalesDay } from "@/lib/sales/types";
 
 // The sales book (ROADMAP.md §16 phase 6a). Every action checks WHO is acting (a
 // seller session, and the operator at the shop's phone: owner or attendant) and
@@ -95,6 +95,9 @@ type SalesState = {
   addRequest: (input: { id?: string; text?: string; hasAudio?: boolean }) => SalesOutcome<{ id: string }>;
   pickRequest: (id: string | undefined) => void;
   closeRequest: (id: string) => void;
+  handovers: TillHandover[];
+  recordHandover: (input: { countedGHS: number; from: ShopActor; toName: string }) => void;
+  acceptItem: (id: string) => SalesOutcome;
   nameBuyer: (entryId: string, name: string) => void;
   updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
@@ -399,6 +402,29 @@ export const useSalesBookStore = create<SalesState>()(
       },
 
       nearbyOrders: [],
+      handovers: [],
+
+      recordHandover: ({ countedGHS, from, toName }) => {
+        const sellerId = session();
+        const day = sellerId ? openDayOf(get().days, sellerId) : undefined;
+        if (!sellerId || !day || countedProblem(countedGHS)) return;
+        const { expectedCashGHS } = buildDaySummary({
+          day, entries: get().entries, orders: [], cashEntries: [], cashNotes: get().cashNotes, now: Date.now(), from: windowStart(day, get().days),
+        });
+        const handover: TillHandover = {
+          id: crypto.randomUUID(), sellerId, dayId: day.id, at: Date.now(), from, toName, countedGHS, expectedCashGHS,
+          differenceGHS: round2(countedGHS - expectedCashGHS),
+        };
+        set((s) => ({ handovers: [...s.handovers, handover] }));
+      },
+
+      // Removing a new item is the usual archive; accepting only clears the mark.
+      acceptItem: (id) => {
+        const sellerId = session();
+        if (!sellerId || !canShop(currentOperatorActorSync().role, "edit_quick_item")) return { ok: false, error: "forbidden" };
+        set((s) => ({ quickItems: s.quickItems.map((q) => (q.id === id && q.sellerId === sellerId ? { ...q, pending: false } : q)) }));
+        return { ok: true };
+      },
 
       // Written once, for the receipt. It changes no money or stock.
       nameBuyer: (entryId, name) => {
@@ -498,6 +524,7 @@ export const useSalesBookStore = create<SalesState>()(
           ...(stockCount !== undefined ? { stockCount } : {}),
           createdAt: Date.now(),
           createdBy: by,
+          ...(by.role === "attendant" ? { pending: true } : {}),
         };
         set((s) => ({ quickItems: [...s.quickItems, item] }));
         return { ok: true, id: item.id };

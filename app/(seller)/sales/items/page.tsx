@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { NewItems } from "@/components/till/NewItems";
 import { useTillShop } from "@/components/till/shared";
 import { salesErrorText } from "@/components/sales/errors";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -153,6 +154,7 @@ export default function QuickItemsPage() {
         </Link>
         <h1 className="text-[14px] font-semibold text-gl-text">{walkIn ? "My items" : "Quick items"}</h1>
       </div>
+      {walkIn && <NewItems />}
       {walkIn ? (
         <p className="px-3 md:px-5 text-xs text-gl-text-secondary mb-2.5">
           The things you sell in your shop. Buyers never see them. Add more while selling.

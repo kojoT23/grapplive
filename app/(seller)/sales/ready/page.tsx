@@ -9,7 +9,7 @@ import { READY_ITEMS } from "@/lib/sales/till";
 
 // First-time setup: type a price beside what you sell and leave the rest empty.
 export default function ReadyItemsPage() {
-  const { isChecking } = useRequireAuth("sell");
+  const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
   const addQuickItem = useSalesBookStore((s) => s.addQuickItem);
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");

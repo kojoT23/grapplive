@@ -13,7 +13,9 @@ const icons: Record<SellerType, typeof IconBasket> = {
 // The same small card as Storefront, Back office and Promote on the dashboard (phase 7-B23).
 // The line explaining a choice shows once it is picked.
 export function SellerTypeCards({ value, onChange }: { value: SellerType | null; onChange: (type: SellerType) => void }) {
-  const picked = SELLER_TYPES.find((t) => t.value === value);
+  // Accounts that picked a choice since dropped (7-B31) are online sellers.
+  const current = value && value !== "walk_in_shop" ? "shop" : value;
+  const picked = SELLER_TYPES.find((t) => t.value === current);
   return (
     <>
       <div role="radiogroup" aria-label="How do you sell?" className="grid grid-cols-2 gap-2">
@@ -24,10 +26,10 @@ export function SellerTypeCards({ value, onChange }: { value: SellerType | null;
               key={t.value}
               type="button"
               role="radio"
-              aria-checked={value === t.value}
+              aria-checked={current === t.value}
               onClick={() => onChange(t.value)}
               className={`border rounded-lg px-2 py-2.5 text-xs font-semibold flex flex-col items-center justify-center gap-1 text-center transition-colors ${
-                value === t.value
+                current === t.value
                   ? "border-[1.5px] border-gl-brand bg-gl-brand-soft-bg text-gl-brand-soft-text"
                   : "bg-white border-gl-border-strong text-gl-text active:bg-gl-bg-muted"
               }`}

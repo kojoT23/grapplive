@@ -36,7 +36,7 @@ export default function ReceiptsPage() {
           />
         ))}
       </ul>
-      <TillTabs active="/sales/sell" />
+      <TillTabs active="/sales/receipts" />
     </div>
   );
 }
