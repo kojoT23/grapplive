@@ -10,7 +10,7 @@ import { formatMoney, roundMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
-import { openDayOf } from "@/lib/sales/rules";
+import { creditOn, creditRoom, customerBalance, openDayOf } from "@/lib/sales/rules";
 import { NOTES_GHS } from "@/lib/sales/till";
 
 const step = "w-11 h-11 rounded-lg border border-gl-border-strong text-[18px] font-semibold text-gl-text active:bg-gl-bg-muted";
@@ -36,6 +36,8 @@ export default function SellPage() {
   const [charge, setCharge] = useState("");
   const sendNearby = useSalesBookStore((s) => s.sendNearby);
   const { customers, addCustomer } = useSalesBookStore();
+  const cashNotes = useSalesBookStore((s) => s.cashNotes);
+  const creditChoice = useSalesBookStore((s) => s.creditBySeller);
 
   if (isChecking || !hasHydrated) return null;
 
@@ -47,6 +49,11 @@ export default function SellPage() {
     .sort((a, b) => (sold.get(`q:${b.id}`) ?? 0) - (sold.get(`q:${a.id}`) ?? 0) || a.name.localeCompare(b.name));
   const total = roundMoney(items.reduce((s, q) => s + (order[q.id] ?? 0) * q.priceGHS, 0));
   const saved = entries.find((e) => e.id === savedId);
+  const credit = creditOn(sellerId, creditChoice, entries);
+  // An attendant only sees the customers this order fits within the owner's limit.
+  const canOwe = customers.filter(
+    (c) => c.sellerId === sellerId && (!isAttendant || creditRoom(c, customerBalance(c.id, entries, cashNotes)) >= total)
+  );
 
   const change = (id: string, by: number) => {
     setSavedId("");
@@ -151,24 +158,32 @@ export default function SellPage() {
             <button onClick={() => pay("cash")} className="bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold">Cash</button>
             <button onClick={() => pay("momo")} className="border border-gl-brand text-gl-brand rounded-lg py-3 text-[13px] font-semibold">MoMo</button>
           </div>
-          <button onClick={() => setOwing(!owing)} className="w-full text-xs font-semibold text-gl-text-secondary py-2.5">Owing (pays later)</button>
-          {owing && (
+          {credit && (
+            <button onClick={() => setOwing(!owing)} className="w-full text-xs font-semibold text-gl-text-secondary py-2.5">Owing (pays later)</button>
+          )}
+          {credit && owing && (
             <div className="flex flex-wrap gap-1.5">
-              {customers.filter((c) => c.sellerId === sellerId).map((c) => (
+              {canOwe.map((c) => (
                 <button key={c.id} onClick={() => pay("owing", c.id)} className="border border-gl-border-strong rounded-lg px-3 py-2 text-xs font-semibold text-gl-text">{c.name}</button>
               ))}
-              <input value={debtor} onChange={(e) => setDebtor(e.target.value)} placeholder="New name" aria-label="New customer name" className={`flex-1 ${field}`} />
-              <button
-                onClick={() => {
-                  const added = addCustomer({ name: debtor });
-                  if (!added.ok) return setError(salesErrorText[added.error]);
-                  setDebtor("");
-                  pay("owing", added.id);
-                }}
-                className="bg-gl-brand text-white rounded-lg px-3 text-xs font-semibold"
-              >
-                Save as owing
-              </button>
+              {isAttendant ? (
+                canOwe.length === 0 && <p className="text-xs text-gl-text-secondary">No approved customer has room for this order. Ask the owner.</p>
+              ) : (
+                <>
+                  <input value={debtor} onChange={(e) => setDebtor(e.target.value)} placeholder="New name" aria-label="New customer name" className={`flex-1 ${field}`} />
+                  <button
+                    onClick={() => {
+                      const added = addCustomer({ name: debtor });
+                      if (!added.ok) return setError(salesErrorText[added.error]);
+                      setDebtor("");
+                      pay("owing", added.id);
+                    }}
+                    className="bg-gl-brand text-white rounded-lg px-3 text-xs font-semibold"
+                  >
+                    Save as owing
+                  </button>
+                </>
+              )}
             </div>
           )}
           <button onClick={() => setSending(!sending)} className="w-full border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text">Send to deliver (pay on arrival)</button>

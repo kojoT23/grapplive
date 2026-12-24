@@ -24,6 +24,8 @@ import {
   linesTotal,
   newId,
   openDayOf,
+  creditOn,
+  creditRoom,
   PAYMENTS,
   round2,
   SOURCES,
@@ -39,6 +41,9 @@ import type { ShopActor, TillHandover, OrderRequest, NearbyOrder, CashNote, Shop
 // delete-style action is ever added (lib/store/useOrdersAudit.test.ts).
 
 export type SalesError =
+  | "credit_off"
+  | "not_approved"
+  | "over_limit"
   | "forbidden"
   | "invalid"
   | "empty"
@@ -83,6 +88,9 @@ type SalesState = {
   addQuickItem: (input: { name: string; priceGHS: number; stockCount?: number }) => SalesOutcome<{ id: string }>;
   customers: ShopCustomer[];
   cashNotes: CashNote[];
+  creditBySeller: Record<string, boolean>;
+  setCredit: (on: boolean) => SalesOutcome;
+  updateCustomer: (id: string, patch: { phone: string; creditLimit: string; payBy: string }) => SalesOutcome;
   addCustomer: (input: { name: string; phone?: string; landmark?: string }) => SalesOutcome<{ id: string }>;
   addCashNote: (input: { kind: CashNote["kind"]; amountGHS: number; method: "cash" | "momo"; reason?: string; customerId?: string }) => SalesOutcome;
   voidCashNote: (id: string) => SalesOutcome;
@@ -222,6 +230,19 @@ export const useSalesBookStore = create<SalesState>()(
           });
         }
 
+        const totalGHS = round2(linesTotal(lines) + delivery);
+        // A replacement only puts the record right, so the credit rules don't apply to it.
+        if (input.payment === "owing" && !input.replacesEntryId) {
+          if (!creditOn(sellerId, get().creditBySeller, get().entries)) return { ok: false, error: "credit_off" };
+          if (by.role === "attendant") {
+            const customer = get().customers.find((c) => c.id === input.customerId)!;
+            if (customer.creditLimitGHS === undefined) return { ok: false, error: "not_approved" };
+            if (totalGHS > creditRoom(customer, customerBalance(customer.id, get().entries, get().cashNotes))) {
+              return { ok: false, error: "over_limit" };
+            }
+          }
+        }
+
         const entry: SaleEntry = {
           id: newId("sale"),
           sellerId,
@@ -230,7 +251,7 @@ export const useSalesBookStore = create<SalesState>()(
           lines,
           payment: input.payment,
           source: input.source,
-          totalGHS: round2(linesTotal(lines) + delivery),
+          totalGHS,
           ...(delivery ? { deliveryGHS: delivery } : {}),
           soldAt,
           enteredAt: now,
@@ -351,6 +372,30 @@ export const useSalesBookStore = create<SalesState>()(
 
       customers: [],
       cashNotes: [],
+      creditBySeller: {},
+
+      // Credit is the owner's call: whether the shop gives it, to whom and how much (7-B32b).
+      setCredit: (on) => {
+        const sellerId = session();
+        if (!sellerId || currentOperatorActorSync().role !== "owner") return { ok: false, error: "forbidden" };
+        set((s) => ({ creditBySeller: { ...s.creditBySeller, [sellerId]: on } }));
+        return { ok: true };
+      },
+
+      updateCustomer: (id, { phone, creditLimit, payBy }) => {
+        const sellerId = session();
+        if (!sellerId || currentOperatorActorSync().role !== "owner") return { ok: false, error: "forbidden" };
+        if (!get().customers.some((c) => c.id === id && c.sellerId === sellerId)) return { ok: false, error: "not_found" };
+        const limit = creditLimit.trim() ? Number(creditLimit) : undefined;
+        if (limit !== undefined && !(limit > 0 && limit <= MAX_PRICE_GHS && round2(limit) === limit)) return { ok: false, error: "invalid" };
+        if (payBy && !/^\d{4}-\d{2}-\d{2}$/.test(payBy)) return { ok: false, error: "invalid" };
+        set((s) => ({
+          customers: s.customers.map((c) =>
+            c.id === id ? { ...c, phone: phone.trim().slice(0, 20) || undefined, creditLimitGHS: limit, payBy: payBy || undefined } : c
+          ),
+        }));
+        return { ok: true };
+      },
 
       addCustomer: ({ name, phone, landmark }) => {
         const sellerId = session();
@@ -387,6 +432,10 @@ export const useSalesBookStore = create<SalesState>()(
           ...(customerId ? { customerId } : {}),
         };
         set((s) => ({ cashNotes: [...s.cashNotes, note] }));
+        // A cleared debt takes its date with it, so the next one doesn't start out late.
+        if (kind === "debt_payment" && customerBalance(customerId!, get().entries, get().cashNotes) <= 0) {
+          set((s) => ({ customers: s.customers.map((c) => (c.id === customerId ? { ...c, payBy: undefined } : c)) }));
+        }
         return { ok: true };
       },
 

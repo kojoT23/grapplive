@@ -126,7 +126,10 @@ export type QuickItem = {
 };
 
 // A shop's regular. Never shown to buyers or other sellers.
-export type ShopCustomer = { id: string; sellerId: string; name: string; phone?: string; landmark?: string; createdAt: number; createdBy: ShopActor };
+export type ShopCustomer = { id: string; sellerId: string; name: string; phone?: string; landmark?: string; createdAt: number; createdBy: ShopActor;
+  creditLimitGHS?: number; // set by the owner: attendants may give credit up to this (7-B32b)
+  payBy?: string; // "YYYY-MM-DD", the date the debt should be paid
+};
 
 // Money that moved without a sale: cash taken from the till, or a debt paid. Never deleted.
 export type CashNote = {

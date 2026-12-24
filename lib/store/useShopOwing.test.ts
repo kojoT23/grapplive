@@ -16,6 +16,7 @@ describe("owing and money out (7-B25)", () => {
     const who = book().addCustomer({ name: "Auntie Esi" });
     if (!item.ok || !who.ok) throw new Error("setup");
     book().startDay(50);
+    book().setCredit(true);
     const lines = [{ itemKey: `q:${item.id}`, quantity: 2 }];
     expect(book().recordSale({ lines, payment: "owing", source: "in_person" }).ok).toBe(false);
     expect(book().recordSale({ lines, payment: "owing", source: "in_person", customerId: who.id }).ok).toBe(true);

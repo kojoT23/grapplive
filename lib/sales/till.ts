@@ -31,3 +31,21 @@ export function takingsOn(entries: SaleEntry[], sellerId: string, now: number) {
   const sum = (p: SaleEntry["payment"]) => today.filter((e) => e.payment === p).reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100;
   return { cash: sum("cash"), momo: sum("momo"), owing: sum("owing"), total: today.reduce((s, e) => s + Math.round(e.totalGHS * 100), 0) / 100 };
 }
+
+// A wa.me link to the customer's own number. Without a usable number WhatsApp asks who to send to.
+export function whatsappLink(phone: string | undefined, text: string): string {
+  let digits = (phone ?? "").replace(/\D/g, "");
+  if (digits.length === 10 && digits.startsWith("0")) digits = `233${digits.slice(1)}`;
+  const to = digits.length >= 11 && digits.length <= 15 && !digits.startsWith("0") ? digits : "";
+  return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+}
+
+// "2027-01-05" for today, in the phone's own time.
+export const dateKey = (now: number) => new Date(now).toLocaleDateString("en-CA");
+
+export const shortDate = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export function balanceMessage(name: string, shop: string, balanceGHS: number, payBy: string | undefined, now: number): string {
+  const due = !payBy ? "" : payBy < dateKey(now) ? ` It was due on ${shortDate(payBy)}.` : ` Please pay by ${shortDate(payBy)}.`;
+  return `${name}, your balance at ${shop} is GHS ${formatMoney(balanceGHS)}.${due} Thank you.`;
+}

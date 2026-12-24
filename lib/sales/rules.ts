@@ -295,3 +295,13 @@ export function customerBalance(customerId: string, entries: SaleEntry[], notes:
   const paid = notes.filter((n) => n.customerId === customerId && n.kind === "debt_payment" && !n.voided);
   return roundMoney(owed.reduce((s, e) => s + e.totalGHS, 0) - paid.reduce((s, n) => s + n.amountGHS, 0));
 }
+
+// "I sell on credit" (7-B32b). Until the owner chooses, it is on only for a shop that has already sold on credit.
+export function creditOn(sellerId: string, choice: Record<string, boolean>, entries: SaleEntry[]): boolean {
+  return choice[sellerId] ?? entries.some((e) => e.sellerId === sellerId && e.payment === "owing" && !e.voided);
+}
+
+// What an attendant may still give this customer. Zero for someone the owner has not approved.
+export function creditRoom(customer: { creditLimitGHS?: number }, balanceGHS: number): number {
+  return customer.creditLimitGHS === undefined ? 0 : Math.max(0, roundMoney(customer.creditLimitGHS - balanceGHS));
+}

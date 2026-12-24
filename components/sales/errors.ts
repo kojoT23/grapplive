@@ -11,5 +11,8 @@ export const salesErrorText: Record<SalesError, string> = {
   reason_required: "Give a short reason (at least 3 letters).",
   note_required: "The cash doesn't match. Add a short note saying why.",
   not_correctable: "That entry can't be corrected.",
+  credit_off: "This shop isn't selling on credit.",
+  not_approved: "The owner hasn't approved this customer for credit.",
+  over_limit: "That is more than this customer's credit limit allows.",
   name_taken: "You already have one with that name.",
 };
