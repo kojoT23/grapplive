@@ -305,3 +305,10 @@ export function creditOn(sellerId: string, choice: Record<string, boolean>, entr
 export function creditRoom(customer: { creditLimitGHS?: number }, balanceGHS: number): number {
   return customer.creditLimitGHS === undefined ? 0 : Math.max(0, roundMoney(customer.creditLimitGHS - balanceGHS));
 }
+
+// The customer's latest sale that still stands (7-B32c).
+export function lastOrderOf(entries: SaleEntry[], sellerId: string, customerId: string): SaleEntry | undefined {
+  return entries
+    .filter((e) => e.sellerId === sellerId && e.customerId === customerId && e.kind === "sale" && !e.voided && !isCorrected(e, entries))
+    .sort((a, b) => b.soldAt - a.soldAt)[0];
+}

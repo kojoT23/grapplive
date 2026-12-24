@@ -59,6 +59,7 @@ export type SaleEntry = {
   customerId?: string; // who owes, on an "owing" sale
   buyerName?: string; // for the receipt, when the buyer asks for their name on it
   deliveryGHS?: number; // the shop's own charge for sending nearby, part of the total
+  momoRef?: string; // from the MoMo SMS; a MoMo payment without one is not confirmed (7-B32c)
 };
 
 export type ItemTotal = { key: string; name: string; quantity: number; revenueGHS: number };
@@ -143,6 +144,7 @@ export type CashNote = {
   customerId?: string;
   at: number;
   by: ShopActor;
+  momoRef?: string;
   voided?: { at: number; by: ShopActor };
 };
 

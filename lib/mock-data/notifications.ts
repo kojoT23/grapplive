@@ -17,6 +17,7 @@ export type AppNotification = {
   href?: string; // where tapping it goes
   createdAt: number;
   readAt?: number;
+  key?: string; // a running total: a newer one with the same key replaces it
 };
 
 // GRAPPlive staff share one inbox.

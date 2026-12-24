@@ -1,4 +1,6 @@
 import { roundMoney } from "@/lib/money";
+import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
+import { onShop } from "./shop";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useCashLedgerStore, heldTotal } from "@/lib/store/useCashLedgerStore";
@@ -589,6 +591,7 @@ function onRiderPrivate(next: PrivateSlice, prev: PrivateSlice) {
 
 export function startNotificationWiring(): () => void {
   const stops = [
+    useSalesBookStore.subscribe(onShop),
     useDeliveryStore.subscribe(onDeliveries),
     useOrdersStore.subscribe(onOrders),
     useCashLedgerStore.subscribe(onCash),

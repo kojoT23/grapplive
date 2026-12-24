@@ -15,6 +15,6 @@ describe("walk-in till (7-B24)", () => {
     expect(lines).toContain("2 x Bread   24");
     expect(lines).toContain("Served by: Yaw");
     expect(receiptLines("Adjoa's", sale("cash", 2), "Esi")).toContain("Buyer: Esi");
-    expect(lines.at(-1)).toBe("Paid: MoMo");
+    expect(lines.at(-1)).toBe("Paid: MoMo (not confirmed)");
   });
 });

@@ -1,6 +1,9 @@
 import type { SalesError } from "@/lib/store/useSalesBookStore";
 
 export const salesErrorText: Record<SalesError, string> = {
+  owner_only: "Only the owner can void a credit sale.",
+  bad_ref: "Check the reference from the MoMo SMS.",
+  ref_used: "That reference is already on another payment.",
   forbidden: "You can't do that on this account.",
   invalid: "Check the numbers and try again.",
   empty: "Add at least one item first.",

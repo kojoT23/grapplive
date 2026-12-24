@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { OfflineTill } from "@/components/system/OfflineTill";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
@@ -48,7 +50,10 @@ export function TillHome() {
 
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
-      <h1 className="text-[15px] font-semibold text-gl-text mb-2">{shopName}</h1>
+      <div className="flex items-center justify-between mb-2">
+        <h1 className="text-[15px] font-semibold text-gl-text">{shopName}</h1>
+        {!isAttendant && <NotificationBell recipient={sellerRecipient(sellerId)} />}
+      </div>
       <OperatorBar />
       <Link href="/sales/sell" className="block text-center bg-gl-brand text-white rounded-xl py-5 text-[15px] font-semibold mb-3 active:opacity-80">
         Start order

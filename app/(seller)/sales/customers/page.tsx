@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { salesErrorText } from "@/components/sales/errors";
 import { TillTabs, useTillShop } from "@/components/till/shared";
@@ -7,7 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
-import { creditOn, creditRoom, customerBalance } from "@/lib/sales/rules";
+import { creditOn, creditRoom, customerBalance, lastOrderOf } from "@/lib/sales/rules";
 import { balanceMessage, dateKey, shortDate, whatsappLink } from "@/lib/sales/till";
 import { CustomerTerms } from "@/components/till/CustomerTerms";
 
@@ -19,6 +20,8 @@ export default function CustomersPage() {
   const { sellerId, isAttendant } = useShopOperator();
   const { customers, entries, cashNotes, hasHydrated, addCustomer, addCashNote, creditBySeller, setCredit } = useSalesBookStore();
   const [now] = useState(() => Date.now());
+  const router = useRouter();
+  const orderAgain = useSalesBookStore((s) => s.orderAgain);
   const [editing, setEditing] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", landmark: "" });
   const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -89,6 +92,19 @@ export default function CustomersPage() {
                 Send balance on WhatsApp
               </button>
             )}
+            <div className="flex gap-4">
+              {lastOrderOf(entries, sellerId, c.id) && (
+                <button onClick={() => orderAgain(c.id).ok && router.push("/sales/sell")} className="text-xs font-semibold text-gl-brand py-1.5">
+                  Order again
+                </button>
+              )}
+              <button
+                onClick={() => window.open(whatsappLink(c.phone, `Hello ${c.name}, this is ${shopName}. Do you need anything today?`), "_blank", "noopener")}
+                className="text-xs font-semibold text-gl-brand py-1.5"
+              >
+                Ask on WhatsApp
+              </button>
+            </div>
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { useCurrentRider } from "@/lib/hooks/useCurrentRider";
@@ -17,6 +18,7 @@ export default function NotificationsPage() {
   const sellerId = useCurrentSellerId();
   const { rider } = useCurrentRider();
   const now = useNow();
+  const { isAttendant } = useShopOperator();
 
   let recipient = "";
   let backHref = "/home";
@@ -28,6 +30,15 @@ export default function NotificationsPage() {
     backHref = "/rider";
   } else if (phone) {
     recipient = buyerRecipient(phone);
+  }
+
+  // The shop's alerts are the owner's: an attendant must not read a short count or mark it read.
+  if (activeRole === "sell" && isAttendant) {
+    return (
+      <p className="px-5 pt-10 text-center text-[12px] text-gl-text-secondary">
+        Only the owner can see alerts. <Link href="/sales/sell" className="font-semibold text-gl-brand">Back to selling</Link>
+      </p>
+    );
   }
 
   if (!recipient) {

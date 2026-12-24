@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { salesErrorText } from "@/components/sales/errors";
 import { PlayNote } from "@/components/till/voice";
@@ -23,7 +23,13 @@ export default function SellPage() {
   const request = useSalesBookStore((s) => s.requests.find((r) => r.id === s.activeRequestId && r.sellerId === sellerId));
   const pickRequest = useSalesBookStore((s) => s.pickRequest);
   const { quickItems, entries, hasHydrated, startDay, recordSale, addQuickItem } = useSalesBookStore();
-  const [order, setOrder] = useState<Record<string, number>>({});
+  // "Order again" hands its order over through the store, so it survives a reload with data off.
+  const [draft] = useState(() => useSalesBookStore.getState().draft);
+  const [order, setOrder] = useState<Record<string, number>>(() => draft?.order ?? {});
+  const [buyer, setBuyer] = useState(draft?.customerId);
+  const [askRef, setAskRef] = useState(false);
+  const [ref, setRef] = useState("");
+  useEffect(() => useSalesBookStore.getState().takeDraft(), []);
   const [given, setGiven] = useState<number | null>(null);
   const [savedId, setSavedId] = useState("");
   const [error, setError] = useState("");
@@ -63,19 +69,22 @@ export default function SellPage() {
     setOrder((o) => ({ ...o, [id]: Math.max(0, (o[id] ?? 0) + by) }));
   };
 
-  const pay = (payment: "cash" | "momo" | "owing", customerId?: string) => {
+  const pay = (payment: "cash" | "momo" | "owing", customerId = buyer, momoRef?: string) => {
     // The first sale opens the day, with the cash counted at the last close.
     if (!openDayOf(useSalesBookStore.getState().days, sellerId)) {
       const started = startDay();
       if (!started.ok) return setError(salesErrorText[started.error]);
     }
     const lines = items.filter((q) => order[q.id]).map((q) => ({ itemKey: `q:${q.id}`, quantity: order[q.id] }));
-    const result = recordSale({ lines, payment, source: "in_person", customerId });
+    const result = recordSale({ lines, payment, source: "in_person", customerId, momoRef });
     if (!result.ok) return setError(salesErrorText[result.error]);
     setOrder({});
     setGiven(null);
     setSavedId(result.id);
     setOwing(false);
+    setBuyer(undefined);
+    setAskRef(false);
+    setRef("");
   };
 
   const send = (customerId: string) => {
@@ -113,6 +122,12 @@ export default function SellPage() {
         <span className="text-xs text-gl-text-secondary">Order total</span>
         <span className="text-[20px] font-semibold text-gl-text">GHS {formatMoney(total)}</span>
       </div>
+      {draft && buyer && (
+        <p className="text-xs text-gl-text mt-2">
+          Order again for {customers.find((c) => c.id === buyer)?.name}, at today&apos;s prices. Check it before saving.
+          {draft.missing && " Some things are no longer sold."}
+        </p>
+      )}
       {saved && (
         <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 my-2 flex items-center justify-between text-xs text-gl-text">
           Saved GHS {formatMoney(saved.totalGHS)}
@@ -156,8 +171,17 @@ export default function SellPage() {
           {given !== null && <p className="text-[15px] font-semibold text-gl-text mb-1.5">Change: GHS {formatMoney(roundMoney(given - total))}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button onClick={() => pay("cash")} className="bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold">Cash</button>
-            <button onClick={() => pay("momo")} className="border border-gl-brand text-gl-brand rounded-lg py-3 text-[13px] font-semibold">MoMo</button>
+            <button onClick={() => setAskRef(!askRef)} className="border border-gl-brand text-gl-brand rounded-lg py-3 text-[13px] font-semibold">MoMo</button>
           </div>
+          {askRef && (
+            <div className="mt-2 space-y-1.5">
+              <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Reference from the MoMo SMS" aria-label="MoMo reference" className={`w-full ${field}`} />
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => (ref.trim() ? pay("momo", buyer, ref) : setError(salesErrorText.bad_ref))} className="bg-gl-brand text-white rounded-lg py-2.5 text-xs font-semibold">Save with reference</button>
+                <button onClick={() => pay("momo")} className="border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text">No SMS yet</button>
+              </div>
+            </div>
+          )}
           {credit && (
             <button onClick={() => setOwing(!owing)} className="w-full text-xs font-semibold text-gl-text-secondary py-2.5">Owing (pays later)</button>
           )}

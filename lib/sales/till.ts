@@ -20,7 +20,7 @@ export function receiptLines(shop: string, e: SaleEntry, buyer?: string): string
     ...e.lines.map((l) => `${l.quantity} x ${l.name}   ${formatMoney(l.quantity * l.unitPriceGHS)}`),
     ...(e.deliveryGHS ? [`Delivery   ${formatMoney(e.deliveryGHS)}`] : []),
     `Total   GHS ${formatMoney(e.totalGHS)}`,
-    `Paid: ${e.payment === "momo" ? "MoMo" : e.payment === "cash" ? "Cash" : e.payment === "owing" ? "Not yet (owing)" : "Other"}`,
+    `Paid: ${e.payment === "momo" ? (e.momoRef ? `MoMo, ref ${e.momoRef}` : "MoMo (not confirmed)") : e.payment === "cash" ? "Cash" : e.payment === "owing" ? "Not yet (owing)" : "Other"}`,
   ];
 }
 

@@ -26,6 +26,7 @@ import {
   openDayOf,
   creditOn,
   creditRoom,
+  lastOrderOf,
   PAYMENTS,
   round2,
   SOURCES,
@@ -41,6 +42,9 @@ import type { ShopActor, TillHandover, OrderRequest, NearbyOrder, CashNote, Shop
 // delete-style action is ever added (lib/store/useOrdersAudit.test.ts).
 
 export type SalesError =
+  | "owner_only"
+  | "bad_ref"
+  | "ref_used"
   | "credit_off"
   | "not_approved"
   | "over_limit"
@@ -68,6 +72,7 @@ export type NewSaleInput = {
   replacesEntryId?: string;
   cashTakenToday?: boolean; // only counts on a cash replacement
   customerId?: string; // required when the payment is "owing"
+  momoRef?: string;
   deliveryGHS?: number;
 };
 
@@ -89,6 +94,10 @@ type SalesState = {
   customers: ShopCustomer[];
   cashNotes: CashNote[];
   creditBySeller: Record<string, boolean>;
+  draft?: { sellerId: string; customerId: string; order: Record<string, number>; missing: boolean };
+  orderAgain: (customerId: string) => SalesOutcome;
+  takeDraft: () => void;
+  setMomoRef: (id: string, ref: string) => SalesOutcome; // a sale or a debt payment
   setCredit: (on: boolean) => SalesOutcome;
   updateCustomer: (id: string, patch: { phone: string; creditLimit: string; payBy: string }) => SalesOutcome;
   addCustomer: (input: { name: string; phone?: string; landmark?: string }) => SalesOutcome<{ id: string }>;
@@ -137,6 +146,15 @@ function applyStock(set: (fn: (s: SalesState) => Partial<SalesState>) => void, s
   }
 }
 
+// A MoMo transaction ID as typed: letters and digits, spaces ignored.
+const cleanRef = (ref: string) => {
+  const r = ref.replace(/\s/g, "").toUpperCase();
+  return /^[A-Z0-9.-]{4,30}$/.test(r) ? r : null;
+};
+// One SMS pays for one thing. A voided record frees its reference.
+const refUsed = (s: { entries: SaleEntry[]; cashNotes: CashNote[] }, sellerId: string, ref: string) =>
+  [...s.entries, ...s.cashNotes].some((x) => x.sellerId === sellerId && !x.voided && x.momoRef === ref);
+
 export const useSalesBookStore = create<SalesState>()(
   persist(
     (set, get) => ({
@@ -178,6 +196,9 @@ export const useSalesBookStore = create<SalesState>()(
         }
         const by = currentOperatorActorSync();
         if (!canShop(by.role, "record")) return { ok: false, error: "forbidden" };
+        const momoRef = input.payment === "momo" && input.momoRef?.trim() ? cleanRef(input.momoRef) : undefined;
+        if (momoRef === null) return { ok: false, error: "bad_ref" };
+        if (momoRef && refUsed(get(), sellerId, momoRef)) return { ok: false, error: "ref_used" };
         const day = openDayOf(get().days, sellerId);
         if (!day) return { ok: false, error: "no_open_day" };
         if (input.lines.length === 0) return { ok: false, error: "empty" };
@@ -260,7 +281,8 @@ export const useSalesBookStore = create<SalesState>()(
           sync: "pending",
           ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}),
           ...(input.replacesEntryId ? { replacesEntryId: input.replacesEntryId } : {}),
-          ...(input.payment === "owing" ? { customerId: input.customerId } : {}),
+          ...(get().customers.some((c) => c.id === input.customerId && c.sellerId === sellerId) ? { customerId: input.customerId } : {}),
+          ...(momoRef ? { momoRef } : {}),
           ...(input.replacesEntryId && input.payment === "cash" && input.cashTakenToday ? { cashTakenToday: true } : {}),
         };
         set((s) => ({ entries: [entry, ...s.entries] }));
@@ -278,6 +300,8 @@ export const useSalesBookStore = create<SalesState>()(
         if (entry.kind !== "sale" || entry.voided) return { ok: false, error: "invalid" };
         const day = get().days.find((d) => d.id === entry.dayId);
         if (!day || day.closed) return { ok: false, error: "day_closed" }; // a closed day is corrected, not voided
+        // Voiding a credit sale removes a debt, so that is the owner's call (7-B32c).
+        if (entry.payment === "owing" && by.role !== "owner") return { ok: false, error: "owner_only" };
         const mine = entry.by.role === by.role && entry.by.id === by.id;
         if (!canShop(by.role, mine ? "void_own_open_day" : "void_any_open_day")) return { ok: false, error: "forbidden" };
         if (reason.trim().length < MIN_REASON) return { ok: false, error: "reason_required" };
@@ -373,6 +397,42 @@ export const useSalesBookStore = create<SalesState>()(
       customers: [],
       cashNotes: [],
       creditBySeller: {},
+
+      // The customer's last order, put back on the till at today's prices. Nothing is saved yet.
+      orderAgain: (customerId) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const last = lastOrderOf(get().entries, sellerId, customerId);
+        if (!last) return { ok: false, error: "not_found" };
+        const order: Record<string, number> = {};
+        let missing = false;
+        for (const l of last.lines) {
+          const q = get().quickItems.find((x) => `q:${x.id}` === l.itemKey && x.sellerId === sellerId && !x.archived);
+          if (q) order[q.id] = (order[q.id] ?? 0) + l.quantity;
+          else missing = true;
+        }
+        set({ draft: { sellerId, customerId, order, missing } });
+        return { ok: true };
+      },
+      takeDraft: () => set({ draft: undefined }),
+
+      // Added once, when the SMS comes. It records what the shop typed; it is not proof of payment.
+      setMomoRef: (id, ref) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const clean = cleanRef(ref);
+        if (!clean) return { ok: false, error: "bad_ref" };
+        const waits = (x: { id: string; sellerId: string; momoRef?: string; voided?: unknown }) => x.id === id && x.sellerId === sellerId && !x.momoRef && !x.voided;
+        if (!get().entries.some((e) => waits(e) && e.payment === "momo") && !get().cashNotes.some((n) => waits(n) && n.method === "momo")) {
+          return { ok: false, error: "not_found" };
+        }
+        if (refUsed(get(), sellerId, clean)) return { ok: false, error: "ref_used" };
+        set((s) => ({
+          entries: s.entries.map((e) => (e.id === id ? { ...e, momoRef: clean } : e)),
+          cashNotes: s.cashNotes.map((n) => (n.id === id ? { ...n, momoRef: clean } : n)),
+        }));
+        return { ok: true };
+      },
 
       // Credit is the owner's call: whether the shop gives it, to whom and how much (7-B32b).
       setCredit: (on) => {

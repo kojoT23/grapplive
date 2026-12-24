@@ -17,6 +17,8 @@ export type NewNotification = {
   title: string;
   body: string;
   href?: string;
+  key?: string;
+  at?: number; // when it happened, if not now
 };
 
 type NotificationsState = {
@@ -61,13 +63,17 @@ export const useNotificationsStore = create<NotificationsState>()(
           title: input.title,
           body: input.body,
           href: input.href,
-          createdAt: Date.now(),
+          createdAt: input.at ?? Date.now(),
+          ...(input.key ? { key: input.key } : {}),
         };
         set((state) => {
-          const mine = state.items.filter((n) => n.recipient === recipient);
+          const mine = state.items.filter((n) => n.recipient === recipient && !(input.key && n.key === input.key));
           const others = state.items.filter((n) => n.recipient !== recipient);
           // Keep this person's newest MAX_PER_RECIPIENT, including the new one.
-          const kept = [note, ...mine.sort((a, b) => b.createdAt - a.createdAt)].slice(0, MAX_PER_RECIPIENT);
+          // Running totals are dropped first, so they never push out a problem.
+          const kept = [note, ...mine.sort((a, b) => b.createdAt - a.createdAt)]
+            .sort((a, b) => Number(!!a.key) - Number(!!b.key))
+            .slice(0, MAX_PER_RECIPIENT);
           return { items: [...others, ...kept] };
         });
       },
