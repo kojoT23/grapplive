@@ -2,6 +2,7 @@
 
 import { IconChartBar, IconReceipt, IconHome, IconList, IconShoppingCart } from "@tabler/icons-react";
 import { useState } from "react";
+import { OfflineTill } from "@/components/system/OfflineTill";
 import { TabBar } from "@/components/ui/TabBar";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useAppStore } from "@/lib/store/useAppStore";
@@ -28,7 +29,13 @@ export function TillTabs({ active }: { active: string }) {
     { href: "/sales/receipts", label: "Receipts", icon: IconReceipt },
     { href: "/sales/report", label: "My work", icon: IconChartBar },
   ];
-  return <TabBar tabs={isAttendant ? attendantTabs : tabs} activeHref={active} />;
+  // Attendants and a shop that starts on another screen get the offline copy too.
+  return (
+    <>
+      <OfflineTill />
+      <TabBar tabs={isAttendant ? attendantTabs : tabs} activeHref={active} />
+    </>
+  );
 }
 
 // The receipt as a picture, shared from the shop's own phone. Where the browser can't share a

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { OfflineTill } from "@/components/system/OfflineTill";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
 import { useAppStore } from "@/lib/store/useAppStore";
@@ -73,7 +74,7 @@ export function TillHome() {
       {low.length > 0 && <p className="text-xs text-gl-text-secondary mb-3">Running low: {low.map((q) => q.name).join(", ")}</p>}
       <div className="grid grid-cols-3 gap-2">
         {cards.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className="bg-white border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text flex flex-col items-center gap-1 active:bg-gl-bg-muted">
+          <Link key={href} href={href} className="bg-white border border-gl-border-strong rounded-lg py-2.5 text-xs font-semibold text-gl-text flex flex-col items-center text-center gap-1 active:bg-gl-bg-muted">
             <Icon size={16} />
             {label}
           </Link>
@@ -87,6 +88,7 @@ export function TillHome() {
           Switch to buying
         </button>
       )}
+      <OfflineTill show />
       <TillTabs active="/dashboard" />
     </div>
   );
