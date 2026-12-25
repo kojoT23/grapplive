@@ -66,6 +66,24 @@ export default function ReportPage() {
           ["Voided sales", String(r.voided)],
         ]}
       />
+      {!isAttendant && (r.costed > 0 ? (
+        <>
+          <Rows
+            title="Profit"
+            rows={[
+              ["Sales with a cost", ghs(r.costed)],
+              ["What they cost you", ghs(r.cost)],
+              ...(r.delivery > 0 ? [["Delivery charges", ghs(r.delivery)] as [string, string]] : []),
+              ["Other money out", ghs(r.expenses)],
+              ["Profit", r.profit < 0 ? `Loss ${ghs(-r.profit)}` : ghs(r.profit)],
+              ...(r.noCost > 0 ? [["Left out, no cost known", ghs(r.noCost)] as [string, string]] : []),
+            ]}
+          />
+          <p className="text-xs text-gl-text-secondary mb-2">Counts sales on credit, paid or not.</p>
+        </>
+      ) : (
+        <p className="text-xs text-gl-text-secondary mb-2">To see profit, use Restock on My items so the app knows what things cost.</p>
+      ))}
       {!isAttendant && <Rows title="Who sold" rows={r.people.map(([n, v]) => [n, ghs(v)])} />}
       <Rows title="Cash counts when the phone changed hands" rows={r.handovers.map((h) => [`${h.from.role === "owner" ? "Owner" : h.from.name} to ${h.toName}, ${formatWhen(h.at)}`, gap(h.differenceGHS)])} />
       <Rows title="Days closed" rows={r.closes.map((c) => [`${formatWhen(c.at)}, ${c.by.role === "owner" ? "Owner" : c.by.name}`, gap(c.differenceGHS)])} />

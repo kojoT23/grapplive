@@ -24,6 +24,8 @@ export type SaleLine = {
   listPriceGHS: number; // the price on the list when it was sold
   unitPriceGHS: number; // what was actually charged (haggling is normal)
   stockTaken: number;
+  short?: boolean; // the item is counted and there were fewer than sold
+  unitCostGHS?: number; // what each one cost when sold, so a later price doesn't change old profit (7-B33)
 };
 
 export type SyncState = "pending" | "synced";
@@ -120,6 +122,7 @@ export type QuickItem = {
   name: string;
   priceGHS: number;
   stockCount?: number; // optional: leave out to not track stock
+  costGHS?: number; // latest cost of one, owner only (7-B33)
   createdAt: number;
   createdBy: ShopActor;
   pending?: boolean; // added by an attendant; the owner has not accepted it yet
@@ -145,6 +148,7 @@ export type CashNote = {
   at: number;
   by: ShopActor;
   momoRef?: string;
+  restock?: { itemId: string; quantity: number; unitCostGHS: number; previousCostGHS?: number }; // stock bought from the till
   voided?: { at: number; by: ShopActor };
 };
 

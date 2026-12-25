@@ -35,16 +35,35 @@ export function shopReport(input: {
   }
   const byBiggest = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]);
 
+  // Profit (7-B33): only lines whose cost was known when sold. The rest are shown, not counted as free.
+  let costed = 0, cost = 0, noCost = 0;
+  for (const e of sales) {
+    for (const l of e.lines) {
+      const amount = l.quantity * l.unitPriceGHS;
+      if (l.unitCostGHS === undefined) noCost += amount;
+      else {
+        costed += amount;
+        cost += l.quantity * l.unitCostGHS;
+      }
+    }
+  }
+  const delivery = sum(sales.map((e) => ({ amount: e.deliveryGHS ?? 0 })));
+  const out = input.cashNotes.filter((n) => n.sellerId === sellerId && n.kind === "money_out" && !n.voided && n.at >= since && mine(n.by.id));
+  // Stock bought is already counted as cost when it sells, so it is not an expense as well.
+  const expenses = sum(out.filter((n) => !n.restock).map((n) => ({ amount: n.amountGHS })));
+
   return {
+    costed: roundMoney(costed),
+    cost: roundMoney(cost),
+    noCost: roundMoney(noCost),
+    delivery,
+    expenses,
+    profit: roundMoney(costed - cost + delivery - expenses),
     total: sum(sales.map((e) => ({ amount: e.totalGHS }))),
     cash: paid("cash"),
     momo: paid("momo"),
     owing: paid("owing"),
-    moneyOut: sum(
-      input.cashNotes
-        .filter((n) => n.sellerId === sellerId && n.kind === "money_out" && !n.voided && n.at >= since && mine(n.by.id))
-        .map((n) => ({ amount: n.amountGHS }))
-    ),
+    moneyOut: sum(out.map((n) => ({ amount: n.amountGHS }))),
     voided: all.length - sales.length,
     people: byBiggest(people),
     bestSellers: byBiggest(items).slice(0, 5),

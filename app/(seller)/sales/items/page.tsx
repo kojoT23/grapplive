@@ -5,12 +5,14 @@ import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { NewItems } from "@/components/till/NewItems";
 import { useTillShop } from "@/components/till/shared";
+import { Restock } from "@/components/till/Restock";
 import { salesErrorText } from "@/components/sales/errors";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { actorLabel, ghs } from "@/lib/sales/rules";
 import type { QuickItem } from "@/lib/sales/types";
+import { formatMoney } from "@/lib/money";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
 const field = "w-full border border-gl-border-strong rounded-lg px-3 py-2 text-gl-text outline-none focus:border-gl-brand";
@@ -18,11 +20,22 @@ const field = "w-full border border-gl-border-strong rounded-lg px-3 py-2 text-g
 function ItemCard({ item }: { item: QuickItem }) {
   const updateQuickItem = useSalesBookStore((s) => s.updateQuickItem);
   const archiveQuickItem = useSalesBookStore((s) => s.archiveQuickItem);
-  const [mode, setMode] = useState<"view" | "edit" | "archive">("view");
+  const [mode, setMode] = useState<"view" | "edit" | "archive" | "restock">("view");
   const [name, setName] = useState(item.name);
   const [price, setPrice] = useState(String(item.priceGHS));
   const [stock, setStock] = useState(item.stockCount === undefined ? "" : String(item.stockCount));
+  const [cost, setCost] = useState("");
   const [error, setError] = useState("");
+
+  // Start from the item as it is now: sales and restocks change it behind this form.
+  const edit = () => {
+    setName(item.name);
+    setPrice(String(item.priceGHS));
+    setStock(item.stockCount === undefined ? "" : String(item.stockCount));
+    setCost(item.costGHS === undefined ? "" : String(item.costGHS));
+    setError("");
+    setMode("edit");
+  };
 
   const save = () => {
     const result = updateQuickItem(item.id, {
@@ -30,6 +43,7 @@ function ItemCard({ item }: { item: QuickItem }) {
       priceGHS: Number(price),
       // Left empty: stock stays as it is (or stays untracked).
       ...(stock.trim() === "" ? {} : { stockCount: Number(stock) }),
+      ...(cost.trim() === "" ? {} : { costGHS: Number(cost) }),
     });
     if (!result.ok) {
       setError(salesErrorText[result.error]);
@@ -61,6 +75,10 @@ function ItemCard({ item }: { item: QuickItem }) {
               <input id={`s-${item.id}`} inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value)} placeholder={item.stockCount === undefined ? "Not counted" : ""} className={field} />
             </div>
           </div>
+          <label htmlFor={`c-${item.id}`} className="block text-xs text-gl-text-secondary mb-0.5">
+            Cost of one (GHS, optional)
+          </label>
+          <input id={`c-${item.id}`} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} className={`${field} mb-2`} />
           {error && (
             <p className="text-xs text-gl-red mb-2" role="alert">
               {error}
@@ -87,7 +105,9 @@ function ItemCard({ item }: { item: QuickItem }) {
             <p className="text-xs font-semibold text-gl-text min-w-0 truncate">{item.name}</p>
             <p className="text-xs font-semibold text-gl-text shrink-0">{ghs(item.priceGHS)}</p>
           </div>
-          <p className="text-xs text-gl-text-secondary">{item.stockCount === undefined ? "Stock not counted" : `${item.stockCount} in stock`}</p>
+          <p className="text-xs text-gl-text-secondary">{item.stockCount === undefined ? "Stock not counted" : `${item.stockCount} in stock`}
+            {item.costGHS !== undefined && ` · costs GHS ${formatMoney(item.costGHS)}`}
+          </p>
           {mode === "archive" ? (
             <div className="mt-1.5">
               <p className="text-xs text-gl-text mb-1.5">Stop selling {item.name}? It stays in past sales and reports.</p>
@@ -111,10 +131,15 @@ function ItemCard({ item }: { item: QuickItem }) {
                 </p>
               )}
             </div>
+          ) : mode === "restock" ? (
+            <Restock item={item} onDone={() => setMode("view")} />
           ) : (
             <div className="flex gap-4 mt-1">
-              <button onClick={() => setMode("edit")} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
-                Edit or restock
+              <button onClick={() => setMode("restock")} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
+                Restock
+              </button>
+              <button onClick={edit} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
+                Edit
               </button>
               <button onClick={() => setMode("archive")} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
                 Stop selling

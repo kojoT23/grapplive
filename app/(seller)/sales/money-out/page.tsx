@@ -27,6 +27,7 @@ export default function MoneyOutPage() {
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
       <h1 className="text-[14px] font-semibold text-gl-text mb-2">Money out of the till</h1>
+      <p className="text-xs text-gl-text-secondary mb-2">Buying stock? Use Restock on My items instead, so profit is right.</p>
       <div className="space-y-1.5">
         <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Amount (GHS)" aria-label="Amount" className={field} />
         <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What for? e.g. supplier, light bill" aria-label="Reason" className={field} />

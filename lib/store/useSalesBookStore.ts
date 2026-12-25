@@ -116,7 +116,9 @@ type SalesState = {
   recordHandover: (input: { countedGHS: number; from: ShopActor; toName: string }) => void;
   acceptItem: (id: string) => SalesOutcome;
   nameBuyer: (entryId: string, name: string) => void;
-  updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number }) => SalesOutcome;
+  updateQuickItem: (id: string, patch: { name?: string; priceGHS?: number; stockCount?: number; costGHS?: number }) => SalesOutcome;
+  // Owner only. Adds what arrived, keeps its latest cost, and takes it from the till if paid from there.
+  restock: (id: string, input: { quantity: number; paidGHS: number; fromTill: boolean }) => SalesOutcome;
   archiveQuickItem: (id: string) => SalesOutcome;
 
   // Called by a sync adapter once the server has an entry. Nothing in the
@@ -222,6 +224,7 @@ export const useSalesBookStore = create<SalesState>()(
           let name: string;
           let listPrice: number;
           let stock: number | undefined;
+          let cost: number | undefined;
           if (raw.itemKey.startsWith("p:")) {
             const p = catalog.find((x) => x.id === raw.itemKey.slice(2) && x.sellerId === sellerId && x.status !== "draft");
             if (!p) return { ok: false, error: "not_found" };
@@ -234,6 +237,7 @@ export const useSalesBookStore = create<SalesState>()(
             name = q.name;
             listPrice = q.priceGHS;
             stock = q.stockCount;
+            cost = q.costGHS;
           } else return { ok: false, error: "invalid" };
 
           const unitPriceGHS = raw.unitPriceGHS ?? listPrice;
@@ -248,6 +252,8 @@ export const useSalesBookStore = create<SalesState>()(
             listPriceGHS: listPrice,
             unitPriceGHS,
             stockTaken: stock === undefined ? 0 : Math.min(raw.quantity, available),
+            ...(stock !== undefined && available < raw.quantity ? { short: true } : {}),
+            ...(cost !== undefined ? { unitCostGHS: cost } : {}),
           });
         }
 
@@ -507,6 +513,19 @@ export const useSalesBookStore = create<SalesState>()(
         if (!note) return { ok: false, error: "not_found" };
         if (by.role !== "owner" || openDayOf(get().days, note.sellerId)?.id !== note.dayId) return { ok: false, error: "forbidden" };
         set((s) => ({ cashNotes: s.cashNotes.map((n) => (n.id === id ? { ...n, voided: { at: Date.now(), by } } : n)) }));
+        // Striking out a restock takes its stock back, and its cost if nothing newer replaced it.
+        const back = note.restock;
+        if (back) {
+          set((s) => ({
+            quickItems: s.quickItems.map((q) =>
+              q.id !== back.itemId ? q : {
+                ...q,
+                stockCount: q.stockCount === undefined ? undefined : Math.max(0, q.stockCount - back.quantity),
+                costGHS: q.costGHS === back.unitCostGHS ? back.previousCostGHS : q.costGHS,
+              }
+            ),
+          }));
+        }
         return { ok: true };
       },
 
@@ -639,6 +658,35 @@ export const useSalesBookStore = create<SalesState>()(
         return { ok: true, id: item.id };
       },
 
+      restock: (id, { quantity, paidGHS, fromTill }) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        if (!sellerId || by.role !== "owner") return { ok: false, error: "forbidden" };
+        const item = get().quickItems.find((q) => q.id === id && q.sellerId === sellerId && !q.archived);
+        if (!item) return { ok: false, error: "not_found" };
+        const count = (item.stockCount ?? 0) + quantity;
+        if (!Number.isInteger(quantity) || quantity < 1 || stockProblem(count) || !(paidGHS > 0) || paidGHS > MAX_PRICE_GHS || round2(paidGHS) !== paidGHS) {
+          return { ok: false, error: "invalid" };
+        }
+        // Four places: one sweet can cost a fraction of a pesewa.
+        const unitCostGHS = Math.round((paidGHS / quantity) * 10000) / 10000;
+        if (fromTill) {
+          if (!openDayOf(get().days, sellerId)) {
+            const started = get().startDay();
+            if (!started.ok) return started;
+          }
+          const day = openDayOf(get().days, sellerId)!;
+          const note: CashNote = {
+            id: crypto.randomUUID(), sellerId, dayId: day.id, kind: "money_out", amountGHS: paidGHS, method: "cash",
+            reason: `Restock: ${quantity} × ${item.name}`, at: Date.now(), by,
+            restock: { itemId: id, quantity, unitCostGHS, ...(item.costGHS !== undefined ? { previousCostGHS: item.costGHS } : {}) },
+          };
+          set((s) => ({ cashNotes: [...s.cashNotes, note] }));
+        }
+        set((s) => ({ quickItems: s.quickItems.map((q) => (q.id === id ? { ...q, stockCount: count, costGHS: unitCostGHS } : q)) }));
+        return { ok: true };
+      },
+
       updateQuickItem: (id, patch) => {
         const sellerId = session();
         if (!sellerId) return { ok: false, error: "forbidden" };
@@ -650,11 +698,14 @@ export const useSalesBookStore = create<SalesState>()(
         if (name.length < 1 || name.length > 60) return { ok: false, error: "invalid" };
         if (!Number.isFinite(priceGHS) || priceGHS <= 0 || priceGHS > MAX_PRICE_GHS || round2(priceGHS) !== priceGHS) return { ok: false, error: "invalid" };
         if (patch.stockCount !== undefined && stockProblem(patch.stockCount)) return { ok: false, error: "invalid" };
+        const cost = patch.costGHS;
+        if (cost !== undefined && currentOperatorActorSync().role !== "owner") return { ok: false, error: "forbidden" };
+        if (cost !== undefined && !(cost > 0 && cost <= MAX_PRICE_GHS)) return { ok: false, error: "invalid" };
         const clash = get().quickItems.some((q) => q.id !== id && q.sellerId === sellerId && !q.archived && q.name.toLowerCase() === name.toLowerCase());
         if (clash) return { ok: false, error: "name_taken" };
         set((s) => ({
           quickItems: s.quickItems.map((q) =>
-            q.id === id ? { ...q, name, priceGHS, ...(patch.stockCount !== undefined ? { stockCount: patch.stockCount } : {}) } : q
+            q.id === id ? { ...q, name, priceGHS, ...(patch.stockCount !== undefined ? { stockCount: patch.stockCount } : {}), ...(cost !== undefined ? { costGHS: cost } : {}) } : q
           ),
         }));
         return { ok: true };

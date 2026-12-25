@@ -62,7 +62,7 @@ export function EntryRow({ entry, action, onAction, showDate, corrected, extra }
         {entry.lines.some((l) => l.unitPriceGHS !== l.listPriceGHS) && !isCorrection && (
           <span className="text-xs bg-gl-bg-muted text-gl-text-secondary rounded px-1.5 py-0.5">Price changed</span>
         )}
-        {!isCorrection && entry.lines.some((l) => l.stockTaken < l.quantity && !entry.voided) && (
+        {!isCorrection && !entry.voided && entry.lines.some((l) => l.short) && (
           <span className="text-xs bg-gl-amber-soft-bg text-gl-amber-soft-text rounded px-1.5 py-0.5">Stock was lower than sold</span>
         )}
         {entry.sync === "pending" && <span className="text-xs bg-gl-bg-muted text-gl-text-secondary rounded px-1.5 py-0.5">Saved on this phone</span>}
