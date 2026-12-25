@@ -13,10 +13,10 @@ export type GrappCategoryTile = {
 };
 
 export const grappCategoryTiles: GrappCategoryTile[] = [
-  { slug: "women", label: "Women", productCount: 1253, bgColor: "#F3D2DE", imageSrc: "/categories/category-women.jpg" },
+  { slug: "women", label: "Women", productCount: 1253, bgColor: "#EFE6D8", imageSrc: "/categories/category-women.jpg" },
   { slug: "men", label: "Men", productCount: 984, bgColor: "#CFDAE8", imageSrc: "/categories/category-men.jpg" },
   { slug: "children", label: "Children", productCount: 842, bgColor: "#F6E7B8", imageSrc: "/categories/category-children.jpg" },
   { slug: "accessories", label: "Accessories", productCount: 625, bgColor: "#E8DCC7", imageSrc: "/categories/category-accessories.jpg" },
-  { slug: "beauty", label: "Beauty", productCount: 532, bgColor: "#F0DDE6", imageSrc: "/categories/category-beauty.jpg" },
+  { slug: "beauty", label: "Beauty", productCount: 532, bgColor: "#E8DCC7", imageSrc: "/categories/category-beauty.jpg" },
   { slug: "electronics", label: "Electronics", productCount: 742, bgColor: "#2B2E36", imageSrc: "/categories/category-electronics.jpg" },
 ];

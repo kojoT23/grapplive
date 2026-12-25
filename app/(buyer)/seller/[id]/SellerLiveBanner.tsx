@@ -22,7 +22,7 @@ export function SellerLiveBanner({ sellerId }: { sellerId: string }) {
   return (
     <Link
       href={`/live/${sellerId}`}
-      className="mx-3 md:mx-5 mb-3 flex items-center gap-2 bg-gl-red/10 border border-gl-red/20 rounded-lg px-3 py-2.5 active:bg-gl-red/15 transition-colors"
+      className="mx-3 md:mx-5 mb-3 flex items-center gap-2 bg-gl-bg-muted border border-gl-border rounded-lg px-3 py-2.5 active:bg-gl-bg-placeholder transition-colors"
     >
       <div className="w-7 h-7 rounded-full bg-gl-red flex items-center justify-center shrink-0 gl-live-pulse">
         <IconBroadcast size={13} className="text-white" />

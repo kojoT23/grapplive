@@ -8,11 +8,24 @@ let asked = false; // once per app load is enough, and saves the shop's data
 // there (ROADMAP.md §16 phase 7-B32a). Only the built app does this, not `npm run dev`.
 export function OfflineTill({ show = false }: { show?: boolean }) {
   const [ready, setReady] = useState<boolean | null>(null);
+  const [blocked, setBlocked] = useState("");
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    // Say why, rather than staying silent: otherwise offline just "doesn't work".
+    const why =
+      process.env.NODE_ENV !== "production"
+        ? "Offline is off in npm run dev"
+        : !window.isSecureContext
+          ? "Offline needs an https link"
+          : !("serviceWorker" in navigator)
+            ? "This browser can't work offline"
+            : "";
+    if (why) {
+      const t = setTimeout(() => setBlocked(why), 0);
+      return () => clearTimeout(t);
+    }
     const onMessage = (e: MessageEvent) => {
-      if (e.data?.type === "till-ready" && e.data.ready) setReady(true);
+      if (e.data?.type === "till-ready") setReady((r) => r || !!e.data.ready);
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     // Already kept from an earlier visit?
@@ -30,10 +43,11 @@ export function OfflineTill({ show = false }: { show?: boolean }) {
         // Ask the browser not to clear the shop's records when the phone is low on space.
         navigator.storage?.persist?.().catch(() => {});
       })
-      .catch(() => {});
+      .catch(() => setBlocked("Offline could not start in this browser"));
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, []);
 
+  if (show && blocked) return <p className="text-xs font-semibold text-gl-amber-soft-text text-center py-2">{blocked}</p>;
   if (!show || ready === null) return null;
   return (
     <p className="text-xs text-gl-text-secondary text-center py-2">

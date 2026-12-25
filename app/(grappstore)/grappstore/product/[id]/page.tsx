@@ -178,7 +178,7 @@ export default function GrappStoreProductPage() {
             </span>
           )}
           {product.discountPercent && (
-            <span className="text-xs font-semibold text-gl-red bg-gl-red/10 px-1.5 py-0.5 rounded">
+            <span className="text-xs font-semibold text-gl-red bg-gl-bg-muted px-1.5 py-0.5 rounded">
               -{product.discountPercent}%
             </span>
           )}

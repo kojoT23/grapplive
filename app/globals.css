@@ -4,7 +4,7 @@
   /* Contrast (ROADMAP.md §16 phase 2): the original #F2542D was 3.45:1 against white
      (white button text, orange link text). This is 4.7:1. */
   --color-gl-brand: #D23F1B;
-  --color-gl-brand-soft-bg: #FDE8E3;
+  --color-gl-brand-soft-bg: #F2F2F2;
   --color-gl-brand-soft-text: #9C3319;
   --color-gl-green: #0B6E4F;
   --color-gl-green-soft-bg: #EAF3DE;

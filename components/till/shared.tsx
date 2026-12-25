@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { IconChartBar, IconReceipt, IconHome, IconList, IconShoppingCart } from "@tabler/icons-react";
 import { useState } from "react";
 import { OfflineTill } from "@/components/system/OfflineTill";
@@ -62,6 +63,26 @@ function shareReceipt(shop: string, entry: SaleEntry, buyer?: string) {
   });
 }
 
+// The receipt itself, shown as soon as a sale is saved. Sending it is one tap.
+export function ReceiptCard({ entry, shop, onClose }: { entry: SaleEntry; shop: string; onClose: () => void }) {
+  const customer = useSalesBookStore((s) => s.customers.find((c) => c.id === entry.customerId)?.name);
+  const lines = receiptLines(shop, entry, customer ?? entry.buyerName);
+  return (
+    <div role="status" className="border border-gl-border-strong rounded-lg px-3 py-2.5 my-2 text-xs text-gl-text">
+      <p className="font-semibold text-gl-green mb-1">Saved GHS {formatMoney(entry.totalGHS)}</p>
+      <div className="border-y border-dashed border-gl-border-strong py-1.5 mb-1.5">
+        {lines.map((line, i) => (
+          <p key={i} className={i === 0 || line.startsWith("Total") ? "font-semibold" : ""}>{line}</p>
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <ReceiptButton entry={entry} shop={shop} />
+        <button onClick={onClose} className="font-semibold text-gl-text-secondary py-1">Close</button>
+      </div>
+    </div>
+  );
+}
+
 export function ReceiptButton({ entry, shop }: { entry: SaleEntry; shop: string }) {
   const customer = useSalesBookStore((s) => s.customers.find((c) => c.id === entry.customerId)?.name);
   const nameBuyer = useSalesBookStore((s) => s.nameBuyer);
@@ -70,7 +91,7 @@ export function ReceiptButton({ entry, shop }: { entry: SaleEntry; shop: string 
   return (
     <span className="flex items-center gap-2">
       {!known && (
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Buyer (optional)" aria-label="Buyer's name" className="w-32 min-w-0 border border-gl-border-strong rounded-lg px-2 py-1 text-xs text-gl-text bg-white outline-none" />
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Buyer (optional)" aria-label="Buyer's name" className="w-36 min-w-0 border border-gl-border-strong rounded-lg px-2 py-1 text-xs text-gl-text bg-white outline-none" />
       )}
       <button
         onClick={() => {

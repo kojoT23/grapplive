@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { salesErrorText } from "@/components/sales/errors";
 import { PlayNote } from "@/components/till/voice";
-import { ReceiptButton, TillTabs, useTillShop } from "@/components/till/shared";
+import { ReceiptCard, TillTabs, useTillShop } from "@/components/till/shared";
 import { formatMoney, roundMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -128,12 +128,7 @@ export default function SellPage() {
           {draft.missing && " Some things are no longer sold."}
         </p>
       )}
-      {saved && (
-        <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 my-2 flex items-center justify-between text-xs text-gl-text">
-          Saved GHS {formatMoney(saved.totalGHS)}
-          <ReceiptButton entry={saved} shop={shopName} />
-        </div>
-      )}
+      {saved && total === 0 && <ReceiptCard entry={saved} shop={shopName} onClose={() => setSavedId("")} />}
       {sent && (
         <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 my-2 flex justify-between gap-2 text-xs text-gl-text">
           {sent}

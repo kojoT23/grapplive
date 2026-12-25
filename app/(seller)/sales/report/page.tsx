@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TillTabs } from "@/components/till/shared";
+import { SalesTable } from "@/components/till/SalesTable";
 import { formatMoney } from "@/lib/money";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
@@ -14,6 +15,7 @@ const PERIODS = [
   { days: 1, label: "Today" },
   { days: 7, label: "7 days" },
   { days: 30, label: "30 days" },
+  { days: 3650, label: "All" },
 ];
 
 function Rows({ title, rows }: { title: string; rows: [string, string][] }) {
@@ -48,13 +50,14 @@ export default function ReportPage() {
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
       <h1 className="text-[14px] font-semibold text-gl-text mb-2">{isAttendant ? "My work" : "Reports"}</h1>
-      <div className="grid grid-cols-3 gap-1.5 mb-2">
+      <div className="grid grid-cols-4 gap-1.5 mb-2">
         {PERIODS.map((p) => (
           <button key={p.days} onClick={() => setPeriod(p.days)} aria-pressed={period === p.days} className={`rounded-lg border py-2 text-xs font-semibold ${period === p.days ? "border-gl-brand bg-gl-brand-soft-bg" : "border-gl-border-strong"}`}>
             {p.label}
           </button>
         ))}
       </div>
+      <SalesTable rows={r.rows} entries={entries} customers={customers} />
       <Rows
         title="Sales"
         rows={[

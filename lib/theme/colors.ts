@@ -1,6 +1,6 @@
 export const glColors = {
   brand: "#F2542D",
-  brandSoftBg: "#FDE8E3",
+  brandSoftBg: "#F2F2F2",
   brandSoftText: "#9C3319",
   green: "#0B6E4F",
   greenSoftBg: "#EAF3DE",

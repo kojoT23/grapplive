@@ -69,6 +69,12 @@ async function screen(event, path) {
     if (shop && res.ok && !res.redirected) event.waitUntil(keep(path, res.clone()).catch(() => {}));
     return res;
   });
+  if (path === "/") {
+    // Opening the bare address with no data goes to the shop, if the shop is kept.
+    return network.catch(async () =>
+      (await (await caches.open(CACHE)).match("/dashboard")) ? Response.redirect(self.location.origin + "/dashboard") : noData()
+    );
+  }
   if (!cached) return network.catch(noData);
   const slow = new Promise((resolve) => setTimeout(() => resolve(cached), WAIT_MS));
   return Promise.race([network.then((res) => (res.ok ? res : cached)), slow]).catch(() => cached);

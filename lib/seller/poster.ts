@@ -12,7 +12,7 @@ export const REVIEW_CARD_SIZE = { width: 1080, height: 1080 } as const;
 
 export const POSTER_COLORS = {
   brand: "#D23F1B",
-  brandSoft: "#FDE8E3",
+  brandSoft: "#F2F2F2",
   text: "#111111",
   muted: "#5B5B5B",
   white: "#FFFFFF",

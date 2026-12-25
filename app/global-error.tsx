@@ -44,7 +44,7 @@ export default function GlobalError({
           <button
             onClick={reset}
             style={{
-              backgroundColor: "#D6127A",
+              backgroundColor: "#D23F1B",
               color: "white",
               fontSize: "12px",
               fontWeight: 600,

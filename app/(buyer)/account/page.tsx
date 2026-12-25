@@ -132,7 +132,7 @@ export default function AccountPage() {
   return (
     <div className="pb-16">
       <div className="bg-gl-text px-3 md:px-5 pt-5 pb-5 relative overflow-hidden">
-        <div className="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-gl-brand/20" />
+        <div className="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-white/10" />
         <div className="relative flex items-center gap-3">
           <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center shrink-0 border-2 border-white/20">
             <IconUserCircle size={34} className="text-white" />
@@ -169,7 +169,7 @@ export default function AccountPage() {
 
       <Link
         href="/account/rewards"
-        className="mx-3 md:mx-5 -mt-3 relative bg-gradient-to-r from-gl-brand to-[#993556] rounded-xl p-3.5 flex items-center justify-between active:opacity-90 transition-opacity"
+        className="mx-3 md:mx-5 -mt-3 relative bg-gradient-to-r from-gl-brand to-[#9C3319] rounded-xl p-3.5 flex items-center justify-between active:opacity-90 transition-opacity"
       >
         <div className="flex items-center gap-2.5">
           <IconGift size={20} className="text-white" />

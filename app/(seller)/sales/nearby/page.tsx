@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { salesErrorText } from "@/components/sales/errors";
 import { NewRequest, PlayNote } from "@/components/till/voice";
-import { ReceiptButton, TillTabs, useTillShop } from "@/components/till/shared";
+import { ReceiptCard, TillTabs, useTillShop } from "@/components/till/shared";
 import { formatMoney, roundMoney } from "@/lib/money";
 import { creditOn, creditRoom, customerBalance } from "@/lib/sales/rules";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -29,12 +29,7 @@ export default function NearbyPage() {
   return (
     <div className="px-3 md:px-5 pt-3.5 pb-20">
       <h1 className="text-[14px] font-semibold text-gl-text mb-2">To deliver</h1>
-      {done && (
-        <div role="status" className="bg-gl-green-soft-bg rounded-lg px-3 py-2 mb-2 flex items-center justify-between gap-2 text-xs text-gl-text">
-          Saved GHS {formatMoney(done.totalGHS)}
-          <ReceiptButton entry={done} shop={shopName} />
-        </div>
-      )}
+      {done && <ReceiptCard entry={done} shop={shopName} onClose={() => setDoneId("")} />}
       {byMessage || waiting ? (
         <NewRequest />
       ) : (
