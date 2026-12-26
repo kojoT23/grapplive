@@ -13,6 +13,7 @@ import {
   IconTicket,
   IconUserPlus,
   IconHelpCircle,
+  IconSettings,
   IconBuildingStore,
   IconLogout,
   IconChevronRight,
@@ -213,6 +214,11 @@ export default function AccountPage() {
           icon={<IconUserPlus size={18} className="text-gl-text-secondary" />}
           label="Invite Friends"
           disabled
+        />
+        <QuickAction
+          icon={<IconSettings size={18} className="text-gl-text-secondary" />}
+          label="Settings"
+          onClick={() => router.push("/settings")}
         />
         <QuickAction
           icon={<IconHelpCircle size={18} className="text-gl-text-secondary" />}

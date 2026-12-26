@@ -1,5 +1,6 @@
 "use client";
 
+import { ModeSwitch } from "@/components/till/ModeSwitch";
 import { formatMoney } from "@/lib/money";
 import Link from "next/link";
 import { IconChevronRight, IconBroadcast, IconBriefcase, IconSpeakerphone, IconBuildingStore, IconCircleCheck } from "@tabler/icons-react";
@@ -49,7 +50,13 @@ export default function DashboardPage() {
           <div className="text-[13px] text-gl-text-secondary">Good morning</div>
           <div className="text-[15px] font-semibold text-gl-text">{summary.businessName}</div>
         </div>
-        <NotificationBell recipient={sellerRecipient(sellerId)} />
+        <div className="flex items-center gap-3">
+          <Link href="/settings" className="text-xs font-semibold text-gl-brand py-2">Settings</Link>
+          <NotificationBell recipient={sellerRecipient(sellerId)} />
+        </div>
+      </div>
+      <div className="px-3 md:px-5 pt-1">
+        <ModeSwitch />
       </div>
 
       <SetupChecklist hasGoneLive={lastLive !== null} />

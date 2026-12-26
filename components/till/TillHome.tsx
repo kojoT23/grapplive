@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconDeviceFloppy, IconSpeakerphone, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconDeviceFloppy, IconSettings, IconSpeakerphone, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { accountOf } from "@/lib/sales/book";
 import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { BackupReminder } from "@/components/till/Backup";
+import { ModeSwitch } from "@/components/till/ModeSwitch";
 import { OfflineTill } from "@/components/system/OfflineTill";
 import { OperatorBar } from "@/components/sales/OperatorBar";
 import { formatMoney } from "@/lib/money";
@@ -30,6 +31,7 @@ const cards = [
   { href: "/sales/team", label: "Attendants", icon: IconUserCog },
   { href: "/sales/banner", label: "Promote", icon: IconSpeakerphone },
   { href: "/sales/backup", label: "Backup", icon: IconDeviceFloppy },
+  { href: "/settings", label: "Settings", icon: IconSettings },
   { href: "/back-office", label: "More", icon: IconBook },
 ];
 
@@ -59,6 +61,7 @@ export function TillHome() {
         {!isAttendant && <NotificationBell recipient={sellerRecipient(accountOf(sellerId))} />}
       </div>
       <OperatorBar />
+      {!isAttendant && <ModeSwitch />}
       <Link href="/sales/sell" className="block text-center bg-gl-brand text-white rounded-xl py-5 text-[15px] font-semibold mb-3 active:opacity-80">
         Start order
       </Link>
