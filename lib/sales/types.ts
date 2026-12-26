@@ -183,3 +183,18 @@ export type TillHandover = {
   expectedCashGHS: number;
   differenceGHS: number;
 };
+
+// Stock that left the shelf without being sold (7-B36). Undone by voiding, never deleted.
+export const LOSS_REASONS = ["Damaged", "Expired", "Used at home"] as const;
+export type StockLoss = {
+  id: string;
+  sellerId: string;
+  itemId: string;
+  name: string;
+  quantity: number;
+  reason: (typeof LOSS_REASONS)[number];
+  unitCostGHS?: number;
+  at: number;
+  by: ShopActor;
+  voided?: { at: number; by: ShopActor };
+};

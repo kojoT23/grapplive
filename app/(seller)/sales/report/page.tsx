@@ -58,12 +58,12 @@ export default function ReportPage() {
   const { isChecking } = useRequireAuth("sell", { allowAttendant: true });
   const { sellerId, actor, isAttendant } = useShopOperator();
   const { shopName } = useTillShop();
-  const { entries, cashNotes, days, handovers, customers, quickItems, hasHydrated } = useSalesBookStore();
+  const { entries, cashNotes, days, handovers, customers, quickItems, losses, voidWriteOff, hasHydrated } = useSalesBookStore();
   const [period, setPeriod] = useState(1);
   const [now] = useState(() => Date.now());
   if (isChecking || !hasHydrated) return null;
 
-  const r = shopReport({ sellerId, since: periodStart(period, now), actorId: isAttendant ? actor.id : undefined, entries, cashNotes, days, handovers });
+  const r = shopReport({ sellerId, since: periodStart(period, now), actorId: isAttendant ? actor.id : undefined, entries, cashNotes, days, handovers, losses });
   const ghs = (n: number) => `GHS ${formatMoney(n)}`;
   const label = PERIODS.find((p) => p.days === period)!.label;
   const owed = customers
@@ -109,8 +109,8 @@ export default function ReportPage() {
       </Card>
 
       {!isAttendant && (
-        <Card title="Profit" value={r.costed === 0 ? "Not known" : r.profit < 0 ? `Loss ${ghs(-r.profit)}` : ghs(r.profit)}>
-          {r.costed > 0 ? (
+        <Card title="Profit" value={r.costed === 0 && r.lossCost === 0 ? "Not known" : r.profit < 0 ? `Loss ${ghs(-r.profit)}` : ghs(r.profit)}>
+          {r.costed > 0 || r.lossCost > 0 ? (
             <>
               <Rows
                 rows={[
@@ -118,6 +118,7 @@ export default function ReportPage() {
                   ["What they cost you", ghs(r.cost)],
                   ...(r.delivery > 0 ? [["Delivery charges", ghs(r.delivery)] as [string, string]] : []),
                   ["Other money out", ghs(r.expenses)],
+                  ...(r.lossCost > 0 ? [["Stock lost or used", ghs(r.lossCost)] as [string, string]] : []),
                   ...(r.noCost > 0 ? [["Left out, no cost known", ghs(r.noCost)] as [string, string]] : []),
                 ]}
               />
@@ -135,6 +136,17 @@ export default function ReportPage() {
           <Rows title="Best sellers" none="Nothing sold yet." rows={r.bestSellers.map(([n, q]) => [n, `${q} sold`])} />
           <Rows title={`Running low (${LOW_STOCK} or fewer)`} none="Nothing is low." rows={items.low.map((q) => [q.name, `${q.stockCount} left`])} />
           <Rows title="Not selling in these days" none="Everything sold at least once." rows={items.notSelling.map((q) => [q.name, ghs(q.priceGHS)])} />
+          {r.losses.length > 0 && (
+            <div className="mb-2">
+              <h2 className="text-xs font-semibold text-gl-text-secondary mb-0.5">Damaged, expired or used</h2>
+              {r.losses.map((l) => (
+                <div key={l.id} className="flex items-center justify-between gap-3 text-xs text-gl-text py-1 border-b border-gl-border">
+                  <span>{`${l.quantity}× ${l.name} · ${l.reason}, ${formatWhen(l.at)}${l.unitCostGHS === undefined ? " · cost not known" : ""}`}</span>
+                  <button onClick={() => voidWriteOff(l.id)} className="font-semibold text-gl-brand py-1">Undo</button>
+                </div>
+              ))}
+            </div>
+          )}
           <Link href="/sales/items" className="text-xs font-semibold text-gl-brand">Restock on My items</Link>
         </Card>
       )}

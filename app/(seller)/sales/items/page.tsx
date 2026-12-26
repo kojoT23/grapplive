@@ -5,6 +5,7 @@ import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { NewItems } from "@/components/till/NewItems";
 import { useTillShop } from "@/components/till/shared";
+import { WriteOff } from "@/components/till/WriteOff";
 import { Restock } from "@/components/till/Restock";
 import { salesErrorText } from "@/components/sales/errors";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -20,7 +21,7 @@ const field = "w-full border border-gl-border-strong rounded-lg px-3 py-2 text-g
 function ItemCard({ item }: { item: QuickItem }) {
   const updateQuickItem = useSalesBookStore((s) => s.updateQuickItem);
   const archiveQuickItem = useSalesBookStore((s) => s.archiveQuickItem);
-  const [mode, setMode] = useState<"view" | "edit" | "archive" | "restock">("view");
+  const [mode, setMode] = useState<"view" | "edit" | "archive" | "restock" | "writeoff">("view");
   const [name, setName] = useState(item.name);
   const [price, setPrice] = useState(String(item.priceGHS));
   const [stock, setStock] = useState(item.stockCount === undefined ? "" : String(item.stockCount));
@@ -131,6 +132,8 @@ function ItemCard({ item }: { item: QuickItem }) {
                 </p>
               )}
             </div>
+          ) : mode === "writeoff" ? (
+            <WriteOff item={item} onDone={() => setMode("view")} />
           ) : mode === "restock" ? (
             <Restock item={item} onDone={() => setMode("view")} />
           ) : (
@@ -138,6 +141,11 @@ function ItemCard({ item }: { item: QuickItem }) {
               <button onClick={() => setMode("restock")} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
                 Restock
               </button>
+              {!!item.stockCount && (
+                <button onClick={() => setMode("writeoff")} className="text-xs font-semibold text-gl-text-secondary py-1 active:opacity-60">
+                  Remove stock
+                </button>
+              )}
               <button onClick={edit} className="text-xs font-semibold text-gl-brand py-1 active:opacity-60">
                 Edit
               </button>

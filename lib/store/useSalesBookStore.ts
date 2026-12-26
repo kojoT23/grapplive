@@ -1,3 +1,5 @@
+import { BACKUP_LISTS, parseBackup } from "@/lib/sales/backup";
+import { LOSS_REASONS, type StockLoss } from "@/lib/sales/types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { MAX_PRICE_GHS, stockProblem } from "@/lib/validation/limits";
@@ -42,6 +44,8 @@ import type { ShopActor, TillHandover, OrderRequest, NearbyOrder, CashNote, Shop
 // delete-style action is ever added (lib/store/useOrdersAudit.test.ts).
 
 export type SalesError =
+  | "bad_file"
+  | "not_empty"
   | "owner_only"
   | "bad_ref"
   | "ref_used"
@@ -81,6 +85,12 @@ type SalesState = {
   days: SalesDay[];
   quickItems: QuickItem[];
   deviceId: string;
+  losses: StockLoss[];
+  writeOff: (itemId: string, input: { quantity: number; reason: StockLoss["reason"] }) => SalesOutcome;
+  voidWriteOff: (id: string) => SalesOutcome;
+  lastBackupBySeller: Record<string, number>;
+  markBackedUp: () => void;
+  restoreBackup: (text: string) => SalesOutcome; // owner only, and only into an empty book
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
 
@@ -403,6 +413,60 @@ export const useSalesBookStore = create<SalesState>()(
       customers: [],
       cashNotes: [],
       creditBySeller: {},
+
+      losses: [],
+      writeOff: (itemId, { quantity, reason }) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        if (!sellerId || by.role !== "owner") return { ok: false, error: "forbidden" };
+        const item = get().quickItems.find((q) => q.id === itemId && q.sellerId === sellerId && !q.archived);
+        if (!item) return { ok: false, error: "not_found" };
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > (item.stockCount ?? 0) || !LOSS_REASONS.includes(reason)) {
+          return { ok: false, error: "invalid" };
+        }
+        const loss: StockLoss = {
+          id: crypto.randomUUID(), sellerId, itemId, name: item.name, quantity, reason,
+          ...(item.costGHS !== undefined ? { unitCostGHS: item.costGHS } : {}),
+          at: Date.now(), by,
+        };
+        set((s) => ({
+          losses: [...s.losses, loss],
+          quickItems: s.quickItems.map((q) => (q.id === itemId ? { ...q, stockCount: q.stockCount! - quantity } : q)),
+        }));
+        return { ok: true };
+      },
+      voidWriteOff: (id) => {
+        const sellerId = session();
+        const by = currentOperatorActorSync();
+        if (!sellerId || by.role !== "owner") return { ok: false, error: "forbidden" };
+        const loss = get().losses.find((l) => l.id === id && l.sellerId === sellerId && !l.voided);
+        if (!loss) return { ok: false, error: "not_found" };
+        set((s) => ({
+          losses: s.losses.map((l) => (l.id === id ? { ...l, voided: { at: Date.now(), by } } : l)),
+          quickItems: s.quickItems.map((q) => (q.id === loss.itemId && q.stockCount !== undefined ? { ...q, stockCount: q.stockCount + loss.quantity } : q)),
+        }));
+        return { ok: true };
+      },
+
+      lastBackupBySeller: {},
+      markBackedUp: () => {
+        const sellerId = session();
+        if (sellerId) set((s) => ({ lastBackupBySeller: { ...s.lastBackupBySeller, [sellerId]: Date.now() } }));
+      },
+      restoreBackup: (text) => {
+        const sellerId = session();
+        if (!sellerId || currentOperatorActorSync().role !== "owner") return { ok: false, error: "forbidden" };
+        const backup = parseBackup(text);
+        if (!backup) return { ok: false, error: "bad_file" };
+        const state = get();
+        // Restoring never writes over records: it is for a new or wiped phone.
+        if (BACKUP_LISTS.some((key) => state[key].some((x) => x.sellerId === sellerId))) return { ok: false, error: "not_empty" };
+        const added = Object.fromEntries(
+          BACKUP_LISTS.map((key) => [key, [...state[key], ...backup.lists[key].map((x) => ({ ...x, sellerId }))]])
+        );
+        set({ ...added, creditBySeller: backup.creditOn === undefined ? state.creditBySeller : { ...state.creditBySeller, [sellerId]: backup.creditOn } } as Partial<SalesState>);
+        return { ok: true };
+      },
 
       // The customer's last order, put back on the till at today's prices. Nothing is saved yet.
       orderAgain: (customerId) => {

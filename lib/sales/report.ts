@@ -2,7 +2,7 @@
 // attendant sees their own work. Pure, worked out from the records.
 import { formatMoney, roundMoney } from "@/lib/money";
 import { isCorrected } from "./rules";
-import type { CashNote, QuickItem, SaleEntry, SalesDay, TillHandover } from "./types";
+import type { CashNote, QuickItem, SaleEntry, SalesDay, StockLoss, TillHandover } from "./types";
 
 export function periodStart(days: number, now: number): number {
   const d = new Date(now);
@@ -19,6 +19,7 @@ export function shopReport(input: {
   cashNotes: CashNote[];
   days: SalesDay[];
   handovers: TillHandover[];
+  losses?: StockLoss[];
 }) {
   const { sellerId, since, actorId } = input;
   const mine = (id: string) => !actorId || id === actorId;
@@ -54,13 +55,19 @@ export function shopReport(input: {
   // Stock bought is already counted as cost when it sells, so it is not an expense as well.
   const expenses = sum(out.filter((n) => !n.restock).map((n) => ({ amount: n.amountGHS })));
 
+  // Stock damaged, expired or used at home costs money without earning any (7-B36).
+  const losses = (input.losses ?? []).filter((l) => l.sellerId === sellerId && !l.voided && l.at >= since && mine(l.by.id)).sort((a, b) => b.at - a.at);
+  const lossCost = sum(losses.map((l) => ({ amount: l.quantity * (l.unitCostGHS ?? 0) })));
+
   return {
+    losses,
+    lossCost,
     costed: roundMoney(costed),
     cost: roundMoney(cost),
     noCost: roundMoney(noCost),
     delivery,
     expenses,
-    profit: roundMoney(costed - cost + delivery - expenses),
+    profit: roundMoney(costed - cost + delivery - expenses - lossCost),
     total: sum(sales.map((e) => ({ amount: e.totalGHS }))),
     cash: paid("cash"),
     momo: paid("momo"),
