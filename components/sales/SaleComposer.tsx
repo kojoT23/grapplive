@@ -1,5 +1,6 @@
 "use client";
 
+import { accountOf } from "@/lib/sales/book";
 import { roundMoney } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { IconMinus, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
@@ -54,7 +55,7 @@ export function SaleComposer({ replaces, onSaved }: { replaces?: SaleEntry; onSa
     () =>
       [
         ...products
-          .filter((p) => p.sellerId === sellerId && p.status !== "draft")
+          .filter((p) => p.sellerId === accountOf(sellerId) && p.status !== "draft")
           .map((p) => ({ key: itemKeyFor.product(p.id), name: p.name, price: p.priceGHS, stock: p.stockCount, quick: false })),
         ...quickItems
           .filter((q) => q.sellerId === sellerId && !q.archived)

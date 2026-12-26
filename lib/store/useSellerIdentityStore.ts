@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { bookIdFor } from "@/lib/sales/book";
 import type { SellerType } from "@/lib/seller/onboarding";
 
 // ROADMAP.md §1.1: picking "Sell" at /auth/role-selector used to just set
@@ -124,6 +125,13 @@ export function getCurrentSellerIdSync(): string {
   const phone = useAppStore.getState().phone;
   const identity = phone ? useSellerIdentityStore.getState().identitiesByPhone[phone] : undefined;
   return identity?.id ?? DEMO_SELLER_ID;
+}
+
+// The sales book open now: the shop's or the online one (7-B39).
+export function getCurrentBookIdSync(): string {
+  const phone = useAppStore.getState().phone;
+  const identity = phone ? useSellerIdentityStore.getState().identitiesByPhone[phone] : undefined;
+  return bookIdFor(getCurrentSellerIdSync(), identity?.sellerType);
 }
 
 // When a seller signed up, for their commission-free period. Undefined when it

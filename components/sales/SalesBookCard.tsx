@@ -4,14 +4,14 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { IconBook2, IconChevronRight } from "@tabler/icons-react";
 import { useLiveDaySummary } from "@/lib/hooks/useDaySummary";
-import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
+import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { ghs, openDayOf } from "@/lib/sales/rules";
 
 // The dashboard's way into the sales book: whether today's sales are started and
 // what the book holds so far.
 export function SalesBookCard() {
-  const sellerId = useCurrentSellerId();
+  const { sellerId } = useShopOperator();
   const days = useSalesBookStore((s) => s.days);
   const day = useMemo(() => openDayOf(days, sellerId), [days, sellerId]);
   const summary = useLiveDaySummary(day);

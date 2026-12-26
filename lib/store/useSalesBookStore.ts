@@ -1,3 +1,4 @@
+import { accountOf, moveToShopBooks } from "@/lib/sales/book";
 import { MAX_OFFER_ITEMS, type ShopOffer } from "@/lib/sales/promo";
 import { BACKUP_LISTS, parseBackup } from "@/lib/sales/backup";
 import { LOSS_REASONS, type StockLoss } from "@/lib/sales/types";
@@ -7,7 +8,7 @@ import { MAX_PRICE_GHS, stockProblem } from "@/lib/validation/limits";
 import { deleteVoice } from "@/lib/utils/voiceStore";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
 import { useAppStore } from "@/lib/store/useAppStore";
-import { getCurrentSellerIdSync } from "@/lib/store/useSellerIdentityStore";
+import { getCurrentBookIdSync, useSellerIdentityStore } from "@/lib/store/useSellerIdentityStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
@@ -143,7 +144,7 @@ type SalesState = {
 const MIN_REASON = 3;
 
 function session(): string | null {
-  return useAppStore.getState().activeRole === "sell" ? getCurrentSellerIdSync() : null;
+  return useAppStore.getState().activeRole === "sell" ? getCurrentBookIdSync() : null;
 }
 
 // Puts stock back (positive) or takes it (negative) for a line's item. Products
@@ -240,7 +241,7 @@ export const useSalesBookStore = create<SalesState>()(
           let stock: number | undefined;
           let cost: number | undefined;
           if (raw.itemKey.startsWith("p:")) {
-            const p = catalog.find((x) => x.id === raw.itemKey.slice(2) && x.sellerId === sellerId && x.status !== "draft");
+            const p = catalog.find((x) => x.id === raw.itemKey.slice(2) && x.sellerId === accountOf(sellerId) && x.status !== "draft");
             if (!p) return { ok: false, error: "not_found" };
             name = p.name;
             listPrice = p.priceGHS;
@@ -818,6 +819,14 @@ export const useSalesBookStore = create<SalesState>()(
     {
       name: "grapplive-sales-book",
       storage: safeJSONStorage,
+      // Version 1 split the shop's book from the online one (7-B39). Runs once per phone.
+      version: 1,
+      migrate: (saved) => {
+        const shops = Object.values(useSellerIdentityStore.getState().identitiesByPhone)
+          .filter((i) => i.sellerType === "walk_in_shop")
+          .map((i) => i.id);
+        return moveToShopBooks(saved as Record<string, unknown>, shops) as unknown as SalesState;
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
