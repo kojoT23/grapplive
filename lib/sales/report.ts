@@ -1,8 +1,8 @@
 // The walk-in shop's mini dashboard (ROADMAP.md §16 phase 7-B31): the owner sees the shop, an
 // attendant sees their own work. Pure, worked out from the records.
-import { roundMoney } from "@/lib/money";
+import { formatMoney, roundMoney } from "@/lib/money";
 import { isCorrected } from "./rules";
-import type { CashNote, SaleEntry, SalesDay, TillHandover } from "./types";
+import type { CashNote, QuickItem, SaleEntry, SalesDay, TillHandover } from "./types";
 
 export function periodStart(days: number, now: number): number {
   const d = new Date(now);
@@ -68,9 +68,40 @@ export function shopReport(input: {
     moneyOut: sum(out.map((n) => ({ amount: n.amountGHS }))),
     voided: all.filter((e) => e.voided).length,
     rows: [...all].sort((a, b) => b.soldAt - a.soldAt),
+    count: sales.length,
+    out: [...out].sort((a, b) => b.at - a.at),
+    soldKeys: new Set(sales.flatMap((e) => e.lines.map((l) => l.itemKey))),
     people: byBiggest(people),
     bestSellers: byBiggest(items).slice(0, 5),
     closes: input.days.filter((d) => d.sellerId === sellerId && d.closed && d.closed.at >= since && mine(d.closed.by.id)).map((d) => d.closed!),
     handovers: input.handovers.filter((h) => h.sellerId === sellerId && h.at >= since && mine(h.from.id)),
   };
+}
+
+export const LOW_STOCK = 5;
+
+// The shop's own items: those running low, and those nobody bought in the period (7-B35).
+export function itemWatch(items: QuickItem[], sellerId: string, soldKeys: Set<string>) {
+  const mine = items.filter((q) => q.sellerId === sellerId && !q.archived);
+  return {
+    low: mine.filter((q) => q.stockCount !== undefined && q.stockCount <= LOW_STOCK).sort((a, b) => a.stockCount! - b.stockCount!),
+    notSelling: mine.filter((q) => !soldKeys.has(`q:${q.id}`)),
+  };
+}
+
+// The period in a few lines, to send on WhatsApp. Profit only when the owner has costs to go on.
+export function summaryMessage(shop: string, period: string, r: ReturnType<typeof shopReport>, owedGHS?: number): string {
+  const ghs = (n: number) => `GHS ${formatMoney(n)}`;
+  return [
+    `${shop}: ${period}`,
+    `Sales: ${ghs(r.total)} (${r.count})`,
+    `Cash ${ghs(r.cash)}, MoMo ${ghs(r.momo)}, owing ${ghs(r.owing)}`,
+    ...(owedGHS === undefined
+      ? []
+      : [
+          `Money taken out: ${ghs(r.moneyOut)}`,
+          ...(r.costed > 0 ? [`${r.profit < 0 ? `Loss: ${ghs(-r.profit)}` : `Profit: ${ghs(r.profit)}`}${r.noCost > 0 ? ` (${ghs(r.noCost)} of sales had no cost)` : ""}`] : []),
+          `Customers owe: ${ghs(owedGHS)}`,
+        ]),
+  ].join("\n");
 }
