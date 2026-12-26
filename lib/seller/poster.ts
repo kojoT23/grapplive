@@ -169,3 +169,38 @@ export function posterCaption(input: { name: string; priceGHS: number }, link: s
 export function reviewCaption(input: { productName: string; shopName: string }, link: string): string {
   return `A happy customer of ${shortenForShare(input.shopName, 60)}. ${shortenForShare(input.productName, 80)}\nOrder here: ${link}`;
 }
+
+// Two or three products on one poster (ROADMAP.md §16 phase 7-B38). One product keeps
+// the larger layout above.
+export function layoutMultiPoster(
+  input: { shopName: string; items: { name: string; priceGHS: number; imageSrc?: string }[]; qr: boolean[][] | null },
+  measure: Measure,
+): DrawOp[] {
+  const { width, height } = POSTER_SIZE;
+  const c = POSTER_COLORS;
+  const pad = 60;
+  const ops: DrawOp[] = [
+    { kind: "rect", x: 0, y: 0, w: width, h: height, fill: c.white },
+    { kind: "rect", x: 0, y: 0, w: width, h: 150, fill: c.brand },
+  ];
+  const shop = wrapText(input.shopName, width - pad * 2, 56, "bold", measure, 1)[0] ?? "";
+  ops.push({ kind: "text", text: shop, x: pad, y: 98, size: 56, weight: "bold", fill: c.white });
+
+  input.items.slice(0, 3).forEach((item, i) => {
+    const picture = { x: pad, y: 190 + i * 420, w: 380, h: 380 };
+    if (item.imageSrc) ops.push({ kind: "image", src: item.imageSrc, ...picture });
+    else {
+      ops.push({ kind: "rect", ...picture, fill: c.brandSoft });
+      ops.push({ kind: "text", text: (item.name.trim()[0] ?? "").toUpperCase(), x: pad + 190, y: picture.y + 250, size: 180, weight: "bold", fill: c.brand, align: "center" });
+    }
+    const x = pad + 420;
+    const lines = wrapText(item.name, width - x - pad, 48, "bold", measure, 3);
+    lines.forEach((line, n) => ops.push({ kind: "text", text: line, x, y: picture.y + 90 + n * 60, size: 48, weight: "bold", fill: c.text }));
+    ops.push({ kind: "text", text: ghs(item.priceGHS), x, y: picture.y + 90 + lines.length * 60 + 70, size: 80, weight: "bold", fill: c.brand });
+  });
+
+  if (input.qr) ops.push({ kind: "qr", data: input.qr, x: width - pad - 300, y: height - 360, size: 300 });
+  ops.push({ kind: "text", text: "Order on GRAPPlive", x: pad, y: height - 220, size: 56, weight: "bold", fill: c.text });
+  ops.push({ kind: "text", text: input.qr ? "Scan the code to open the shop" : "Link in the caption", x: pad, y: height - 150, size: 40, weight: "normal", fill: c.muted });
+  return ops;
+}

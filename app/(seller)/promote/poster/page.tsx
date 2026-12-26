@@ -7,8 +7,11 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentSellerId, useCurrentSellerName } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { catalogProducts } from "@/lib/mock-data/catalog";
-import { layoutProductPoster, POSTER_SIZE, posterCaption } from "@/lib/seller/poster";
-import type { ReferralSource } from "@/lib/seller/referral";
+import { layoutMultiPoster, layoutProductPoster, POSTER_SIZE, posterCaption } from "@/lib/seller/poster";
+import { shopLink, type ReferralSource } from "@/lib/seller/referral";
+import { currentHandleOf } from "@/lib/seller/shopHandle";
+import { useAppStore } from "@/lib/store/useAppStore";
+import { useSellerIdentityStore } from "@/lib/store/useSellerIdentityStore";
 import { PictureShare } from "@/components/seller/PictureShare";
 import { PlatformChips } from "@/components/seller/PlatformChips";
 
@@ -24,7 +27,9 @@ export default function PosterPage() {
   const shopName = useCurrentSellerName() || "My shop";
   const hydrated = useCatalogStore((s) => s.hasHydrated);
   const stored = useCatalogStore((s) => s.products);
-  const [pickedId, setPickedId] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const phone = useAppStore((s) => s.phone);
+  const identity = useSellerIdentityStore((s) => (phone ? s.identitiesByPhone[phone] : undefined));
   const [platform, setPlatform] = useState<ReferralSource>("whatsapp");
 
   if (isChecking) {
@@ -36,8 +41,25 @@ export default function PosterPage() {
   }
 
   const mine = (hydrated ? stored : catalogProducts).filter((p) => p.sellerId === sellerId && p.status === "live");
-  const product = mine.find((p) => p.id === pickedId) ?? mine[0];
-  const link = product ? `${origin}/product/${product.id}?ref=${platform}` : "";
+  // Nothing ticked yet means the first product.
+  const chosen = mine.filter((p) => picked.includes(p.id));
+  const products = chosen.length ? chosen : mine.slice(0, 1);
+  const product = products[0];
+  const single = products.length === 1;
+  // One product links to itself; several link to the shop.
+  const handle = identity ? currentHandleOf(identity) : "";
+  const link = !product
+    ? ""
+    : single
+      ? `${origin}/product/${product.id}?ref=${platform}`
+      : handle
+        ? shopLink(origin, handle, platform)
+        : `${origin}/seller/${sellerId}?ref=${platform}`;
+  const toggle = (id: string) => {
+    const now = products.map((p) => p.id);
+    const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+    if (next.length >= 1 && next.length <= 3) setPicked(next);
+  };
 
   return (
     <div className="pb-8">
@@ -54,20 +76,17 @@ export default function PosterPage() {
         </p>
       ) : (
         <div className="px-3 md:px-5 pt-2 flex flex-col gap-3">
-          <label className="block">
-            <span className="text-xs font-semibold text-gl-text-secondary mb-1 block">Product</span>
-            <select
-              value={product.id}
-              onChange={(e) => setPickedId(e.target.value)}
-              className="w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[12px] text-gl-text outline-none bg-white"
-            >
+          <fieldset>
+            <legend className="text-xs font-semibold text-gl-text-secondary mb-1">Products (up to 3)</legend>
+            <div className="max-h-48 overflow-y-auto border border-gl-border rounded-lg px-2">
               {mine.map((p) => (
-                <option key={p.id} value={p.id}>
+                <label key={p.id} className="flex items-center gap-2 py-2 text-xs text-gl-text border-b border-gl-border">
+                  <input type="checkbox" checked={products.includes(p)} disabled={!products.includes(p) && products.length >= 3} onChange={() => toggle(p.id)} className="w-5 h-5 accent-gl-brand" />
                   {p.name}
-                </option>
+                </label>
               ))}
-            </select>
-          </label>
+            </div>
+          </fieldset>
 
           <div>
             <div className="text-xs font-semibold text-gl-text-secondary mb-1">Where will you post it?</div>
@@ -77,22 +96,17 @@ export default function PosterPage() {
           <PictureShare
             size={POSTER_SIZE}
             link={link}
-            caption={posterCaption(product, link)}
+            caption={single ? posterCaption(product, link) : `${shopName}: ${products.map((p) => p.name).join(", ")}\nOrder here: ${link}`}
             filename={`${product.id}-poster.png`}
-            specKey={`${product.id}|${product.name}|${product.priceGHS}|${product.originalPriceGHS ?? ""}|${shopName}|${product.images?.[0]?.length ?? 0}`}
-            label={`Poster for ${product.name}`}
+            specKey={`${shopName}|${products.map((p) => `${p.id}:${p.name}:${p.priceGHS}:${p.originalPriceGHS ?? ""}:${p.images?.[0]?.length ?? 0}`).join("|")}`}
+            label={`Poster for ${products.map((p) => p.name).join(", ")}`}
             build={(measure, qr) =>
-              layoutProductPoster(
-                {
-                  name: product.name,
-                  priceGHS: product.priceGHS,
-                  originalPriceGHS: product.originalPriceGHS,
-                  shopName,
-                  imageSrc: product.images?.[0],
-                  qr,
-                },
-                measure,
-              )
+              single
+                ? layoutProductPoster(
+                    { name: product.name, priceGHS: product.priceGHS, originalPriceGHS: product.originalPriceGHS, shopName, imageSrc: product.images?.[0], qr },
+                    measure,
+                  )
+                : layoutMultiPoster({ shopName, items: products.map((p) => ({ name: p.name, priceGHS: p.priceGHS, imageSrc: p.images?.[0] })), qr }, measure)
             }
           />
         </div>

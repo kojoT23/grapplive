@@ -10,6 +10,7 @@ import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { changeShopHandle, currentHandleOf, handleOwners } from "@/lib/seller/shopHandle";
 import { handleProblem, handleProblemText, handleTaken, normalizeHandle, suggestHandle, uniqueHandle } from "@/lib/seller/handle";
 import { ordersBySource, referralLabels, REFERRAL_SOURCES, shopLink, type ReferralSource } from "@/lib/seller/referral";
+import { whatsappLink } from "@/lib/sales/till";
 import { ShopQrCard } from "@/components/seller/ShopQrCard";
 import { getSellerById } from "@/lib/mock-data/sellers";
 import { ghs } from "@/lib/sales/rules";
@@ -211,6 +212,19 @@ export default function ShareShopPage() {
         </section>
 
         {handle && !showForm && <ShopQrCard url={shopLink(origin, handle)} name={identity.name} />}
+
+        {handle && (
+          <section className="border border-gl-border rounded-lg p-3" aria-label="Customer referrals">
+            <h2 className="text-xs font-semibold text-gl-text mb-1">Let customers bring friends</h2>
+            <p className="text-xs text-gl-text-secondary mb-2">Send this to a happy customer to pass on.</p>
+            <button
+              onClick={() => window.open(whatsappLink(undefined, `I buy from ${identity.name} on GRAPPlive. Have a look: ${shopLink(origin, handle, "whatsapp")}`), "_blank", "noopener")}
+              className="w-full bg-gl-brand text-white rounded-lg py-2.5 text-xs font-semibold"
+            >
+              Send on WhatsApp
+            </button>
+          </section>
+        )}
 
         {handle && (
           <section className="border border-gl-border rounded-lg p-3" aria-label="Links for each platform">
