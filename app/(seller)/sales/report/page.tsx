@@ -162,6 +162,15 @@ export default function ReportPage() {
         </Card>
       )}
 
+      {!isAttendant && (
+        <Card title="Referrals" value={r.referrals.length ? String(r.referrals.reduce((n, [, v]) => n + v.sales, 0)) : ""}>
+          <Rows
+            none="No referrals yet. Use Invite a friend on a customer, then pick Sent by after the sale."
+            rows={r.referrals.map(([id, v]) => [`${customers.find((c) => c.id === id)?.name ?? "Customer"} · ${v.sales} ${v.sales === 1 ? "sale" : "sales"}`, ghs(v.total)])}
+          />
+        </Card>
+      )}
+
       <Card title="Money" value={short ? `${short} short` : ""}>
         {!isAttendant && (
           <Rows

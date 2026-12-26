@@ -10,6 +10,7 @@ import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { creditOn, creditRoom, customerBalance, lastOrderOf } from "@/lib/sales/rules";
 import { balanceMessage, dateKey, shortDate, whatsappLink } from "@/lib/sales/till";
+import { inviteText, offerLive, offerText } from "@/lib/sales/promo";
 import { CustomerTerms } from "@/components/till/CustomerTerms";
 
 const field = "w-full border border-gl-border-strong rounded-lg px-3 py-2 text-[13px] text-gl-text outline-none";
@@ -21,6 +22,8 @@ export default function CustomersPage() {
   const { customers, entries, cashNotes, hasHydrated, addCustomer, addCashNote, creditBySeller, setCredit } = useSalesBookStore();
   const [now] = useState(() => Date.now());
   const router = useRouter();
+  const offer = useSalesBookStore((s) => s.offerBySeller[sellerId]);
+  const quickItems = useSalesBookStore((s) => s.quickItems);
   const orderAgain = useSalesBookStore((s) => s.orderAgain);
   const [editing, setEditing] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", landmark: "" });
@@ -92,7 +95,7 @@ export default function CustomersPage() {
                 Send balance on WhatsApp
               </button>
             )}
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-x-4">
               {lastOrderOf(entries, sellerId, c.id) && (
                 <button onClick={() => orderAgain(c.id).ok && router.push("/sales/sell")} className="text-xs font-semibold text-gl-brand py-1.5">
                   Order again
@@ -103,6 +106,20 @@ export default function CustomersPage() {
                 className="text-xs font-semibold text-gl-brand py-1.5"
               >
                 Ask on WhatsApp
+              </button>
+              {offerLive(offer, now) && (
+                <button
+                  onClick={() => window.open(whatsappLink(c.phone, offerText(shopName, offer, quickItems, sellerId)), "_blank", "noopener")}
+                  className="text-xs font-semibold text-gl-brand py-1.5"
+                >
+                  Send offer
+                </button>
+              )}
+              <button
+                onClick={() => window.open(whatsappLink(c.phone, inviteText(shopName, c.name, offerLive(offer, now) ? offerText(shopName, offer, quickItems, sellerId) : undefined, offer?.landmark)), "_blank", "noopener")}
+                className="text-xs font-semibold text-gl-brand py-1.5"
+              >
+                Invite a friend
               </button>
             </div>
           </li>

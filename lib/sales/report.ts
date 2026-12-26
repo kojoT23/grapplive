@@ -59,7 +59,16 @@ export function shopReport(input: {
   const losses = (input.losses ?? []).filter((l) => l.sellerId === sellerId && !l.voided && l.at >= since && mine(l.by.id)).sort((a, b) => b.at - a.at);
   const lossCost = sum(losses.map((l) => ({ amount: l.quantity * (l.unitCostGHS ?? 0) })));
 
+  // Who sent new buyers, by the seller's record (7-B37).
+  const sent = new Map<string, { sales: number; total: number }>();
+  for (const e of sales) {
+    if (!e.referredBy) continue;
+    const was = sent.get(e.referredBy) ?? { sales: 0, total: 0 };
+    sent.set(e.referredBy, { sales: was.sales + 1, total: roundMoney(was.total + e.totalGHS) });
+  }
+
   return {
+    referrals: [...sent].sort((a, b) => b[1].total - a[1].total),
     losses,
     lossCost,
     costed: roundMoney(costed),

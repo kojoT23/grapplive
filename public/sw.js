@@ -5,7 +5,7 @@ const CACHE = "grapplive-till-v1";
 const SHOP_PAGES = [
   "/dashboard", "/back-office", "/sales", "/sales/sell", "/sales/items", "/sales/ready",
   "/sales/receipts", "/sales/customers", "/sales/money-out", "/sales/nearby",
-  "/sales/close", "/sales/report", "/sales/days", "/sales/team", "/notifications", "/sales/backup",
+  "/sales/close", "/sales/report", "/sales/days", "/sales/team", "/notifications", "/sales/backup", "/sales/banner",
 ];
 // A screen opened once with data can also be opened again without it.
 const VISITED = /^\/sales\/(days|replace)\/[^/]+$/;

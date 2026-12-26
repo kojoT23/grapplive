@@ -6,6 +6,7 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { NewItems } from "@/components/till/NewItems";
 import { useTillShop } from "@/components/till/shared";
 import { WriteOff } from "@/components/till/WriteOff";
+import { ItemPhoto } from "@/components/till/ItemPhoto";
 import { Restock } from "@/components/till/Restock";
 import { salesErrorText } from "@/components/sales/errors";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -109,6 +110,7 @@ function ItemCard({ item }: { item: QuickItem }) {
           <p className="text-xs text-gl-text-secondary">{item.stockCount === undefined ? "Stock not counted" : `${item.stockCount} in stock`}
             {item.costGHS !== undefined && ` · costs GHS ${formatMoney(item.costGHS)}`}
           </p>
+          <ItemPhoto itemId={item.id} name={item.name} />
           {mode === "archive" ? (
             <div className="mt-1.5">
               <p className="text-xs text-gl-text mb-1.5">Stop selling {item.name}? It stays in past sales and reports.</p>

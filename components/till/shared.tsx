@@ -63,6 +63,23 @@ function shareReceipt(shop: string, entry: SaleEntry, buyer?: string) {
   });
 }
 
+// Optional, after the sale, so the queue is never held up (7-B37).
+function SentBy({ entry }: { entry: SaleEntry }) {
+  const customers = useSalesBookStore((s) => s.customers);
+  const setReferrer = useSalesBookStore((s) => s.setReferrer);
+  const others = customers.filter((c) => c.sellerId === entry.sellerId && c.id !== entry.customerId);
+  if (others.length === 0) return null;
+  if (entry.referredBy) return <p className="mb-1.5">Sent by {customers.find((c) => c.id === entry.referredBy)?.name}</p>;
+  return (
+    <select value="" onChange={(e) => setReferrer(entry.id, e.target.value)} aria-label="Sent by" className="w-full border border-gl-border-strong rounded-lg px-2 py-2 mb-1.5 text-xs text-gl-text bg-white">
+      <option value="">Sent by a customer? (optional)</option>
+      {others.map((c) => (
+        <option key={c.id} value={c.id}>{c.name}</option>
+      ))}
+    </select>
+  );
+}
+
 // The receipt itself, shown as soon as a sale is saved. Sending it is one tap.
 export function ReceiptCard({ entry, shop, onClose }: { entry: SaleEntry; shop: string; onClose: () => void }) {
   const customer = useSalesBookStore((s) => s.customers.find((c) => c.id === entry.customerId)?.name);
@@ -75,6 +92,7 @@ export function ReceiptCard({ entry, shop, onClose }: { entry: SaleEntry; shop: 
           <p key={i} className={i === 0 || line.startsWith("Total") ? "font-semibold" : ""}>{line}</p>
         ))}
       </div>
+      <SentBy entry={entry} />
       <div className="flex items-center justify-between gap-2">
         <ReceiptButton entry={entry} shop={shop} />
         <button onClick={onClose} className="font-semibold text-gl-text-secondary py-1">Close</button>

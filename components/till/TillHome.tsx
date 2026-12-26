@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconDeviceFloppy, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
+import { IconBook, IconChartBar, IconWalk, IconCalendar, IconCash, IconDeviceFloppy, IconSpeakerphone, IconUserCog, IconList, IconLock, IconReceipt, IconUsers } from "@tabler/icons-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { sellerRecipient } from "@/lib/mock-data/notifications";
 import { BackupReminder } from "@/components/till/Backup";
@@ -27,6 +27,7 @@ const cards = [
   { href: "/sales/report", label: "Reports", icon: IconChartBar },
   { href: "/sales/days", label: "Past days", icon: IconCalendar },
   { href: "/sales/team", label: "Attendants", icon: IconUserCog },
+  { href: "/sales/banner", label: "Promote", icon: IconSpeakerphone },
   { href: "/sales/backup", label: "Backup", icon: IconDeviceFloppy },
   { href: "/back-office", label: "More", icon: IconBook },
 ];

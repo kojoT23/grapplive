@@ -1,3 +1,4 @@
+import { MAX_OFFER_ITEMS, type ShopOffer } from "@/lib/sales/promo";
 import { BACKUP_LISTS, parseBackup } from "@/lib/sales/backup";
 import { LOSS_REASONS, type StockLoss } from "@/lib/sales/types";
 import { create } from "zustand";
@@ -90,6 +91,9 @@ type SalesState = {
   voidWriteOff: (id: string) => SalesOutcome;
   lastBackupBySeller: Record<string, number>;
   markBackedUp: () => void;
+  offerBySeller: Record<string, ShopOffer>;
+  saveOffer: (offer: ShopOffer) => SalesOutcome; // owner only
+  setReferrer: (entryId: string, customerId: string) => SalesOutcome; // once per sale
   restoreBackup: (text: string) => SalesOutcome; // owner only, and only into an empty book
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
@@ -445,6 +449,27 @@ export const useSalesBookStore = create<SalesState>()(
           losses: s.losses.map((l) => (l.id === id ? { ...l, voided: { at: Date.now(), by } } : l)),
           quickItems: s.quickItems.map((q) => (q.id === loss.itemId && q.stockCount !== undefined ? { ...q, stockCount: q.stockCount + loss.quantity } : q)),
         }));
+        return { ok: true };
+      },
+
+      offerBySeller: {},
+      saveOffer: (offer) => {
+        const sellerId = session();
+        if (!sellerId || currentOperatorActorSync().role !== "owner") return { ok: false, error: "forbidden" };
+        const prices = offer.picks.every((p) => p.promoGHS === undefined || (p.promoGHS > 0 && p.promoGHS <= MAX_PRICE_GHS));
+        if (offer.picks.length < 1 || offer.picks.length > MAX_OFFER_ITEMS || !prices) return { ok: false, error: "invalid" };
+        const clean: ShopOffer = { ...offer, headline: offer.headline.trim().slice(0, 40), landmark: offer.landmark?.trim().slice(0, 60), phone: offer.phone?.trim().slice(0, 20) };
+        set((s) => ({ offerBySeller: { ...s.offerBySeller, [sellerId]: clean } }));
+        return { ok: true };
+      },
+      setReferrer: (entryId, customerId) => {
+        const sellerId = session();
+        if (!sellerId) return { ok: false, error: "forbidden" };
+        const entry = get().entries.find((e) => e.id === entryId && e.sellerId === sellerId && !e.voided && !e.referredBy);
+        const friend = get().customers.find((c) => c.id === customerId && c.sellerId === sellerId);
+        // Nobody refers themselves.
+        if (!entry || !friend || entry.customerId === customerId) return { ok: false, error: "invalid" };
+        set((s) => ({ entries: s.entries.map((e) => (e.id === entryId ? { ...e, referredBy: customerId } : e)) }));
         return { ok: true };
       },
 

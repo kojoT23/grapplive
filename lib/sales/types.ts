@@ -59,6 +59,7 @@ export type SaleEntry = {
   replacesEntryId?: string;
   cashTakenToday?: boolean; // on a replacement: the customer paid cash for it today
   customerId?: string; // who owes, on an "owing" sale
+  referredBy?: string; // the customer who sent this buyer (7-B37)
   buyerName?: string; // for the receipt, when the buyer asks for their name on it
   deliveryGHS?: number; // the shop's own charge for sending nearby, part of the total
   momoRef?: string; // from the MoMo SMS; a MoMo payment without one is not confirmed (7-B32c)
