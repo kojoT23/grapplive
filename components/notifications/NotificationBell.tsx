@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { IconBell } from "@tabler/icons-react";
+import { useSettingsStore } from "@/lib/store/useSettingsStore";
 import { unreadCount, useNotificationsStore } from "@/lib/store/useNotificationsStore";
 
 // A bell with the number of unread notifications for one recipient (a buyer, a
@@ -16,7 +17,8 @@ export function NotificationBell({
   href?: string;
   onBrand?: boolean;
 }) {
-  const count = useNotificationsStore((s) => unreadCount(s.items, recipient));
+  const muted = useSettingsStore((s) => s.muted);
+  const count = useNotificationsStore((s) => unreadCount(s.items, recipient, muted));
 
   return (
     <Link
@@ -27,7 +29,7 @@ export function NotificationBell({
       <IconBell size={onBrand ? 24 : 20} className={onBrand ? "text-white" : "text-gl-text"} />
       {count > 0 && (
         <span className={`absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-xs font-semibold flex items-center justify-center ${
-            onBrand ? "bg-white text-gl-brand" : "bg-gl-red text-white"
+            onBrand ? "keep-light bg-white text-gl-brand" : "bg-gl-red text-white"
           }`}>
           {count > 9 ? "9+" : count}
         </span>

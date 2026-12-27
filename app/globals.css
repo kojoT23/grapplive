@@ -129,3 +129,41 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Dark mode (ROADMAP.md §16 phase 7-B41), the default. The colour names stay; only their
+   values change. .keep-light marks what must stay white: QR codes, knobs, badges. */
+body {
+  color: var(--color-gl-text);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-gl-brand-soft-bg: #2A2A2A;
+  --color-gl-brand-soft-text: #FF9A7D;
+  --color-gl-green-soft-bg: #1C2B14;
+  --color-gl-green-soft-text: #A8D585;
+  --color-gl-amber-soft-bg: #2E2412;
+  --color-gl-amber-soft-text: #F0C274;
+  --color-gl-bg-muted: #222222;
+  --color-gl-bg-placeholder: #3A3A38;
+  --color-gl-text: #F2F1EE;
+  --color-gl-text-secondary: #B6B4AE;
+  --color-gl-text-muted: #95938D;
+  --color-gl-border: #2E2E2C;
+  --color-gl-border-strong: #6E6C66;
+  --color-gl-page-bg: #0A0A0A;
+}
+:root[data-theme="dark"] .bg-white:not(.keep-light) { background-color: #141414; }
+:root[data-theme="dark"] .bg-gl-text { background-color: #262626; }
+:root[data-theme="dark"] .bg-white\/90, :root[data-theme="dark"] .bg-white\/95 { background-color: rgb(20 20 20 / 0.92); }
+/* The same accents, lighter where they are text on a dark surface. */
+:root[data-theme="dark"] .text-gl-brand:not(.keep-light) { color: #FF7A55; }
+:root[data-theme="dark"] .text-gl-green { color: #4CC79B; }
+:root[data-theme="dark"] .text-gl-amber { color: #E0A04A; }
+:root[data-theme="dark"] .text-gl-red { color: #FF6B81; }
+:root[data-theme="dark"] .text-gl-navy { color: #A9A9F0; }
+:root[data-theme="dark"] .keep-light { color-scheme: light; }
+
+/* Large text: everything a step bigger. */
+:root[data-text="large"] body { zoom: 1.15; }
+:root[data-text="large"] .min-h-dvh { min-height: calc(100dvh / 1.15); }

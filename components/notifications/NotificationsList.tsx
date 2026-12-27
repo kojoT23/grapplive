@@ -7,6 +7,7 @@ import {
   unreadCount,
   useNotificationsStore,
 } from "@/lib/store/useNotificationsStore";
+import { useSettingsStore } from "@/lib/store/useSettingsStore";
 
 function timeAgo(ms: number, nowMs: number): string {
   const minutes = Math.floor((nowMs - ms) / 60_000);
@@ -36,7 +37,8 @@ export function NotificationsList({
   const markRead = useNotificationsStore((s) => s.markRead);
   const markAllRead = useNotificationsStore((s) => s.markAllRead);
 
-  const mine = notificationsFor(items, recipient);
+  const muted = useSettingsStore((s) => s.muted);
+  const mine = notificationsFor(items, recipient).filter((n) => !muted.includes(n.kind));
   const unread = unreadCount(items, recipient);
 
   return (

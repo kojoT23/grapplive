@@ -37,8 +37,8 @@ export function notificationsFor(items: AppNotification[], recipient: string): A
   return items.filter((n) => n.recipient === recipient).sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export function unreadCount(items: AppNotification[], recipient: string): number {
-  return items.filter((n) => n.recipient === recipient && n.readAt === undefined).length;
+export function unreadCount(items: AppNotification[], recipient: string, muted: readonly string[] = []): number {
+  return items.filter((n) => n.recipient === recipient && n.readAt === undefined && !muted.includes(n.kind)).length;
 }
 
 let counter = 0;

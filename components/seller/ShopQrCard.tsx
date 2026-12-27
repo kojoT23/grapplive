@@ -33,7 +33,7 @@ export function ShopQrCard({ url, name }: { url: string; name: string }) {
       <p className="text-xs text-gl-text-secondary mb-2">
         Customers scan this with their phone camera to open your shop. Show it from your screen at your stall.
       </p>
-      <div className="mx-auto w-48 h-48 rounded-lg bg-white p-1 flex items-center justify-center" aria-live="polite">
+      <div className="mx-auto w-48 h-48 rounded-lg keep-light bg-white p-1 flex items-center justify-center" aria-live="polite">
         {data === null ? (
           <span className="text-xs text-gray-500">Drawing…</span>
         ) : data.length === 0 ? (

@@ -286,7 +286,7 @@ export default function AccountPage() {
 
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-6">
-          <div className="w-full max-w-[300px] bg-white rounded-2xl p-5 text-center relative">
+          <div className="w-full max-w-[300px] keep-light bg-white text-[#0B0B0B] rounded-2xl p-5 text-center relative">
             <button
               onClick={() => setShowQrModal(false)}
               className="absolute top-3 right-3 active:opacity-60 transition-opacity"

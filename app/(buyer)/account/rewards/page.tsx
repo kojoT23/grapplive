@@ -35,7 +35,7 @@ export default function RewardsPage() {
         <div className="relative text-[24px] font-bold text-white mb-2">{CURRENT_POINTS}</div>
         <div className="relative">
           <div className="h-1.5 bg-white/25 rounded-full overflow-hidden mb-1">
-            <div className="h-full bg-white rounded-full" style={{ width: `${progressPercent}%` }} />
+            <div className="h-full keep-light bg-white rounded-full" style={{ width: `${progressPercent}%` }} />
           </div>
           <div className="text-xs text-white/75">
             {NEXT_TIER_POINTS - CURRENT_POINTS} points to your next reward

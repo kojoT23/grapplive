@@ -5,7 +5,7 @@ const CACHE = "grapplive-till-v1";
 const SHOP_PAGES = [
   "/dashboard", "/back-office", "/sales", "/sales/sell", "/sales/items", "/sales/ready",
   "/sales/receipts", "/sales/customers", "/sales/money-out", "/sales/nearby",
-  "/sales/close", "/sales/report", "/sales/days", "/sales/team", "/notifications", "/sales/backup", "/sales/banner", "/settings",
+  "/sales/close", "/sales/report", "/sales/days", "/sales/team", "/notifications", "/sales/backup", "/sales/banner", "/settings", "/settings/business",
 ];
 // A screen opened once with data can also be opened again without it.
 const VISITED = /^\/sales\/(days|replace)\/[^/]+$/;
@@ -39,6 +39,8 @@ async function refresh() {
   );
   if (results.some((r) => r.status === "rejected")) return false;
   const cache = await caches.open(CACHE);
+  const theme = await fetch("/theme.js").catch(() => null);
+  if (theme && theme.ok) await cache.put("/theme.js", theme);
   const keys = await cache.keys();
   const used = new Set();
   for (const key of keys) {
@@ -106,5 +108,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/")) return event.respondWith(asset(request));
+  if (url.pathname === "/theme.js") {
+    return event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match("/theme.js")) || Response.error()));
+  }
   if (request.mode === "navigate") return event.respondWith(screen(event, url.pathname));
 });

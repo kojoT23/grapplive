@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { AuthPromptModal } from "@/components/ui/AuthPromptModal";
 import { NotificationWiring } from "@/components/notifications/NotificationWiring";
+import { ThemeSync } from "@/components/system/ThemeSync";
 import { ShopTimers } from "@/components/system/ShopTimers";
 import { SaveWarning } from "@/components/system/SaveWarning";
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo/previews";
@@ -40,12 +41,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`h-full antialiased ${inter.variable}`}>
+    // suppressHydrationWarning: /theme.js sets data-theme before React starts.
+    <html lang="en" className={`h-full antialiased ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- must run before the first paint */}
+        <script src="/theme.js" />
+      </head>
       <body className="min-h-full font-sans bg-gl-page-bg">
         <div className="max-w-[480px] md:max-w-[720px] mx-auto min-h-dvh bg-white relative">
           {children}
           <AuthPromptModal />
           <NotificationWiring />
+          <ThemeSync />
           <ShopTimers />
           <SaveWarning />
         </div>
