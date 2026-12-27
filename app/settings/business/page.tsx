@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ModeSwitch } from "@/components/till/ModeSwitch";
 import { row } from "@/components/system/SettingsParts";
+import { useHasBoth } from "@/lib/hooks/useHasBoth";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { creditOn } from "@/lib/sales/rules";
@@ -19,6 +20,8 @@ export default function BusinessSettingsPage() {
   const { sellerId } = useShopOperator();
   const { entries, creditBySeller, setCredit, hasHydrated } = useSalesBookStore();
   const [name, setName] = useState<string | null>(null);
+  const setHasBoth = useSellerIdentityStore((s) => s.setHasBoth);
+  const hasBoth = useHasBoth();
   if (isChecking || !hasHydrated || !identity) return null;
   const inShop = identity.sellerType === "walk_in_shop";
 
@@ -28,6 +31,10 @@ export default function BusinessSettingsPage() {
         <h1 className="text-[15px] font-semibold text-gl-text">Business settings</h1>
         <Link href="/settings" className="text-xs font-semibold text-gl-brand py-2">Back</Link>
       </div>
+      <label className={`${row} flex items-center justify-between gap-3 mb-2`}>
+        I have both a shop and online selling
+        <input type="checkbox" checked={hasBoth} onChange={(e) => setHasBoth(phone, e.target.checked)} className="w-5 h-5 shrink-0 accent-gl-brand" />
+      </label>
       <ModeSwitch />
       <label className="block text-xs text-gl-text-secondary mb-2">
         Shop name (shows on receipts)

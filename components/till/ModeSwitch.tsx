@@ -1,5 +1,6 @@
 "use client";
 
+import { useHasBoth } from "@/lib/hooks/useHasBoth";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useSellerIdentityStore } from "@/lib/store/useSellerIdentityStore";
 
@@ -9,7 +10,9 @@ export function ModeSwitch() {
   const phone = useAppStore((s) => s.phone);
   const identity = useSellerIdentityStore((s) => (phone ? s.identitiesByPhone[phone] : undefined));
   const setSellerType = useSellerIdentityStore((s) => s.setSellerType);
-  if (!identity) return null;
+  const hasBoth = useHasBoth();
+  // With only one business there is nothing to switch between.
+  if (!identity || !hasBoth) return null;
   const inShop = identity.sellerType === "walk_in_shop";
 
   const options = [

@@ -40,6 +40,7 @@ export type SellerIdentity = {
   // Absent until chosen; a sample seller then uses their sample handle. Changing it
   // appends the old one to `handleHistory`, which stays as redirects.
   handle?: string;
+  hasBoth?: boolean; // shop and online on one account, as the owner said (7-B42)
   onlineType?: SellerType; // what they were online before switching to the shop (7-B40)
   handleHistory?: { handle: string; changedAt: number }[];
 };
@@ -55,6 +56,7 @@ type SellerIdentityState = {
   // when actually creating a new (non-demo) identity.
   setSellerType: (phone: string, sellerType: SellerType) => void;
   setShopName: (phone: string, name: string) => void;
+  setHasBoth: (phone: string, hasBoth: boolean) => void;
   getOrCreateSellerId: (phone: string, name: string, sellerType?: SellerType) => string;
 };
 
@@ -72,6 +74,12 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
           const was = identity.sellerType;
           const onlineType = sellerType === "walk_in_shop" && was && was !== "walk_in_shop" ? was : identity.onlineType;
           return { identitiesByPhone: { ...state.identitiesByPhone, [phone]: { ...identity, sellerType, ...(onlineType ? { onlineType } : {}) } } };
+        }),
+
+      setHasBoth: (phone, hasBoth) =>
+        set((state) => {
+          const identity = state.identitiesByPhone[phone];
+          return identity ? { identitiesByPhone: { ...state.identitiesByPhone, [phone]: { ...identity, hasBoth } } } : state;
         }),
 
       setShopName: (phone, name) =>
