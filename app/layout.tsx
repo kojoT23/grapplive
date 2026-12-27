@@ -6,6 +6,7 @@ import { NotificationWiring } from "@/components/notifications/NotificationWirin
 import { ThemeSync } from "@/components/system/ThemeSync";
 import { ShopTimers } from "@/components/system/ShopTimers";
 import { SaveWarning } from "@/components/system/SaveWarning";
+import { AppFrame } from "@/components/system/AppFrame";
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo/previews";
 
 // One font for the whole app, served from our own files (ROADMAP.md §16 phase 7d). Without
@@ -48,14 +49,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script src="/theme.js" />
       </head>
       <body className="min-h-full font-sans bg-gl-page-bg">
-        <div className="max-w-[480px] md:max-w-[720px] mx-auto min-h-dvh bg-white relative">
+        {/* GrappDashboard (staff only) is full width and has no sign-up prompt: see AppFrame. */}
+        <AppFrame shopperOnly={<AuthPromptModal />}>
           {children}
-          <AuthPromptModal />
           <NotificationWiring />
           <ThemeSync />
           <ShopTimers />
           <SaveWarning />
-        </div>
+        </AppFrame>
       </body>
     </html>
   );

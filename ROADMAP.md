@@ -1214,6 +1214,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B41: General settings and dark mode (the default).
 - ✅ 7-B42: The shop/online switch shows only for accounts that have both.
 - ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
+- ✅ 7-D1: GrappDashboard stage 1 (staff only): the nine Ops boards moved to `/grappdashboard` with a side menu, its own staff sign-in and auto sign-out; the old addresses redirect; the staff links left the shopper's Account page.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1479,6 +1480,8 @@ cards, the calendar file downloads, a heart survives a reload, and Following sho
 
 *Phase 7-B42 notes (switch only for both).* **My shop | Selling online** shows only when the account has both. The owner says so in **Business settings** (**I have both a shop and online selling**); until then it is on for an account with sales, items or customers in both books. Turning it off hides the switch and stays on the current side; the other book is kept. **Selling preferences** can still change the account's type.
 
+*Phase 7-D1 notes (GrappDashboard stage 1).* **What it is:** the staff back office now has its own area, `/grappdashboard`, with no shop bar, no shopper sign-up prompt and no buyer account. It is full width (the shopper app stays in its phone-width column: `components/system/AppFrame.tsx`). **Screens:** Overview (the four headline numbers and what is waiting), then the nine boards moved in unchanged and grouped by job in a side menu: Support (Orders), Operations (Deliveries, Riders), Trust (Seller checks, Rider IDs), Money (Cash, Disputes and refunds, Revenue, Pricing), plus Notifications and a GrappStore group linking to Fulfillment and Add product (those stay in GrappStore: fulfillment is `sell`-gated shop work). The menu is one list (`lib/dashboard/nav.ts`) that also drives the page titles. On a narrow screen the menu is a drawer. **Sign-in:** `/grappdashboard/sign-in` grants only the staff permission (no phone code, no shop mode); the passphrase is the same speed bump as before and says so on the screen. **Sign-out:** a Sign out button and an automatic sign-out after 15 quiet minutes (`lib/dashboard/idle.ts`), because tablets may be shared; it drops only the staff permission (`revokeRole` in `useAppStore`) and leaves any shopper session alone. **Own identity:** its own name, placeholder icons and home-screen manifest (`public/grappdashboard.webmanifest`), and `noindex`. The icons are placeholders until a real mark is chosen. **Old addresses:** `/grappstore/ops`, `/grappstore/ops/notifications` and `/grappstore/staff-access` redirect (temporary, `lib/dashboard/redirects.ts`). **Shopper screens:** the two staff links are gone from the GrappStore Account page; a test (`lib/dashboard/separation.test.ts`) fails if any shopper, seller, rider or store screen links to the dashboard. Staff notifications now link to the dashboard. *Not done (stage 2 and later):* the single work queue with timers, the 360-degree order screen, the seller catalog audit queue, roles beyond the one staff permission, a real second step at sign-in, and everything that needs the backend. *Honest limits:* like every check in the prototype, the staff permission is only advice to the browser, and the passphrase is in this public repo, so nothing real may sit behind it (§17). The service worker the till registers does not keep dashboard screens: they are not on its list. Not checked on a real iPad or Android tablet, and not checked in a browser.
+
 *Phase 7x notes (more shortcut icons, one card).* The icon row under the Home cards is now: Reels, Categories, Track orders, Messages, Customer service, Payments, Wishlist, Following, Rewards (it scrolls sideways). Every icon that has a link opens a page that exists (a test checks it), and **Payments** is greyed out and says "Soon" because there are no saved payment methods yet (checkout pays with mobile money), the same way Account marks things that are not built. **Reels** opens Discover and replaces the old Live icon (Discover holds both reels-style posts and lives, and the Live card sits just above). **Messages** opens the notifications page (order updates), because there is no chat yet. **Customer service** opens a WhatsApp chat once `SUPPORT_WHATSAPP_NUMBER` is set in `lib/config/support.ts`; until then it opens GrappStore's support page, which only covers GrappStore. GrappStore and Verified were taken out of the icon row, because they are now **one card** (two halves, GrappStore with its orange store icon and GRAPP Verified with its dark shield, so they are still told apart) in the place of the two separate banners. *Not done:* a real payments page; a real chat; a general (not GrappStore-only) support page.
 
 *Phase 7-B43 notes (fixes).* **Icons:** the manifest named two files that did not exist. The app's own mark is now drawn as 192 and 512 icons, a maskable one for Android, an iPhone home-screen icon and the tab icon. **Offline start:** the installed app starts at `/home`, which is not kept, so with no data it showed "No data". On a phone that keeps the shop, `/home` and `/` now open it when there is no data or no answer in 3 seconds; with a good signal nothing changes. **Photo search** is hidden (it only showed fixed matches); its address goes to GrappStore. **Checkout:** "Choose an area" left checkout for Home; it now opens the area list where the buyer is. *Checked in headless Chromium:* offline start with the server stopped, and the three payment options and GrappStore through to the order list. *Not checked:* a real phone; iPhone Safari.
@@ -1652,6 +1655,8 @@ orders, chat, small disputes), *support lead* (assign, SLA, overrides with a rea
   and each view is logged. The data-protection questions (§16, voice recordings) must be
   answered before real documents are stored.
 
+**Status (December 2026).** Stage 1 is built (phase 7-D1, §16). Findings from reading the staff code, kept here for the next stages: `/grappstore/scan` is the customer's Scan & shop demo, not a staff tool; fulfillment is gated by the `sell` role (GrappStore packs its orders like a seller) and stays in GrappStore with Add Product; the staff passphrase is in this public repo, so real staff accounts with a second step must replace it before any real data exists; and the logged guarantor reveal (phase 7-B10) is the pattern the dashboard's audit log should extend to ID photos, refunds and overrides.
+
 **Open questions**
 1. First version: suggested = stage 1 plus the seller catalog audit and the 360-degree
    order screen; the support inbox and escrow override wait for the backend.
@@ -1666,11 +1671,8 @@ orders, chat, small disputes), *support lead* (assign, SLA, overrides with a rea
 
 **Patch numbering.** The sandbox working from the blueprint numbers its patches **7-B1,
 7-B2, ...**, so they cannot collide with the 7a, 7b, ... 7aa, 7ab, ... sequence of the
-other sandbox. Planned next there: **7-B1**, a "Start shopping" block (a trust strip,
-products open to offers, trending items, category chips and, for a visitor who is not
-signed in, "Sign in to check out and track your orders") for the empty cart, empty
-checkout and empty wishlist, which today show one line and a button. Then GrappDashboard
-stage 1, once the open questions above are answered.
+other sandbox. GrappDashboard patches are numbered **7-D1, 7-D2, ...** so they do not collide with the 7-B
+numbers. Stage 1 is **7-D1** (built); stage 2 is next.
 
 ---
 

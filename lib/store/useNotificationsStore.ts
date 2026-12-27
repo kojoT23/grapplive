@@ -117,7 +117,7 @@ export function notifyRider(riderId: string | null | undefined, input: NewNotifi
 }
 
 export function notifyStaff(input: NewNotification) {
-  notify(STAFF_RECIPIENT, { href: "/grappstore/ops", ...input });
+  notify(STAFF_RECIPIENT, { href: "/grappdashboard", ...input });
 }
 
 // A seller's inbox is their own; GrappStore's goes to staff, and its screens

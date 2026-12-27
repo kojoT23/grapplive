@@ -25,6 +25,7 @@ type AppState = {
   verifyOtp: (code: string) => boolean;
   addRole: (role: Role) => void;       // adopt a new MODE, switch to it (shop/sell)
   grantRole: (role: Role) => void;     // adopt a PERMISSION, without changing active mode
+  revokeRole: (role: Role) => void;    // drop one role (staff sign-out), leave the rest of the session
   setActiveRole: (role: Role) => void; // switch between roles already held
   logout: () => void;
   setHasHydrated: (state: boolean) => void;
@@ -56,6 +57,12 @@ export const useAppStore = create<AppState>()(
       grantRole: (role) => {
         const current = get().roles;
         if (!current.includes(role)) set({ roles: [...current, role] });
+      },
+
+      revokeRole: (role) => {
+        const roles = get().roles.filter((r) => r !== role);
+        const activeRole = get().activeRole === role ? (roles[0] ?? null) : get().activeRole;
+        set({ roles, activeRole });
       },
 
       setActiveRole: (role) => {
