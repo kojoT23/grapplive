@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import { DASHBOARD_SECTIONS } from "@/lib/dashboard/nav";
+import { SupportDesk } from "./SupportDesk";
 import { useDashboardData } from "./useDashboardData";
 
 // The dashboard's front page: the four headline numbers the old Ops hub showed, and a list of the
@@ -34,6 +35,8 @@ export function Overview() {
           {summary.cashOwedByRidersGHS > 0 ? `Riders owe GHS ${formatMoney(summary.cashOwedByRidersGHS)} in total.` : ""}
         </div>
       )}
+
+      <SupportDesk />
 
       <h2 className="mx-3 md:mx-5 mb-2 text-[13px] font-semibold text-gl-text">Waiting for you</h2>
       {waiting.length === 0 ? (
