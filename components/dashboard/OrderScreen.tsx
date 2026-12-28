@@ -22,7 +22,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 }
 
 // Everything about one seller's part of an order, read only. Delivery codes are never shown to staff.
-export function OrderScreen({ groupId }: { groupId: string }) {
+export function OrderScreen({ groupId, stacked = false }: { groupId: string; stacked?: boolean }) {
   const hydrated = useOrdersStore((s) => s.hasHydrated);
   const order = useOrdersStore((s) => s.orders.find((o) => o.groups.some((g) => g.id === groupId)));
   const deliveries = useDeliveryStore((s) => s.deliveries);
@@ -37,7 +37,7 @@ export function OrderScreen({ groupId }: { groupId: string }) {
   const mine = <T extends { orderGroupId: string }>(list: T[]) => list.filter((x) => x.orderGroupId === groupId);
 
   return (
-    <div className="mx-3 md:mx-5 mb-4 grid gap-2 md:grid-cols-2 items-start">
+    <div className={stacked ? "grid gap-2" : "mx-3 md:mx-5 mb-4 grid gap-2 md:grid-cols-2 items-start"}>
       <Card title={`${group.sellerName} · ${words(group.status)}`}>
         {group.items.map((i) => (
           <div key={i.productId}>{i.quantity} × {i.itemName}, GHS {formatMoney(i.priceGHS * i.quantity)}</div>

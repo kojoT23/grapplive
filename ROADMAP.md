@@ -1216,6 +1216,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
 - ✅ 7-D1: GrappDashboard stage 1 (staff only): the nine Ops boards moved to `/grappdashboard` with a side menu, its own staff sign-in and auto sign-out; the old addresses redirect; the staff links left the shopper's Account page.
 - ✅ 7-D2: GrappDashboard support desk: find a customer or order, a problem queue (longest waiting first), and one read-only order screen.
+- ✅ 7-D3: GrappDashboard two-panel support screen on wide tablets and computers: list on the left, chosen order on the right.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
