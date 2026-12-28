@@ -6,7 +6,16 @@ import { useLocationStore } from "@/lib/store/useLocationStore";
 import { serviceAreas } from "@/lib/mock-data/serviceAreas";
 
 // `onBrand` is for the orange header: white text, a bigger tap area, a long area name cut short.
-export function HomeLocationButton({ onBrand = false }: { onBrand?: boolean }) {
+// `text` and `className` give another screen (checkout) its own button for the same sheet.
+export function HomeLocationButton({
+  onBrand = false,
+  text,
+  className,
+}: {
+  onBrand?: boolean;
+  text?: string;
+  className?: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const areaName = useLocationStore((s) => s.areaName);
   const status = useLocationStore((s) => s.status);
@@ -24,15 +33,16 @@ export function HomeLocationButton({ onBrand = false }: { onBrand?: boolean }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        aria-label={`Delivery location: ${label}`}
+        aria-label={text ? undefined : `Delivery location: ${label}`}
         className={
-          onBrand
+          className ??
+          (onBrand
             ? "flex items-center gap-1 min-h-10 max-w-[96px] shrink-0 text-xs font-semibold text-white active:opacity-60 transition-opacity focus-visible:outline-white"
-            : "flex items-center gap-1 text-xs font-semibold text-gl-text active:opacity-60 transition-opacity"
+            : "flex items-center gap-1 text-xs font-semibold text-gl-text active:opacity-60 transition-opacity")
         }
       >
-        <IconMapPin size={onBrand ? 18 : 13} className="shrink-0" />
-        <span className={onBrand ? "truncate" : ""}>{label}</span>
+        {!text && <IconMapPin size={onBrand ? 18 : 13} className="shrink-0" />}
+        <span className={onBrand ? "truncate" : ""}>{text ?? label}</span>
       </button>
 
       {isOpen && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { HomeLocationButton } from "../home/HomeLocationButton";
 import { formatMoney } from "@/lib/money";
 import { useState } from "react";
 import Image from "next/image";
@@ -306,12 +307,10 @@ export default function CheckoutPage() {
               >
                 Use my location
               </button>
-              <button
-                onClick={() => router.push("/home")}
+              <HomeLocationButton
+                text="Choose an area"
                 className="border border-gl-border-strong rounded-md px-2.5 py-1.5 text-xs font-semibold text-gl-text active:bg-gl-bg-muted"
-              >
-                Choose an area
-              </button>
+              />
             </div>
           )}
         </div>

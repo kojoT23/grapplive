@@ -64,6 +64,18 @@ const noData = () =>
     { headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 
+// The installed app starts at /home (older installs too), and "/" is the bare address. With
+// no data, or no answer in time, both open the shop, but only on a phone that keeps it.
+const LAUNCH = ["/", "/home"];
+
+async function launch(network) {
+  const kept = await (await caches.open(CACHE)).match("/dashboard");
+  if (!kept) return network.catch(noData);
+  const toShop = () => Response.redirect(self.location.origin + "/dashboard");
+  const slow = new Promise((resolve) => setTimeout(() => resolve(toShop()), WAIT_MS));
+  return Promise.race([network.then((res) => (res.status >= 500 ? toShop() : res)), slow]).catch(toShop);
+}
+
 async function screen(event, path) {
   const shop = SHOP_PAGES.includes(path) || VISITED.test(path);
   const cached = shop ? await (await caches.open(CACHE)).match(path) : undefined;
@@ -71,12 +83,7 @@ async function screen(event, path) {
     if (shop && res.ok && !res.redirected) event.waitUntil(keep(path, res.clone()).catch(() => {}));
     return res;
   });
-  if (path === "/") {
-    // Opening the bare address with no data goes to the shop, if the shop is kept.
-    return network.catch(async () =>
-      (await (await caches.open(CACHE)).match("/dashboard")) ? Response.redirect(self.location.origin + "/dashboard") : noData()
-    );
-  }
+  if (LAUNCH.includes(path)) return launch(network);
   if (!cached) return network.catch(noData);
   const slow = new Promise((resolve) => setTimeout(() => resolve(cached), WAIT_MS));
   return Promise.race([network.then((res) => (res.ok ? res : cached)), slow]).catch(() => cached);

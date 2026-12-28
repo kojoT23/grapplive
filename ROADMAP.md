@@ -1213,6 +1213,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B40: A shop/online switch on the home screen, a Settings screen and real QR scanning.
 - ✅ 7-B41: General settings and dark mode (the default).
 - ✅ 7-B42: The shop/online switch shows only for accounts that have both.
+- ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
 
 *Phase 7a notes (map links).* Built: on a rider's active job, the pickup and the drop-off
 each get a "Navigate with" row: **Google Maps and Waze for everyone, and Apple Maps only
@@ -1479,6 +1480,8 @@ cards, the calendar file downloads, a heart survives a reload, and Following sho
 *Phase 7-B42 notes (switch only for both).* **My shop | Selling online** shows only when the account has both. The owner says so in **Business settings** (**I have both a shop and online selling**); until then it is on for an account with sales, items or customers in both books. Turning it off hides the switch and stays on the current side; the other book is kept. **Selling preferences** can still change the account's type.
 
 *Phase 7x notes (more shortcut icons, one card).* The icon row under the Home cards is now: Reels, Categories, Track orders, Messages, Customer service, Payments, Wishlist, Following, Rewards (it scrolls sideways). Every icon that has a link opens a page that exists (a test checks it), and **Payments** is greyed out and says "Soon" because there are no saved payment methods yet (checkout pays with mobile money), the same way Account marks things that are not built. **Reels** opens Discover and replaces the old Live icon (Discover holds both reels-style posts and lives, and the Live card sits just above). **Messages** opens the notifications page (order updates), because there is no chat yet. **Customer service** opens a WhatsApp chat once `SUPPORT_WHATSAPP_NUMBER` is set in `lib/config/support.ts`; until then it opens GrappStore's support page, which only covers GrappStore. GrappStore and Verified were taken out of the icon row, because they are now **one card** (two halves, GrappStore with its orange store icon and GRAPP Verified with its dark shield, so they are still told apart) in the place of the two separate banners. *Not done:* a real payments page; a real chat; a general (not GrappStore-only) support page.
+
+*Phase 7-B43 notes (fixes).* **Icons:** the manifest named two files that did not exist. The app's own mark is now drawn as 192 and 512 icons, a maskable one for Android, an iPhone home-screen icon and the tab icon. **Offline start:** the installed app starts at `/home`, which is not kept, so with no data it showed "No data". On a phone that keeps the shop, `/home` and `/` now open it when there is no data or no answer in 3 seconds; with a good signal nothing changes. **Photo search** is hidden (it only showed fixed matches); its address goes to GrappStore. **Checkout:** "Choose an area" left checkout for Home; it now opens the area list where the buyer is. *Checked in headless Chromium:* offline start with the server stopped, and the three payment options and GrappStore through to the order list. *Not checked:* a real phone; iPhone Safari.
 
 **Phase 8 — Backend readiness**
 - The database design, written from the existing types: money as whole pesewas,

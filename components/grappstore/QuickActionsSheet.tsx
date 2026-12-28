@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { IconCamera, IconScan, IconPackage, IconMessage2 } from "@tabler/icons-react";
+import { IconScan, IconPackage, IconMessage2 } from "@tabler/icons-react";
 
 export function QuickActionsSheet({
   isOpen,
@@ -39,19 +39,6 @@ export function QuickActionsSheet({
         }`}
       >
         <div className="w-9 h-1 bg-gl-border-strong rounded-full mx-auto mb-4" />
-
-        <button
-          onClick={() => go("/grappstore/photo-search")}
-          className="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-gl-brand-soft-bg border border-gl-brand mb-3 text-left active:opacity-80 transition-opacity"
-        >
-          <div className="w-[52px] h-[52px] rounded-2xl bg-gl-brand flex items-center justify-center shrink-0">
-            <IconCamera size={26} className="text-white" />
-          </div>
-          <div>
-            <div className="text-[13px] font-semibold text-gl-text">Photo search</div>
-            <div className="text-xs text-gl-text-secondary">Snap or upload a photo to find it</div>
-          </div>
-        </button>
 
         <div className="grid grid-cols-3 gap-2.5">
           <button

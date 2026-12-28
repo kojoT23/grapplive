@@ -26,8 +26,9 @@ describe("the quick actions sheet", () => {
     expect(html).not.toContain("inert");
   });
 
-  it("still offers the same four actions", () => {
+  it("still offers the three real actions, without the photo search that is not real yet", () => {
     const html = render(true);
-    for (const label of ["Photo search", "Scan &amp; shop", "Track order", "Request item"]) expect(html).toContain(label);
+    for (const label of ["Scan &amp; shop", "Track order", "Request item"]) expect(html).toContain(label);
+    expect(html).not.toContain("Photo search");
   });
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconCamera, IconScan, IconSearch } from "@tabler/icons-react";
+import { IconScan, IconSearch } from "@tabler/icons-react";
 import { categories } from "@/lib/mock-data/home";
 import { HomeLocationButton } from "./HomeLocationButton";
 import { HomeNotificationBell } from "./HomeNotificationBell";
@@ -33,10 +33,9 @@ export function HomeHeader() {
       </div>
 
       <div className="flex items-center gap-2 px-3 md:px-5 pt-1 pb-2.5">
-        {/* The search bar after Taobao's: scan, then the words, then camera, microphone and the
-            search button. Scan and camera open the GrappStore Scan & shop and Photo search
-            pages (both still demos, and GrappStore products only); the microphone is real voice
-            search and only shows where the browser has it. */}
+        {/* The search bar after Taobao's: scan, then the words, then microphone and the search
+            button. Scan opens the GrappStore Scan & shop page. Photo search stays out until it is
+            real (7-B43). The microphone only shows where the browser has voice search. */}
         <div className="flex-1 min-w-0 h-10 bg-white rounded-full pl-1 pr-1 flex items-center">
           <Link
             href="/grappstore/scan"
@@ -51,13 +50,6 @@ export function HomeHeader() {
             className="flex-1 min-w-0 h-10 pl-2 flex items-center text-[13px] text-gl-text-secondary"
           >
             <span className="truncate">Search GRAPPlive</span>
-          </Link>
-          <Link
-            href="/grappstore/photo-search"
-            aria-label="Search by photo"
-            className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-gl-text-secondary active:bg-gl-bg-muted"
-          >
-            <IconCamera size={20} aria-hidden="true" />
           </Link>
           <HomeVoiceSearchButton />
           <Link

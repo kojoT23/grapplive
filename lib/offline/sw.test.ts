@@ -79,6 +79,32 @@ describe("offline till", () => {
 
   it("says there is no data for a screen it does not keep", async () => {
     const sw = load(down);
-    expect(await (await sw.open("/home")).text()).toContain("No data");
+    expect(await (await sw.open("/search")).text()).toContain("No data");
+    expect(await (await sw.open("/home")).text()).toContain("No data"); // no shop on this phone
+  });
+
+  it("opens the shop from the installed app's start screen with no data", async () => {
+    let online = true;
+    const sw = load((p) => (online ? site("v1")(p) : down()));
+    await sw.refresh();
+    online = false;
+    for (const path of ["/home", "/"]) {
+      const res = await sw.open(path);
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(`${ORIGIN}/dashboard`);
+    }
+  });
+
+  it("opens the shop when the start screen gets no answer in 3 seconds, and Home when it does", async () => {
+    vi.useFakeTimers();
+    let slow = false;
+    const sw = load((p) => (slow ? new Promise<Response>(() => {}) : site("v1")(p)));
+    await sw.refresh();
+    expect((await sw.open("/home")).status).toBe(200);
+    slow = true;
+    const opening = sw.open("/home");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((await opening).headers.get("location")).toBe(`${ORIGIN}/dashboard`);
+    vi.useRealTimers();
   });
 });
