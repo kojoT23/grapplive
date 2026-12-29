@@ -1,0 +1,54 @@
+// Server-side checks. Nothing from the phone is trusted.
+
+export function normalisePhone(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const d = input.replace(/[\s+-]/g, "");
+  if (/^0\d{9}$/.test(d)) return "233" + d.slice(1);
+  return /^233\d{9}$/.test(d) ? d : null;
+}
+
+// TEST_PHONES="233200000001=123456,233200000002=654321". Off unless ALLOW_TEST_PHONES=1.
+export function testCodeFor(phone: string, env: Record<string, string | undefined>): string | null {
+  if (env.ALLOW_TEST_PHONES !== "1" || env.VERCEL_ENV === "production") return null;
+  for (const pair of (env.TEST_PHONES ?? "").split(",")) {
+    const [p, code] = pair.trim().split("=");
+    if (p === phone && /^\d{6}$/.test(code ?? "")) return code;
+  }
+  return null;
+}
+
+export type CleanSale = {
+  id: string;
+  soldAt: Date;
+  payment: string;
+  totalPesewas: number;
+  lines: { itemKey: string; name: string; quantity: number; unitPricePesewas: number }[];
+};
+
+const pesewas = (ghs: unknown) =>
+  typeof ghs === "number" && Number.isFinite(ghs) && ghs >= 0 && ghs <= 1_000_000 ? Math.round(ghs * 100) : null;
+
+export function cleanSale(body: unknown): CleanSale | null {
+  if (!body || typeof body !== "object") return null;
+  const s = body as Record<string, unknown>;
+  if (typeof s.id !== "string" || !/^[\w-]{6,64}$/.test(s.id)) return null;
+  if (typeof s.soldAt !== "number" || !(s.soldAt > 0) || s.soldAt > Date.now() + 86_400_000) return null;
+  if (!["cash", "momo", "other", "owing"].includes(s.payment as string)) return null;
+  if (!Array.isArray(s.lines) || s.lines.length < 1 || s.lines.length > 100) return null;
+  const delivery = s.deliveryGHS === undefined ? 0 : pesewas(s.deliveryGHS);
+  if (delivery === null) return null;
+
+  const lines: CleanSale["lines"] = [];
+  let total = delivery;
+  for (const raw of s.lines as Record<string, unknown>[]) {
+    const price = pesewas(raw?.unitPriceGHS);
+    const q = raw?.quantity;
+    if (price === null || typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > 10_000) return null;
+    if (typeof raw.itemKey !== "string" || typeof raw.name !== "string") return null;
+    lines.push({ itemKey: raw.itemKey.slice(0, 80), name: raw.name.slice(0, 120), quantity: q, unitPricePesewas: price });
+    total += price * q;
+  }
+  // The server works the total out itself and refuses a phone that disagrees.
+  if (pesewas(s.totalGHS) !== total) return null;
+  return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines };
+}

@@ -1768,3 +1768,5 @@ seller-ownership checks added across `/products/[id]` and
 found"), and no CI wiring yet — these tests only run when someone
 remembers to run `npm test` locally, which is the same "depends on a
 careful human" problem this section exists to start moving away from.
+
+*Phase 8-0 notes (backend proof).* Customer app API only: test phone sign-in, shop sales saved once and read back by their own shop, own PostgreSQL. App screens are not connected yet.

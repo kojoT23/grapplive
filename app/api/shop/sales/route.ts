@@ -1,0 +1,26 @@
+import { accountFor, db } from "@/lib/server/db";
+import { cleanSale } from "@/lib/server/rules";
+
+// The shop is always the signed-in account, never something the phone names.
+export async function POST(request: Request) {
+  const account = await accountFor(request);
+  if (!account) return Response.json({ error: "Sign in" }, { status: 401 });
+  const sale = cleanSale(await request.json().catch(() => null));
+  if (!sale) return Response.json({ error: "Bad sale" }, { status: 400 });
+  const r = await db().query(
+    `insert into shop_sales (account_id, id, sold_at, payment, total_pesewas, lines)
+     values ($1, $2, $3, $4, $5, $6) on conflict do nothing`,
+    [account, sale.id, sale.soldAt, sale.payment, sale.totalPesewas, JSON.stringify(sale.lines)],
+  );
+  return Response.json({ id: sale.id, saved: r.rowCount === 1 }, { status: r.rowCount === 1 ? 201 : 200 });
+}
+
+export async function GET(request: Request) {
+  const account = await accountFor(request);
+  if (!account) return Response.json({ error: "Sign in" }, { status: 401 });
+  const r = await db().query(
+    "select id, sold_at, payment, total_pesewas, lines from shop_sales where account_id = $1 order by sold_at desc limit 100",
+    [account],
+  );
+  return Response.json({ sales: r.rows });
+}
