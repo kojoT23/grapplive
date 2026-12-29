@@ -19,7 +19,7 @@ function formatWhen(ms: number) {
   return new Date(ms).toLocaleString("en-GH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
+export function CashCard({ entry, nowMs }: { entry: CashEntry; nowMs: number }) {
   const staffResolveDispute = useCashLedgerStore((s) => s.staffResolveDispute);
   const staffMarkRepaid = useCashLedgerStore((s) => s.staffMarkRepaid);
   const [note, setNote] = useState("");

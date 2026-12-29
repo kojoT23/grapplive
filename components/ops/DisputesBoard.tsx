@@ -18,7 +18,7 @@ function formatWhen(ms: number) {
 
 const ghs = (n: number) => `GHS ${formatMoney(n)}`;
 
-function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
+export function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
   const staffResolve = useDisputesStore((s) => s.staffResolve);
   const orders = useOrdersStore((s) => s.orders);
   const deliveries = useDeliveryStore((s) => s.deliveries);
@@ -119,7 +119,7 @@ function DisputeCard({ dispute, nowMs }: { dispute: Dispute; nowMs: number }) {
   );
 }
 
-function RefundCard({ refund, nowMs }: { refund: Refund; nowMs: number }) {
+export function RefundCard({ refund, nowMs }: { refund: Refund; nowMs: number }) {
   const markRefundedByStaff = useRefundsStore((s) => s.markRefundedByStaff);
   const [note, setNote] = useState("");
   const [message, setMessage] = useState("");

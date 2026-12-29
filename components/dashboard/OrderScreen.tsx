@@ -7,6 +7,9 @@ import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
 import { useDisputesStore } from "@/lib/store/useDisputesStore";
 import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
+import { useNow } from "@/lib/hooks/useNow";
+import { DisputeCard, RefundCard } from "@/components/ops/DisputesBoard";
+import { CashCard } from "@/components/ops/CashBoard";
 import { formatMoney } from "@/lib/money";
 
 const words = (s: string) => s.replaceAll("_", " ");
@@ -31,6 +34,7 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
   const refunds = useRefundsStore((s) => s.refunds);
   const group = order?.groups.find((g) => g.id === groupId);
 
+  const now = useNow();
   const voidGroup = useOrdersStore((s) => s.voidGroup);
   const [voidFor, setVoidFor] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -62,17 +66,17 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
         </Card>
         <Card title="Money">
           <div>Payment: {words(group.paymentMethod)}</div>
-          {mine(refunds).map((r) => (
-            <div key={r.id}>Refund {r.status}: GHS {formatMoney(r.amountGHS)}, owed by {r.owner}</div>
-          ))}
-          {mine(entries).map((e) => (
-            <div key={e.id}>Cash {words(e.status)}: GHS {formatMoney(e.amountGHS)}, {e.riderName}</div>
-          ))}
-          {mine(disputes).map((d) => (
-            <div key={d.id}>Dispute {d.status}: {words(d.reason)}{d.details ? `. ${d.details}` : ""}</div>
-          ))}
         </Card>
       </div>
+
+      {/* The same cards as the Disputes and Cash pages, so staff decide without leaving the order. */}
+      {mine(disputes).length + mine(refunds).length + mine(entries).length > 0 && (
+        <div className="[&>div]:mx-0 md:[&>div]:mx-0">
+          {mine(disputes).map((d) => <DisputeCard key={d.id} dispute={d} nowMs={now} />)}
+          {mine(refunds).map((r) => <RefundCard key={r.id} refund={r} nowMs={now} />)}
+          {mine(entries).map((e) => <CashCard key={e.id} entry={e} nowMs={now} />)}
+        </div>
+      )}
 
       <Card title="Items">
         {group.items.map((i) => (
