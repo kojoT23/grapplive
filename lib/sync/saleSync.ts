@@ -17,6 +17,8 @@ type SyncStore = {
   voidsDone: string[];
   fixesDone: string[];
   sent: Record<string, string>; // customers and payments, as last sent
+  linked?: boolean; // this phone may replace the online full copy
+  copiedAt?: number;
   signIn: (phone: string, code: string, bookId: string) => Promise<boolean>;
 };
 
@@ -38,7 +40,7 @@ export const useSaleSyncStore = create<SyncStore>()(
           if (!res.ok) return false;
           const { token } = await res.json();
           const same = get().phone === phone && get().bookId === bookId;
-          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [], sent: {} }) });
+          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [], sent: {}, linked: false, copiedAt: undefined }) });
           return true;
         } catch {
           return false;

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
+import { OnlineCopy } from "@/components/sync/OnlineCopy";
+import { useTillShop } from "@/components/till/shared";
 import { debtChanges } from "@/lib/sync/debtSync";
 import { unsent, unsentFixes, unsentVoids, useSaleSyncStore } from "@/lib/sync/saleSync";
 
@@ -14,6 +16,7 @@ export function CloudBackupCard() {
   const { token, bookId, done, refused, voidsDone, fixesDone, sent, signIn } = useSaleSyncStore();
   const customers = useSalesBookStore((s) => s.customers);
   const cashNotes = useSalesBookStore((s) => s.cashNotes);
+  const { shopName } = useTillShop();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [failed, setFailed] = useState(false);
@@ -29,6 +32,7 @@ export function CloudBackupCard() {
         <>
           <p role="status">{waiting ? `${waiting} change${waiting === 1 ? "" : "s"} not sent yet` : "All sales and debts sent"}</p>
           {refused.length > 0 && <p>{refused.length} refused by the server</p>}
+          <OnlineCopy shop={shopName} />
         </>
       ) : (
         <>
@@ -40,7 +44,7 @@ export function CloudBackupCard() {
           {failed && <p role="status" className="mt-1">Could not sign in. Check the number, code and signal.</p>}
         </>
       )}
-      <p className="text-gl-text-secondary mt-1">Stock is not copied yet. Keep saving your backup file.</p>
+      <p className="text-gl-text-secondary mt-1">The full copy is saved once a day. Keep saving your backup file too.</p>
     </div>
   );
 }

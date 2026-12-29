@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
+import { useCurrentSellerName } from "@/lib/hooks/useCurrentSellerId";
+import { sendCopy } from "@/lib/sync/copySync";
 import { syncSales, useSaleSyncStore } from "@/lib/sync/saleSync";
 
 // Shows nothing. Uploads after a sale, when the signal returns, and every minute.
@@ -9,16 +11,22 @@ export function SaleSync() {
   const entries = useSalesBookStore((s) => s.entries);
   const customers = useSalesBookStore((s) => s.customers);
   const cashNotes = useSalesBookStore((s) => s.cashNotes);
+  const shop = useCurrentSellerName();
+  const linked = useSaleSyncStore((s) => s.linked);
   const token = useSaleSyncStore((s) => s.token);
   useEffect(() => {
     if (!token) return;
-    syncSales();
-    window.addEventListener("online", syncSales);
-    const timer = window.setInterval(syncSales, 60_000);
+    const run = () => {
+      syncSales();
+      sendCopy(shop ?? "");
+    };
+    run();
+    window.addEventListener("online", run);
+    const timer = window.setInterval(run, 60_000);
     return () => {
-      window.removeEventListener("online", syncSales);
+      window.removeEventListener("online", run);
       window.clearInterval(timer);
     };
-  }, [entries, customers, cashNotes, token]);
+  }, [entries, customers, cashNotes, token, linked, shop]);
   return null;
 }
