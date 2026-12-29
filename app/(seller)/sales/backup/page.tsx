@@ -26,7 +26,8 @@ export default function BackupPage() {
     const now = Date.now();
     // Plain text, because phones will share a text file but not a .json one.
     const file = new File([buildBackup(useSalesBookStore.getState(), sellerId, shopName, now)], `grapplive-backup-${dateKey(now)}.txt`, { type: "text/plain" });
-    if (navigator.canShare?.({ files: [file] })) {
+    // Phones share the file; a computer's share menu may have no way to save it, so it downloads.
+    if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       navigator.share({ files: [file] }).then(markBackedUp).catch(() => {});
       return;
     }
