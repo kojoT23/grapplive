@@ -1,3 +1,4 @@
+import { SaleSync } from "@/components/sync/SaleSync";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeSync />
           <ShopTimers />
           <SaveWarning />
+          <SaleSync />
         </AppFrame>
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CloudBackupCard } from "@/components/sync/CloudBackupCard";
 import { salesErrorText } from "@/components/sales/errors";
 import { TillTabs, useTillShop } from "@/components/till/shared";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
@@ -56,6 +57,8 @@ export default function BackupPage() {
       </p>
       <button onClick={save} className="w-full bg-gl-brand text-white rounded-lg py-3 text-[13px] font-semibold">Save backup</button>
       <p className="text-xs text-gl-text-secondary mt-1 mb-4">{last ? `Last backup: ${formatWhen(last)}` : "No backup yet."}</p>
+
+      <CloudBackupCard />
 
       <h2 className="text-xs font-semibold text-gl-text mb-1">Restore on a new or cleared phone</h2>
       <input type="file" accept=".txt,.json,text/plain,application/json" aria-label="Backup file" onChange={(e) => pick(e.target.files?.[0])} className="block w-full text-xs text-gl-text py-2" />

@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { useShopOperator } from "@/lib/hooks/useShopOperator";
+import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
+import { unsent, useSaleSyncStore } from "@/lib/sync/saleSync";
+
+const input = "w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text bg-transparent mb-2";
+
+export function CloudBackupCard() {
+  const { sellerId, isAttendant } = useShopOperator();
+  const entries = useSalesBookStore((s) => s.entries);
+  const { token, bookId, done, refused, signIn } = useSaleSyncStore();
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [failed, setFailed] = useState(false);
+  if (isAttendant) return null;
+
+  const signedIn = !!token && bookId === sellerId;
+  const waiting = unsent(entries, sellerId, done, refused).length;
+
+  return (
+    <div className="border border-gl-border-strong rounded-lg p-3 mb-4 text-xs text-gl-text">
+      <h2 className="font-semibold mb-1">Online copy of new sales (test)</h2>
+      {signedIn ? (
+        <>
+          <p role="status">{waiting ? `${waiting} sale${waiting === 1 ? "" : "s"} not sent yet` : "All new sales sent"}</p>
+          {refused.length > 0 && <p>{refused.length} refused by the server</p>}
+        </>
+      ) : (
+        <>
+          <input className={input} inputMode="tel" aria-label="Phone number" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input className={input} inputMode="numeric" aria-label="Code" placeholder="6-digit code" value={code} onChange={(e) => setCode(e.target.value)} />
+          <button onClick={async () => setFailed(!(await signIn(phone, code, sellerId)))} className="w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold">
+            Sign in
+          </button>
+          {failed && <p role="status" className="mt-1">Could not sign in. Check the number, code and signal.</p>}
+        </>
+      )}
+      <p className="text-gl-text-secondary mt-1">Cancelled sales, corrections, stock and debts are not copied yet. Keep saving your backup file.</p>
+    </div>
+  );
+}
