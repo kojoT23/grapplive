@@ -7,6 +7,8 @@ import { syncSales, useSaleSyncStore } from "@/lib/sync/saleSync";
 // Shows nothing. Uploads after a sale, when the signal returns, and every minute.
 export function SaleSync() {
   const entries = useSalesBookStore((s) => s.entries);
+  const customers = useSalesBookStore((s) => s.customers);
+  const cashNotes = useSalesBookStore((s) => s.cashNotes);
   const token = useSaleSyncStore((s) => s.token);
   useEffect(() => {
     if (!token) return;
@@ -17,6 +19,6 @@ export function SaleSync() {
       window.removeEventListener("online", syncSales);
       window.clearInterval(timer);
     };
-  }, [entries, token]);
+  }, [entries, customers, cashNotes, token]);
   return null;
 }

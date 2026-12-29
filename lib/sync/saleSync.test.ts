@@ -12,7 +12,7 @@ describe("sale upload", () => {
   it("sends only this shop's new sales, once", async () => {
     const send = vi.fn(async () => new Response("{}", { status: 201 }));
     vi.stubGlobal("fetch", send);
-    useSalesBookStore.setState({ entries: [sale("one"), sale("other", { sellerId: "b" }), sale("fix", { kind: "correction", correctsEntryId: "missing" })] });
+    useSalesBookStore.setState({ customers: [], cashNotes: [], entries: [sale("one"), sale("other", { sellerId: "b" }), sale("fix", { kind: "correction", correctsEntryId: "missing" })] });
     useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [] });
     await syncSales();
     await syncSales();
@@ -22,7 +22,7 @@ describe("sale upload", () => {
 
   it("keeps the sale for later when there is no signal", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
-    useSalesBookStore.setState({ entries: [sale("one")] });
+    useSalesBookStore.setState({ customers: [], cashNotes: [], entries: [sale("one")] });
     useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [] });
     await syncSales();
     expect(useSaleSyncStore.getState().done).toEqual([]);
@@ -31,7 +31,7 @@ describe("sale upload", () => {
   it("sends a cancellation after its sale, once", async () => {
     const send = vi.fn(async (_url: string) => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", send);
-    useSalesBookStore.setState({ entries: [sale("one", { voided: { at: 2, by: { role: "owner", id: "o", name: "O" }, reason: "wrong" } })] });
+    useSalesBookStore.setState({ customers: [], cashNotes: [], entries: [sale("one", { voided: { at: 2, by: { role: "owner", id: "o", name: "O" }, reason: "wrong" } })] });
     useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [], voidsDone: [] });
     await syncSales();
     await syncSales();
@@ -41,7 +41,7 @@ describe("sale upload", () => {
   it("sends a correction after its sale, then the replacement is a sale too", async () => {
     const send = vi.fn(async (_url: string) => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", send);
-    useSalesBookStore.setState({
+    useSalesBookStore.setState({ customers: [], cashNotes: [],
       entries: [sale("new", { replacesEntryId: "old" }), sale("fix", { kind: "correction", correctsEntryId: "old", reason: "wrong", enteredAt: 2 }), sale("old")],
     });
     useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [], voidsDone: [], fixesDone: [] });

@@ -1778,3 +1778,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-3 notes (corrections).* Corrections of closed days and replacement sales are sent. Stock and debts are not. Screen not checked on a phone.
 
 *Phase 8-4 notes (backup on a computer).* Computers download the backup file; touchscreens still share it. Not checked in Safari or on a phone.
+
+*Phase 8-5 notes (customers and debts).* Customers and debt payments are sent. Stock is not. Screen not checked on a phone.

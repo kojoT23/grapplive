@@ -1,10 +1,11 @@
 // Sends new sales to the server (ROADMAP.md phase 8-1). The sale is always saved
 // on the phone first; this only copies it up, and a retry is harmless.
-// Cancellations follow their sale (8-2). So do corrections of closed days (8-3). Stock and debts are not sent yet.
+// Cancellations follow their sale (8-2). So do corrections of closed days (8-3). Customers and debt payments go too (8-5). Stock is not sent yet.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
+import { debtChanges } from "@/lib/sync/debtSync";
 import type { SaleEntry } from "@/lib/sales/types";
 
 type SyncStore = {
@@ -15,6 +16,7 @@ type SyncStore = {
   refused: string[];
   voidsDone: string[];
   fixesDone: string[];
+  sent: Record<string, string>; // customers and payments, as last sent
   signIn: (phone: string, code: string, bookId: string) => Promise<boolean>;
 };
 
@@ -25,6 +27,7 @@ export const useSaleSyncStore = create<SyncStore>()(
       refused: [],
       voidsDone: [],
       fixesDone: [],
+      sent: {},
       signIn: async (phone, code, bookId) => {
         try {
           const res = await fetch("/api/auth/verify", {
@@ -35,7 +38,7 @@ export const useSaleSyncStore = create<SyncStore>()(
           if (!res.ok) return false;
           const { token } = await res.json();
           const same = get().phone === phone && get().bookId === bookId;
-          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [] }) });
+          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [], sent: {} }) });
           return true;
         } catch {
           return false;
@@ -77,7 +80,7 @@ export async function syncSales(): Promise<void> {
       const res = await fetch("/api/shop/sales", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        body: JSON.stringify({ id: e.id, soldAt: e.soldAt, payment: e.payment, totalGHS: e.totalGHS, deliveryGHS: e.deliveryGHS, lines: e.lines, replacesEntryId: e.replacesEntryId }),
+        body: JSON.stringify({ id: e.id, soldAt: e.soldAt, payment: e.payment, totalGHS: e.totalGHS, deliveryGHS: e.deliveryGHS, lines: e.lines, replacesEntryId: e.replacesEntryId, customerId: e.customerId }),
       });
       if (res.status === 401) {
         useSaleSyncStore.setState({ token: undefined });
@@ -114,6 +117,16 @@ export async function syncSales(): Promise<void> {
       }
       if (!res.ok) return; // try again later
       useSaleSyncStore.setState((s) => ({ fixesDone: [...(s.fixesDone ?? []), e.id] }));
+    }
+    const book = useSalesBookStore.getState();
+    for (const x of debtChanges(book.customers, book.cashNotes, bookId, useSaleSyncStore.getState().sent ?? {})) {
+      const res = await fetch(x.url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: x.body });
+      if (res.status === 401) {
+        useSaleSyncStore.setState({ token: undefined });
+        return;
+      }
+      if (res.status >= 500) return; // try again later
+      if (res.ok) useSaleSyncStore.setState((s) => ({ sent: { ...s.sent, [x.key]: x.body } }));
     }
   } catch {
     // no signal: try again later

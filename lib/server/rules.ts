@@ -23,6 +23,7 @@ export type CleanSale = {
   payment: string;
   totalPesewas: number;
   replacesId: string | null;
+  customerId: string | null;
   lines: { itemKey: string; name: string; quantity: number; unitPricePesewas: number }[];
 };
 
@@ -51,7 +52,7 @@ export function cleanSale(body: unknown): CleanSale | null {
   }
   // The server works the total out itself and refuses a phone that disagrees.
   if (pesewas(s.totalGHS) !== total) return null;
-  return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines, replacesId: typeof s.replacesEntryId === "string" ? s.replacesEntryId.slice(0, 64) : null };
+  return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines, customerId: typeof s.customerId === "string" ? s.customerId.slice(0, 64) : null, replacesId: typeof s.replacesEntryId === "string" ? s.replacesEntryId.slice(0, 64) : null };
 }
 
 export function cleanVoid(body: unknown): { saleId: string; voidedAt: Date; reason: string } | null {
@@ -69,4 +70,36 @@ export function cleanCorrection(body: unknown) {
   const id = (body as { id?: unknown } | null)?.id;
   if (!v || typeof id !== "string" || !/^[\w-]{6,64}$/.test(id)) return null;
   return { id, saleId: v.saleId, correctedAt: v.voidedAt, reason: v.reason };
+}
+
+const isId = (v: unknown): v is string => typeof v === "string" && /^[\w-]{6,64}$/.test(v);
+
+export function cleanCustomer(body: unknown) {
+  const c = (body ?? {}) as Record<string, unknown>;
+  const name = typeof c.name === "string" ? c.name.trim().slice(0, 80) : "";
+  const limit = c.creditLimitGHS === undefined ? null : pesewas(c.creditLimitGHS);
+  if (!isId(c.id) || !name || (c.creditLimitGHS !== undefined && limit === null)) return null;
+  return {
+    id: c.id,
+    name,
+    phone: typeof c.phone === "string" ? c.phone.slice(0, 20) : null,
+    limitPesewas: limit,
+    payBy: typeof c.payBy === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.payBy) ? c.payBy : null,
+  };
+}
+
+export function cleanPayment(body: unknown) {
+  const p = (body ?? {}) as Record<string, unknown>;
+  const amount = pesewas(p.amountGHS);
+  if (!isId(p.id) || !isId(p.customerId) || !amount) return null;
+  if (p.method !== "cash" && p.method !== "momo") return null;
+  if (typeof p.at !== "number" || !(p.at > 0) || p.at > Date.now() + 86_400_000) return null;
+  return {
+    id: p.id,
+    customerId: p.customerId,
+    pesewas: amount,
+    method: p.method,
+    paidAt: new Date(p.at),
+    voidedAt: typeof p.voidedAt === "number" && p.voidedAt > 0 ? new Date(p.voidedAt) : null,
+  };
 }
