@@ -35,6 +35,12 @@ describe("support desk", () => {
     expect(list[0].totalGHS).toBe(100);
   });
 
+  it("lists a named guest order by itself and leaves out a nameless one", () => {
+    const guest = (id: string, name?: string) => ({ id, deliveryDetails: name ? { name } : undefined, groups: [] });
+    const list = buildCustomers([guest("a", "Efua"), guest("b", "Efua"), guest("c")] as unknown as Order[]);
+    expect(list.map((c) => [c.name, c.phone])).toEqual([["Efua", ""], ["Efua", ""]]);
+  });
+
   it("links to the order screen", () => {
     expect(orderHref("o1-g1")).toBe("/grappdashboard/orders/o1-g1");
   });

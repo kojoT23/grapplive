@@ -62,19 +62,23 @@ export function searchOrders(orders: Order[], query: string, limit = 20): OrderH
 }
 
 export interface Customer {
-  phone: string;
+  key: string;
+  name: string;
+  phone: string; // "" for a guest
   area: string;
   orders: OrderHit[]; // newest first, as the orders store keeps them
   totalGHS: number; // item value, leaving out cancelled and voided orders
 }
 
-// One row per buyer phone. Orders saved without a phone can't be tied to a person, so they're left out.
+// One row per buyer phone. A guest has no phone, and two guests with one name may be different
+// people, so each guest order gets its own row. Guest orders without a name are left out.
 export function buildCustomers(orders: Order[]): Customer[] {
   const byPhone = new Map<string, Customer>();
   for (const order of orders) {
-    if (!order.buyerPhone) continue;
-    const key = digits(order.buyerPhone);
-    const c = byPhone.get(key) ?? { phone: order.buyerPhone, area: order.deliveryArea ?? "", orders: [], totalGHS: 0 };
+    const name = order.deliveryDetails?.name?.trim() ?? "";
+    if (!order.buyerPhone && !name) continue;
+    const key = order.buyerPhone ? digits(order.buyerPhone) : `guest-${order.id}`;
+    const c = byPhone.get(key) ?? { key, name, phone: order.buyerPhone ?? "", area: order.deliveryArea ?? "", orders: [], totalGHS: 0 };
     for (const group of order.groups) {
       c.orders.push({ order, group });
       if (group.status !== "cancelled" && !group.voided)
