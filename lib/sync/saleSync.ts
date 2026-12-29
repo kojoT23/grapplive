@@ -1,6 +1,6 @@
 // Sends new sales to the server (ROADMAP.md phase 8-1). The sale is always saved
 // on the phone first; this only copies it up, and a retry is harmless.
-// Cancellations follow their sale (8-2). Corrections, stock and debts are not sent yet.
+// Cancellations follow their sale (8-2). So do corrections of closed days (8-3). Stock and debts are not sent yet.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
@@ -14,6 +14,7 @@ type SyncStore = {
   done: string[];
   refused: string[];
   voidsDone: string[];
+  fixesDone: string[];
   signIn: (phone: string, code: string, bookId: string) => Promise<boolean>;
 };
 
@@ -23,6 +24,7 @@ export const useSaleSyncStore = create<SyncStore>()(
       done: [],
       refused: [],
       voidsDone: [],
+      fixesDone: [],
       signIn: async (phone, code, bookId) => {
         try {
           const res = await fetch("/api/auth/verify", {
@@ -33,7 +35,7 @@ export const useSaleSyncStore = create<SyncStore>()(
           if (!res.ok) return false;
           const { token } = await res.json();
           const same = get().phone === phone && get().bookId === bookId;
-          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [] }) });
+          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [] }) });
           return true;
         } catch {
           return false;
@@ -47,13 +49,20 @@ export const useSaleSyncStore = create<SyncStore>()(
 export function unsent(entries: SaleEntry[], bookId: string, done: string[], refused: string[]): SaleEntry[] {
   const skip = new Set([...done, ...refused]);
   return entries.filter(
-    (e) => e.sellerId === bookId && e.kind === "sale" && !e.replacesEntryId && !skip.has(e.id),
+    (e) => e.sellerId === bookId && e.kind === "sale" && !skip.has(e.id),
   );
 }
 
 // Cancelled sales whose sale is on the server but whose cancellation is not yet.
 export function unsentVoids(entries: SaleEntry[], bookId: string, done: string[], voidsDone: string[]): SaleEntry[] {
   return entries.filter((e) => e.sellerId === bookId && !!e.voided && done.includes(e.id) && !voidsDone.includes(e.id));
+}
+
+// Corrections whose sale is on the server but which are not there yet.
+export function unsentFixes(entries: SaleEntry[], bookId: string, done: string[], fixesDone: string[]): SaleEntry[] {
+  return entries.filter(
+    (e) => e.sellerId === bookId && e.kind === "correction" && done.includes(e.correctsEntryId ?? "") && !fixesDone.includes(e.id),
+  );
 }
 
 let running = false;
@@ -68,7 +77,7 @@ export async function syncSales(): Promise<void> {
       const res = await fetch("/api/shop/sales", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        body: JSON.stringify({ id: e.id, soldAt: e.soldAt, payment: e.payment, totalGHS: e.totalGHS, deliveryGHS: e.deliveryGHS, lines: e.lines }),
+        body: JSON.stringify({ id: e.id, soldAt: e.soldAt, payment: e.payment, totalGHS: e.totalGHS, deliveryGHS: e.deliveryGHS, lines: e.lines, replacesEntryId: e.replacesEntryId }),
       });
       if (res.status === 401) {
         useSaleSyncStore.setState({ token: undefined });
@@ -91,6 +100,20 @@ export async function syncSales(): Promise<void> {
       }
       if (!res.ok) return; // try again later
       useSaleSyncStore.setState((s) => ({ voidsDone: [...s.voidsDone, e.id] }));
+    }
+    const after = useSaleSyncStore.getState();
+    for (const e of unsentFixes(useSalesBookStore.getState().entries, bookId, after.done, after.fixesDone ?? [])) {
+      const res = await fetch("/api/shop/sales/correct", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id: e.id, saleId: e.correctsEntryId, at: e.enteredAt, reason: e.reason }),
+      });
+      if (res.status === 401) {
+        useSaleSyncStore.setState({ token: undefined });
+        return;
+      }
+      if (!res.ok) return; // try again later
+      useSaleSyncStore.setState((s) => ({ fixesDone: [...(s.fixesDone ?? []), e.id] }));
     }
   } catch {
     // no signal: try again later

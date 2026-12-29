@@ -22,6 +22,7 @@ export type CleanSale = {
   soldAt: Date;
   payment: string;
   totalPesewas: number;
+  replacesId: string | null;
   lines: { itemKey: string; name: string; quantity: number; unitPricePesewas: number }[];
 };
 
@@ -50,7 +51,7 @@ export function cleanSale(body: unknown): CleanSale | null {
   }
   // The server works the total out itself and refuses a phone that disagrees.
   if (pesewas(s.totalGHS) !== total) return null;
-  return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines };
+  return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines, replacesId: typeof s.replacesEntryId === "string" ? s.replacesEntryId.slice(0, 64) : null };
 }
 
 export function cleanVoid(body: unknown): { saleId: string; voidedAt: Date; reason: string } | null {
@@ -60,4 +61,12 @@ export function cleanVoid(body: unknown): { saleId: string; voidedAt: Date; reas
   if (typeof v.at !== "number" || !(v.at > 0) || v.at > Date.now() + 86_400_000) return null;
   const reason = typeof v.reason === "string" ? v.reason.trim().slice(0, 200) : "";
   return reason ? { saleId: v.saleId, voidedAt: new Date(v.at), reason } : null;
+}
+
+// The same checks as a cancellation, plus the correction's own id.
+export function cleanCorrection(body: unknown) {
+  const v = cleanVoid(body);
+  const id = (body as { id?: unknown } | null)?.id;
+  if (!v || typeof id !== "string" || !/^[\w-]{6,64}$/.test(id)) return null;
+  return { id, saleId: v.saleId, correctedAt: v.voidedAt, reason: v.reason };
 }

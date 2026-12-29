@@ -3,21 +3,21 @@
 import { useState } from "react";
 import { useShopOperator } from "@/lib/hooks/useShopOperator";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
-import { unsent, unsentVoids, useSaleSyncStore } from "@/lib/sync/saleSync";
+import { unsent, unsentFixes, unsentVoids, useSaleSyncStore } from "@/lib/sync/saleSync";
 
 const input = "w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text-[13px] text-gl-text bg-transparent mb-2";
 
 export function CloudBackupCard() {
   const { sellerId, isAttendant } = useShopOperator();
   const entries = useSalesBookStore((s) => s.entries);
-  const { token, bookId, done, refused, voidsDone, signIn } = useSaleSyncStore();
+  const { token, bookId, done, refused, voidsDone, fixesDone, signIn } = useSaleSyncStore();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [failed, setFailed] = useState(false);
   if (isAttendant) return null;
 
   const signedIn = !!token && bookId === sellerId;
-  const waiting = unsent(entries, sellerId, done, refused).length + unsentVoids(entries, sellerId, done, voidsDone ?? []).length;
+  const waiting = unsent(entries, sellerId, done, refused).length + unsentVoids(entries, sellerId, done, voidsDone ?? []).length + unsentFixes(entries, sellerId, done, fixesDone ?? []).length;
 
   return (
     <div className="border border-gl-border-strong rounded-lg p-3 mb-4 text-xs text-gl-text">
@@ -37,7 +37,7 @@ export function CloudBackupCard() {
           {failed && <p role="status" className="mt-1">Could not sign in. Check the number, code and signal.</p>}
         </>
       )}
-      <p className="text-gl-text-secondary mt-1">Corrections, stock and debts are not copied yet. Keep saving your backup file.</p>
+      <p className="text-gl-text-secondary mt-1">Stock and debts are not copied yet. Keep saving your backup file.</p>
     </div>
   );
 }

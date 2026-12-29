@@ -12,7 +12,7 @@ describe("sale upload", () => {
   it("sends only this shop's new sales, once", async () => {
     const send = vi.fn(async () => new Response("{}", { status: 201 }));
     vi.stubGlobal("fetch", send);
-    useSalesBookStore.setState({ entries: [sale("one"), sale("other", { sellerId: "b" }), sale("replaced", { replacesEntryId: "x" })] });
+    useSalesBookStore.setState({ entries: [sale("one"), sale("other", { sellerId: "b" }), sale("fix", { kind: "correction", correctsEntryId: "missing" })] });
     useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [] });
     await syncSales();
     await syncSales();
@@ -36,5 +36,17 @@ describe("sale upload", () => {
     await syncSales();
     await syncSales();
     expect(send.mock.calls.map((c) => c[0])).toEqual(["/api/shop/sales", "/api/shop/sales/void"]);
+  });
+
+  it("sends a correction after its sale, then the replacement is a sale too", async () => {
+    const send = vi.fn(async (_url: string) => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", send);
+    useSalesBookStore.setState({
+      entries: [sale("new", { replacesEntryId: "old" }), sale("fix", { kind: "correction", correctsEntryId: "old", reason: "wrong", enteredAt: 2 }), sale("old")],
+    });
+    useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [], voidsDone: [], fixesDone: [] });
+    await syncSales();
+    await syncSales();
+    expect(send.mock.calls.map((c) => c[0])).toEqual(["/api/shop/sales", "/api/shop/sales", "/api/shop/sales/correct"]);
   });
 });
