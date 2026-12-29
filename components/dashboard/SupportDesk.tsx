@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
+import { useDashboardData } from "./useDashboardData";
 import { OrderScreen } from "./OrderScreen";
 import { useNow } from "@/lib/hooks/useNow";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -12,7 +13,10 @@ import { useRefundsStore } from "@/lib/store/useRefundsStore";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { buildQueue, orderHref, searchOrders } from "@/lib/dashboard/support";
 
-const row = "block border border-gl-border rounded-lg px-3 py-2 min-h-11 active:bg-gl-bg-muted";
+const row = "block bg-white border border-gl-border rounded-xl px-4 py-3 min-h-11 active:bg-gl-bg-muted";
+
+const FILTERS = ["All", "Delivery", "Money"] as const;
+const tag = "text-xs font-semibold rounded-md px-2 py-0.5 mr-2 bg-gl-amber-soft-bg text-gl-amber-soft-text";
 
 function waited(since: number, now: number): string {
   const min = Math.max(0, Math.floor((now - since) / 60000));
@@ -27,7 +31,10 @@ export function SupportDesk() {
   const refunds = useRefundsStore((s) => s.refunds);
   const orders = useOrdersStore((s) => s.orders);
   const now = useNow();
+  const { counts } = useDashboardData();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [query, setQuery] = useState("");
+  const queue = buildQueue({ deliveries, entries, disputes, refunds }, now);
   const [selected, setSelected] = useState<string | null>(null);
   // Wide screens show the order beside the list; narrow ones follow the link to its own page.
   const open = (groupId: string) => (e: MouseEvent) => {
@@ -35,8 +42,14 @@ export function SupportDesk() {
     e.preventDefault();
     setSelected(groupId);
   };
-  const mark = (groupId: string) => (selected === groupId ? `${row} lg:border-gl-brand lg:border-2` : row);
-  const queue = buildQueue({ deliveries, entries, disputes, refunds }, now);
+  const shown = selected ?? queue[0]?.groupId ?? orders[0]?.groups[0]?.id ?? null;
+  const mark = (groupId: string) => (shown === groupId ? `${row} lg:border-gl-brand` : row);
+  const inFilter = (f: (typeof FILTERS)[number]) =>
+    queue.filter((i) => f === "All" || (f === "Delivery") === (i.kind === "Delivery"));
+  const checks = [
+    { label: "Seller checks", href: "/grappdashboard/seller-checks", n: counts.sellerChecks ?? 0 },
+    { label: "Rider ID reviews", href: "/grappdashboard/rider-ids", n: counts.riderIds ?? 0 },
+  ].filter((c) => c.n > 0);
   const searching = query.trim().length >= 2;
   // With nothing typed, show the newest orders so a new one is visible straight away.
   const hits = searching ? searchOrders(orders, query) : orders.slice(0, 5).flatMap((order) => order.groups.map((group) => ({ order, group })));
@@ -45,7 +58,7 @@ export function SupportDesk() {
     <>
       {!searching && hits.length > 0 && <h2 className="text-[13px] font-semibold text-gl-text">Latest orders</h2>}
       {hits.map(({ order, group }) => (
-        <Link key={group.id} href={orderHref(group.id)} onClick={open(group.id)} aria-current={selected === group.id || undefined} className={mark(group.id)}>
+        <Link key={group.id} href={orderHref(group.id)} onClick={open(group.id)} aria-current={shown === group.id || undefined} className={mark(group.id)}>
           <div className="text-[13px] font-semibold text-gl-text">{group.sellerName} · {group.items.map((i) => i.itemName).join(", ")}</div>
           <div className="text-xs text-gl-text-secondary">{order.buyerPhone ?? "No phone"} · {group.status.replaceAll("_", " ")} · {group.id}</div>
         </Link>
@@ -56,33 +69,50 @@ export function SupportDesk() {
   );
 
   return (
-    <div className="mx-3 md:mx-5 mb-4 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-4 lg:items-start">
-    <div className="flex flex-col gap-2">
+    <div className="mx-3 md:mx-5 mb-4 lg:grid lg:grid-cols-[minmax(280px,2fr)_minmax(0,3fr)] lg:gap-4 lg:items-start">
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Find a customer or order"
-        placeholder="Phone, name, order, item"
-        className="w-full min-h-11 border border-gl-border-strong rounded-lg px-3 text-[16px] bg-transparent text-gl-text"
+        placeholder="Search order, phone, name, seller or item"
+        className="lg:col-span-2 w-full md:w-[calc(100%-13rem)] min-h-12 border border-gl-border rounded-xl px-4 text-[16px] bg-white text-gl-text"
       />
+    <div className="flex flex-col gap-3 mt-3 lg:mt-0">
       {searching && orderList}
-      <h2 className="mt-2 text-[13px] font-semibold text-gl-text">Problems, longest waiting first</h2>
-      {queue.length === 0 && <p className="text-xs text-gl-text-secondary">No problems right now.</p>}
-      {queue.map((i) => (
-        <Link key={i.key} href={orderHref(i.groupId)} onClick={open(i.groupId)} aria-current={selected === i.groupId || undefined} className={mark(i.groupId)}>
-          <div className="flex justify-between text-xs text-gl-text-secondary">
-            <span>{i.kind} · {i.who}</span>
-            <span>{waited(i.since, now)}</span>
+      <div className="flex gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            aria-pressed={filter === f}
+            className={`min-h-11 px-4 rounded-lg text-[13px] font-semibold ${filter === f ? "bg-gl-brand text-white" : "bg-[#ECE6DC] text-gl-text"}`}
+          >
+            {f} {inFilter(f).length}
+          </button>
+        ))}
+      </div>
+      {inFilter(filter).length === 0 && <p className="text-xs text-gl-text-secondary">No problems right now.</p>}
+      {inFilter(filter).map((i) => (
+        <Link key={i.key} href={orderHref(i.groupId)} onClick={open(i.groupId)} aria-current={shown === i.groupId || undefined} className={mark(i.groupId)}>
+          <div className="text-[14px] text-gl-text">
+            <span className={tag}>{i.kind}</span>#{i.groupId} · {i.who}
           </div>
-          <div className="text-[13px] text-gl-text">{i.reason}</div>
+          <div className="text-xs text-gl-text-secondary mt-1">{i.reason} · waiting {waited(i.since, now)}</div>
         </Link>
       ))}
+      {filter === "All" &&
+        checks.map((c) => (
+          <Link key={c.href} href={c.href} className={row}>
+            <span className={tag}>Check</span>
+            <span className="text-[14px] text-gl-text">{c.label}: {c.n} waiting</span>
+          </Link>
+        ))}
       {!searching && orderList}
     </div>
-    <div className="hidden lg:block lg:sticky lg:top-16">
-      {selected ? (
-        <OrderScreen groupId={selected} stacked />
+    <div className="hidden lg:block lg:sticky lg:top-4 bg-white border border-gl-border rounded-2xl p-4 lg:min-h-[calc(100dvh-160px)] lg:flex lg:flex-col">
+      {shown ? (
+        <OrderScreen key={shown} groupId={shown} stacked />
       ) : (
         <p className="border border-dashed border-gl-border rounded-lg px-3 py-10 text-center text-[13px] text-gl-text-secondary">
           Choose a problem or an order to see it here.

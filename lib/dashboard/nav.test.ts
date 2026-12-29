@@ -44,7 +44,7 @@ describe("GrappDashboard sections", () => {
   });
 
   it("titles every page", () => {
-    expect(pageTitleFor(DASHBOARD_HOME)).toBe("Overview");
+    expect(pageTitleFor(DASHBOARD_HOME)).toBe("Work queue");
     expect(pageTitleFor(DASHBOARD_NOTIFICATIONS)).toBe("Notifications");
     expect(pageTitleFor("/grappdashboard/disputes")).toBe("Disputes and refunds");
     expect(pageTitleFor("/grappdashboard/unknown")).toBe("GrappDashboard");

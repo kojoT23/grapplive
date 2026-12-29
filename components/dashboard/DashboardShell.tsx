@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -70,7 +70,7 @@ function NavContent({
         <div className="text-[15px] font-bold text-white">GrappDashboard</div>
         <div className="text-xs text-white/70">Staff only</div>
       </div>
-      <NavItem href={DASHBOARD_HOME} label="Overview" active={pathname === DASHBOARD_HOME} onNavigate={onNavigate} />
+      <NavItem href={DASHBOARD_HOME} label="Work queue" count={Object.entries(counts).reduce((n, [id, c]) => (id === "orders" ? n : n + (c ?? 0)), 0)} active={pathname === DASHBOARD_HOME} onNavigate={onNavigate} />
       {DASHBOARD_GROUPS.map((group) => (
         <div key={group} className="flex flex-col gap-0.5">
           <div className="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-white/60">{group}</div>
@@ -105,6 +105,23 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const revokeRole = useAppStore((s) => s.revokeRole);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // The back office is always light, whatever the shop app's theme; the theme is put back on leaving.
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.dataset.theme;
+    const light = () => {
+      if (root.dataset.theme !== "light") root.dataset.theme = "light";
+    };
+    light();
+    const watch = new MutationObserver(light);
+    watch.observe(root, { attributeFilter: ["data-theme"] });
+    return () => {
+      watch.disconnect();
+      if (before) root.dataset.theme = before;
+      else delete root.dataset.theme;
+    };
+  }, []);
+
   const signOut = useCallback(() => {
     revokeRole("grapplive_staff");
     router.replace(DASHBOARD_SIGN_IN);
@@ -120,13 +137,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:flex">
-      <aside className="hidden md:block md:w-[232px] shrink-0 sticky top-0 h-dvh overflow-y-auto bg-gl-text">
+    <div className="min-h-dvh md:flex bg-[#F5F2EC]">
+      <aside className="hidden md:block md:w-[223px] shrink-0 sticky top-0 h-dvh overflow-y-auto bg-[#201C17]">
         <NavContent pathname={pathname} counts={counts} />
+        <button onClick={signOut} className="mx-2 mb-4 px-3 min-h-11 text-[14px] font-medium text-white/85 active:opacity-60">
+          Sign out
+        </button>
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-2 px-3 md:px-5 min-h-14 bg-white/95 border-b border-gl-border">
+        <header className={`${pathname === DASHBOARD_HOME ? "md:hidden " : ""}sticky top-0 z-20 flex items-center gap-2 px-3 md:px-5 min-h-14 bg-white/95 border-b border-gl-border`}>
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
@@ -146,8 +166,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </button>
         </header>
 
-        <main className="flex-1 pb-8 pt-3">
-          <div className="max-w-[960px]">{children}</div>
+        <main className="relative flex-1 pb-4 pt-4">
+          {pathname === DASHBOARD_HOME && (
+            <div className="hidden md:flex absolute top-4 right-5 h-12 items-center gap-2 text-xs text-gl-text-secondary">
+              Auto sign-out in {formatCountdown(remainingMs)}
+              <NotificationBell recipient={STAFF_RECIPIENT} href={DASHBOARD_NOTIFICATIONS} />
+            </div>
+          )}
+          <div>{children}</div>
         </main>
       </div>
 

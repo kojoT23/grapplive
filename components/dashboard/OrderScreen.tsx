@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
 import { useCashLedgerStore } from "@/lib/store/useCashLedgerStore";
@@ -14,7 +14,7 @@ const when = (at: number) => new Date(at).toLocaleString("en-GH", { dateStyle: "
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border border-gl-border rounded-lg px-3 py-3 text-[13px] text-gl-text">
+    <section className="border border-gl-border rounded-xl bg-[#FAF8F4] px-4 py-3 text-[13px] text-gl-text">
       <h2 className="font-semibold mb-1">{title}</h2>
       {children}
     </section>
@@ -31,58 +31,100 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
   const refunds = useRefundsStore((s) => s.refunds);
   const group = order?.groups.find((g) => g.id === groupId);
 
+  const voidGroup = useOrdersStore((s) => s.voidGroup);
+  const [voidFor, setVoidFor] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+
   if (!hydrated) return null;
   if (!order || !group) return <p className="mx-3 md:mx-5 text-[13px] text-gl-text">This order isn&apos;t saved in this browser.</p>;
 
   const mine = <T extends { orderGroupId: string }>(list: T[]) => list.filter((x) => x.orderGroupId === groupId);
 
   return (
-    <div className={stacked ? "grid gap-2" : "mx-3 md:mx-5 mb-4 grid gap-2 md:grid-cols-2 items-start"}>
-      <Card title={`${group.sellerName} · ${words(group.status)}`}>
+    <div className={stacked ? "flex flex-col gap-3 flex-1" : "mx-3 md:mx-5 mb-4 grid gap-3"}>
+      <header>
+        <h2 className="text-[20px] font-semibold text-gl-text">
+          Order #{group.id}
+          <span className="ml-3 align-middle text-xs rounded-md px-2 py-1 bg-gl-amber-soft-bg text-gl-amber-soft-text">{words(group.status)}</span>
+        </h2>
+        <p className="text-xs text-gl-text-secondary mt-1">
+          Seller: {group.sellerName} · Buyer area: {order.deliveryArea || "not saved"} · {order.buyerPhone ?? "no phone saved"}
+        </p>
+      </header>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <Card title="Delivery">
+          {mine(deliveries).length === 0 && "No delivery requested yet."}
+          {mine(deliveries).map((d) => (
+            <div key={d.id}>{d.riderName ?? "No rider"} · {words(d.status)} · {d.pickupArea} to {d.dropoffArea}</div>
+          ))}
+        </Card>
+        <Card title="Money">
+          <div>Payment: {words(group.paymentMethod)}</div>
+          {mine(refunds).map((r) => (
+            <div key={r.id}>Refund {r.status}: GHS {formatMoney(r.amountGHS)}, owed by {r.owner}</div>
+          ))}
+          {mine(entries).map((e) => (
+            <div key={e.id}>Cash {words(e.status)}: GHS {formatMoney(e.amountGHS)}, {e.riderName}</div>
+          ))}
+          {mine(disputes).map((d) => (
+            <div key={d.id}>Dispute {d.status}: {words(d.reason)}{d.details ? `. ${d.details}` : ""}</div>
+          ))}
+        </Card>
+      </div>
+
+      <Card title="Items">
         {group.items.map((i) => (
           <div key={i.productId}>{i.quantity} × {i.itemName}, GHS {formatMoney(i.priceGHS * i.quantity)}</div>
         ))}
-        <div className="text-gl-text-secondary mt-1">
-          {words(group.paymentMethod)}
-          {group.deliveryFeeChargedGHS !== undefined && ` · delivery charged GHS ${formatMoney(group.deliveryFeeChargedGHS)}`}
+        {group.buyerNote && <div className="mt-1">Note: {group.buyerNote}</div>}
+      </Card>
+
+      <Card title="Timeline">
+        {group.history.map((h, n) => (
+          <div key={n}>{h.label} <span className="text-gl-text-secondary">· {h.timestamp}</span></div>
+        ))}
+        {mine(deliveries).flatMap((d) =>
+          d.history.map((h, n) => (
+            <div key={`${d.id}-${n}`}>Delivery {words(h.status)} <span className="text-gl-text-secondary">· {when(h.at)}</span></div>
+          ))
+        )}
+      </Card>
+      {group.voided && <p className="text-[13px] text-gl-text">Voided {when(group.voided.at)}: {group.voided.reason}</p>}
+      <p className="text-xs text-gl-text-secondary">The delivery code is never shown to staff.</p>
+
+      <div className="flex flex-wrap gap-2 mt-auto pt-3">
+        {order.buyerPhone && <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href={`tel:${order.buyerPhone}`}>Call buyer</Link>}
+        <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href="/grappdashboard/deliveries">Deliveries</Link>
+        <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href="/grappdashboard/disputes">Disputes</Link>
+        <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href="/grappdashboard/cash">Cash</Link>
+        {group.status === "delivered" && !group.voided && (
+          <button className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" onClick={() => setVoidFor(groupId)}>Void (reason needed)</button>
+        )}
+      </div>
+      {voidFor === groupId && !group.voided && (
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-label="Reason for voiding"
+            placeholder="Why is this order void?"
+            className="flex-1 min-h-11 rounded-lg border border-gl-border bg-white px-3 text-[16px] text-gl-text"
+          />
+          <button
+            className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center"
+            onClick={() => {
+              const result = voidGroup(groupId, reason);
+              setError(result === "ok" ? "" : words(result));
+              if (result === "ok") setReason("");
+            }}
+          >
+            Confirm void
+          </button>
+          {error && <p role="alert" className="w-full text-xs text-gl-red">Not voided: {error}</p>}
         </div>
-        {group.voided && <div className="mt-1">Voided {when(group.voided.at)}: {group.voided.reason}</div>}
-      </Card>
-
-      <Card title="Buyer">
-        {order.buyerPhone ? <Link className="underline" href={`tel:${order.buyerPhone}`}>{order.buyerPhone}</Link> : "No phone saved"}
-        <div className="text-gl-text-secondary">{order.deliveryArea}</div>
-        {group.buyerNote && <div>Note: {group.buyerNote}</div>}
-      </Card>
-
-      <Card title="Delivery">
-        {mine(deliveries).length === 0 && "No delivery requested yet."}
-        {mine(deliveries).map((d) => (
-          <div key={d.id} className="mb-2">
-            <div>{d.riderName ?? "No rider"} · {words(d.status)} · {d.pickupArea} to {d.dropoffArea}</div>
-            {d.history.map((h, n) => (
-              <div key={n} className="text-xs text-gl-text-secondary">{when(h.at)} · {words(h.status)}</div>
-            ))}
-          </div>
-        ))}
-      </Card>
-
-      <Card title="Disputes, refunds and cash">
-        {mine(disputes).map((d) => (
-          <div key={d.id}>Dispute {d.status}: {words(d.reason)}{d.details ? `. ${d.details}` : ""}</div>
-        ))}
-        {mine(refunds).map((r) => (
-          <div key={r.id}>Refund {r.status}: GHS {formatMoney(r.amountGHS)}, owed by {r.owner}</div>
-        ))}
-        {mine(entries).map((e) => (
-          <div key={e.id}>Cash {words(e.status)}: GHS {formatMoney(e.amountGHS)}, {e.riderName}</div>
-        ))}
-        {mine(disputes).length + mine(refunds).length + mine(entries).length === 0 && "Nothing recorded."}
-        <div className="mt-2 flex gap-4">
-          <Link className="underline" href="/grappdashboard/disputes">Act on disputes</Link>
-          <Link className="underline" href="/grappdashboard/cash">Act on cash</Link>
-        </div>
-      </Card>
+      )}
     </div>
   );
 }

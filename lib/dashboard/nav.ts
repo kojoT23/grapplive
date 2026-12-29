@@ -3,6 +3,7 @@
 
 export type DashboardSectionId =
   | "orders"
+  | "customers"
   | "deliveries"
   | "riders"
   | "sellerChecks"
@@ -10,9 +11,11 @@ export type DashboardSectionId =
   | "cash"
   | "disputes"
   | "revenue"
-  | "pricing";
+  | "pricing"
+  | "staff"
+  | "audit";
 
-export type DashboardGroup = "Support" | "Operations" | "Trust" | "Money";
+export type DashboardGroup = "Support" | "Operations" | "Trust" | "Money" | "Admin";
 
 export interface DashboardSection {
   id: DashboardSectionId;
@@ -25,10 +28,11 @@ export const DASHBOARD_HOME = "/grappdashboard";
 export const DASHBOARD_SIGN_IN = "/grappdashboard/sign-in";
 export const DASHBOARD_NOTIFICATIONS = "/grappdashboard/notifications";
 
-export const DASHBOARD_GROUPS: DashboardGroup[] = ["Support", "Operations", "Trust", "Money"];
+export const DASHBOARD_GROUPS: DashboardGroup[] = ["Support", "Operations", "Trust", "Money", "Admin"];
 
 export const DASHBOARD_SECTIONS: DashboardSection[] = [
   { id: "orders", label: "Orders", href: "/grappdashboard/orders", group: "Support" },
+  { id: "customers", label: "Customers", href: "/grappdashboard/customers", group: "Support" },
   { id: "deliveries", label: "Deliveries", href: "/grappdashboard/deliveries", group: "Operations" },
   { id: "riders", label: "Riders", href: "/grappdashboard/riders", group: "Operations" },
   { id: "sellerChecks", label: "Seller checks", href: "/grappdashboard/seller-checks", group: "Trust" },
@@ -37,6 +41,8 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
   { id: "disputes", label: "Disputes and refunds", href: "/grappdashboard/disputes", group: "Money" },
   { id: "revenue", label: "Revenue", href: "/grappdashboard/revenue", group: "Money" },
   { id: "pricing", label: "Pricing", href: "/grappdashboard/pricing", group: "Money" },
+  { id: "staff", label: "Staff and roles", href: "/grappdashboard/staff", group: "Admin" },
+  { id: "audit", label: "Audit log", href: "/grappdashboard/audit", group: "Admin" },
 ];
 
 // GrappStore's own shop work stays in GrappStore (fulfillment is `sell`-gated, Add Product is
@@ -56,7 +62,7 @@ export function sectionForPath(pathname: string | null): DashboardSection | unde
 }
 
 export function pageTitleFor(pathname: string | null): string {
-  if (pathname === DASHBOARD_HOME) return "Overview";
+  if (pathname === DASHBOARD_HOME) return "Work queue";
   if (pathname === DASHBOARD_NOTIFICATIONS) return "Notifications";
   return sectionForPath(pathname)?.label ?? "GrappDashboard";
 }

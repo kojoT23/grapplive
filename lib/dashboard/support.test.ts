@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQueue, orderHref, searchOrders } from "./support";
+import { buildCustomers, buildQueue, orderHref, searchOrders } from "./support";
 import type { Order } from "@/lib/mock-data/orders";
 import type { Dispute } from "@/lib/mock-data/disputes";
 
@@ -24,6 +24,15 @@ describe("support desk", () => {
     for (const q of ["0501234567", "+233 50 123 4567", "o1-g1", "ama's", "dress"]) expect(searchOrders(orders, q)).toHaveLength(1);
     expect(searchOrders(orders, "0249999999")).toHaveLength(0);
     expect(searchOrders(orders, "a")).toHaveLength(0);
+  });
+
+  it("groups one buyer's orders under one phone, whatever its format", () => {
+    const item = { itemName: "Dress", priceGHS: 50, quantity: 2 };
+    const make = (id: string, buyerPhone: string, status: string) => ({ id, buyerPhone, groups: [{ id, status, items: [item] }] });
+    const list = buildCustomers([make("a", "+233501234567", "delivered"), make("b", "0501234567", "cancelled")] as unknown as Order[]);
+    expect(list).toHaveLength(1);
+    expect(list[0].orders).toHaveLength(2);
+    expect(list[0].totalGHS).toBe(100);
   });
 
   it("links to the order screen", () => {

@@ -60,3 +60,27 @@ export function searchOrders(orders: Order[], query: string, limit = 20): OrderH
   }
   return hits;
 }
+
+export interface Customer {
+  phone: string;
+  area: string;
+  orders: OrderHit[]; // newest first, as the orders store keeps them
+  totalGHS: number; // item value, leaving out cancelled and voided orders
+}
+
+// One row per buyer phone. Orders saved without a phone can't be tied to a person, so they're left out.
+export function buildCustomers(orders: Order[]): Customer[] {
+  const byPhone = new Map<string, Customer>();
+  for (const order of orders) {
+    if (!order.buyerPhone) continue;
+    const key = digits(order.buyerPhone);
+    const c = byPhone.get(key) ?? { phone: order.buyerPhone, area: order.deliveryArea ?? "", orders: [], totalGHS: 0 };
+    for (const group of order.groups) {
+      c.orders.push({ order, group });
+      if (group.status !== "cancelled" && !group.voided)
+        c.totalGHS += group.items.reduce((n, i) => n + i.priceGHS * i.quantity, 0);
+    }
+    byPhone.set(key, c);
+  }
+  return [...byPhone.values()];
+}
