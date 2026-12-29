@@ -52,3 +52,12 @@ export function cleanSale(body: unknown): CleanSale | null {
   if (pesewas(s.totalGHS) !== total) return null;
   return { id: s.id, soldAt: new Date(s.soldAt), payment: s.payment as string, totalPesewas: total, lines };
 }
+
+export function cleanVoid(body: unknown): { saleId: string; voidedAt: Date; reason: string } | null {
+  if (!body || typeof body !== "object") return null;
+  const v = body as Record<string, unknown>;
+  if (typeof v.saleId !== "string" || !/^[\w-]{6,64}$/.test(v.saleId)) return null;
+  if (typeof v.at !== "number" || !(v.at > 0) || v.at > Date.now() + 86_400_000) return null;
+  const reason = typeof v.reason === "string" ? v.reason.trim().slice(0, 200) : "";
+  return reason ? { saleId: v.saleId, voidedAt: new Date(v.at), reason } : null;
+}

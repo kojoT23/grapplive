@@ -19,7 +19,9 @@ export async function GET(request: Request) {
   const account = await accountFor(request);
   if (!account) return Response.json({ error: "Sign in" }, { status: 401 });
   const r = await db().query(
-    "select id, sold_at, payment, total_pesewas, lines from shop_sales where account_id = $1 order by sold_at desc limit 100",
+    `select s.id, s.sold_at, s.payment, s.total_pesewas, s.lines, v.voided_at
+     from shop_sales s left join shop_sale_voids v on v.account_id = s.account_id and v.sale_id = s.id
+     where s.account_id = $1 order by s.sold_at desc limit 100`,
     [account],
   );
   return Response.json({ sales: r.rows });

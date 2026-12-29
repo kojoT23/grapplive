@@ -27,4 +27,14 @@ describe("sale upload", () => {
     await syncSales();
     expect(useSaleSyncStore.getState().done).toEqual([]);
   });
+
+  it("sends a cancellation after its sale, once", async () => {
+    const send = vi.fn(async (_url: string) => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", send);
+    useSalesBookStore.setState({ entries: [sale("one", { voided: { at: 2, by: { role: "owner", id: "o", name: "O" }, reason: "wrong" } })] });
+    useSaleSyncStore.setState({ token: "t", bookId: "a", done: [], refused: [], voidsDone: [] });
+    await syncSales();
+    await syncSales();
+    expect(send.mock.calls.map((c) => c[0])).toEqual(["/api/shop/sales", "/api/shop/sales/void"]);
+  });
 });

@@ -1772,3 +1772,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-0 notes (backend proof).* Customer app API only: test phone sign-in, shop sales saved once and read back by their own shop, own PostgreSQL. App screens are not connected yet.
 
 *Phase 8-1 notes (till upload).* New sales are copied to the server after the owner signs in on Backup. Voids, corrections, stock and debts are not sent. Not checked on a real phone.
+
+*Phase 8-2 notes (cancelled sales).* A cancellation is sent after its sale and kept beside it. Corrections, stock and debts are not sent. Screen not checked on a phone.
