@@ -1216,6 +1216,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
 - ✅ 7-D1: GrappDashboard stage 1 (staff only): the nine Ops boards moved to `/grappdashboard` with a side menu, its own staff sign-in and auto sign-out; the old addresses redirect; the staff links left the shopper's Account page.
 - ✅ 7-D2: GrappDashboard support desk: find a customer or order, a problem queue (longest waiting first), and one read-only order screen.
+- ✅ 7-D13: GrappDashboard hides the sample orders once connected to the database and counts stuck orders in the queue filters.
 - ✅ 7-D12: GrappDashboard shows database orders in the Work queue, search and Customers, with time limits for stuck orders and a 30 second refresh.
 - ✅ 7-D11: GrappDashboard front end: Partners screen (no partners yet), coloured queue tags, order total and refund line.
 - ✅ 7-D10: GrappDashboard Online orders: read only from the shared database through /staff/v1/orders, on a developer computer only until real staff sign-in exists.

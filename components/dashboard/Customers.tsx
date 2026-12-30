@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { buildCustomers, orderHref } from "@/lib/dashboard/support";
 import { LiveConnect } from "./LiveOrders";
-import { searchLive, useLiveOrders } from "@/lib/dashboard/liveOrders";
+import { searchLive, useLiveOrders, withoutSamples } from "@/lib/dashboard/liveOrders";
 import { formatMoney } from "@/lib/money";
 
 export function Customers() {
-  const orders = useOrdersStore((s) => s.orders);
+  const stored = useOrdersStore((s) => s.orders);
+  const orders = withoutSamples(stored, useLiveOrders((s) => s.connected));
   const [query, setQuery] = useState("");
   const live = useLiveOrders((s) => s.orders);
   // One row per buyer phone among the database orders.

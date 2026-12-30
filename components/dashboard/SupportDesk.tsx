@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { useDashboardData } from "./useDashboardData";
 import { LiveConnect, LiveOrderDetail } from "./LiveOrders";
-import { liveProblem, searchLive, useLiveOrders, type LiveOrder } from "@/lib/dashboard/liveOrders";
+import { liveProblem, searchLive, useLiveOrders, withoutSamples, type LiveOrder } from "@/lib/dashboard/liveOrders";
 import { OrderScreen } from "./OrderScreen";
 import { useNow } from "@/lib/hooks/useNow";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -34,7 +34,8 @@ export function SupportDesk() {
   const entries = useCashLedgerStore((s) => s.entries);
   const disputes = useDisputesStore((s) => s.disputes);
   const refunds = useRefundsStore((s) => s.refunds);
-  const orders = useOrdersStore((s) => s.orders);
+  const stored = useOrdersStore((s) => s.orders);
+  const orders = withoutSamples(stored, useLiveOrders((s) => s.connected));
   const now = useNow();
   const { counts } = useDashboardData();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
@@ -64,6 +65,7 @@ export function SupportDesk() {
       <span className="block text-xs text-gl-text-secondary mt-1">{liveProblem(o, now) ?? o.status} · #{o.id}</span>
     </button>
   );
+  const stuck = live.filter((o) => liveProblem(o, now)).length;
   const searching = query.trim().length >= 2;
   // With nothing typed, show the newest orders so a new one is visible straight away.
   const hits = searching ? searchOrders(orders, query) : orders.slice(0, 5).flatMap((order) => order.groups.map((group) => ({ order, group })));
@@ -97,7 +99,7 @@ export function SupportDesk() {
       <LiveConnect />
       {searching ? liveRows.map(liveRow) : (
         <>
-          {liveRows.map(liveRow)}
+          {filter !== "Money" && liveRows.map(liveRow)}
           {live.filter((o) => !liveProblem(o, now)).slice(0, 5).map(liveRow)}
         </>
       )}
@@ -110,11 +112,11 @@ export function SupportDesk() {
             aria-pressed={filter === f}
             className={`min-h-11 px-4 rounded-lg text-[13px] font-semibold ${filter === f ? "bg-gl-brand text-white" : "bg-[#ECE6DC] text-gl-text"}`}
           >
-            {f} {inFilter(f).length}
+            {f} {inFilter(f).length + (f === "Money" ? 0 : stuck)}
           </button>
         ))}
       </div>
-      {inFilter(filter).length === 0 && <p className="text-xs text-gl-text-secondary">No problems right now.</p>}
+      {inFilter(filter).length === 0 && (filter === "Money" || stuck === 0) && <p className="text-xs text-gl-text-secondary">No problems right now.</p>}
       {inFilter(filter).map((i) => (
         <Link key={i.key} href={orderHref(i.groupId)} onClick={open(i.groupId)} aria-current={shown === i.groupId || undefined} className={mark(i.groupId)}>
           <div className="text-[14px] text-gl-text">

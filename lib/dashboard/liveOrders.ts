@@ -1,5 +1,13 @@
 // Orders from the shared database, held in memory for the dashboard. The staff key stays in this tab only.
 import { create } from "zustand";
+import { initialOrders, type Order } from "@/lib/mock-data/orders";
+
+const SAMPLE = new Set(initialOrders.map((o) => o.id));
+
+// With the database connected, the app's built-in sample orders are left out. Orders made in this browser stay.
+export function withoutSamples(orders: Order[], connected: boolean): Order[] {
+  return connected ? orders.filter((o) => !SAMPLE.has(o.id)) : orders;
+}
 
 export interface LiveOrder {
   key: string;
