@@ -4,11 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { buildCustomers, orderHref } from "@/lib/dashboard/support";
+import { LiveConnect } from "./LiveOrders";
+import { searchLive, useLiveOrders } from "@/lib/dashboard/liveOrders";
 import { formatMoney } from "@/lib/money";
 
 export function Customers() {
   const orders = useOrdersStore((s) => s.orders);
   const [query, setQuery] = useState("");
+  const live = useLiveOrders((s) => s.orders);
+  // One row per buyer phone among the database orders.
+  const liveBuyers = [...new Map(searchLive(live, query).map((o) => [o.buyer_phone, o])).values()];
   const q = query.replace(/\D/g, "").replace(/^(233|0)/, "");
   const text = query.trim().toLowerCase();
   const list = buildCustomers(orders).filter(
@@ -25,6 +30,16 @@ export function Customers() {
         placeholder="Search by name, phone or area"
         className="w-full min-h-12 border border-gl-border rounded-xl px-4 text-[16px] bg-white text-gl-text"
       />
+      <LiveConnect />
+      {liveBuyers.map((b) => (
+        <div key={b.buyer_phone} className="bg-white border border-gl-border rounded-xl px-4 py-2 text-gl-text">
+          <div className="text-[14px] font-semibold">{b.buyer_name}</div>
+          <div className="text-xs text-gl-text-secondary">
+            Live · {b.buyer_phone} · {live.filter((o) => o.buyer_phone === b.buyer_phone).length} order(s)
+          </div>
+          <Link href={`tel:${b.buyer_phone}`} className="inline-flex items-center min-h-11 text-[13px] font-semibold text-gl-brand">Call customer</Link>
+        </div>
+      ))}
       {list.length === 0 && <p className="text-xs text-gl-text-secondary">No customers found.</p>}
       {list.map((c) => (
         <details key={c.key} className="bg-white border border-gl-border rounded-xl px-4 py-2">

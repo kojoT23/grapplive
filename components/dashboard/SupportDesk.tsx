@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import { useDashboardData } from "./useDashboardData";
+import { LiveConnect, LiveOrderDetail } from "./LiveOrders";
+import { liveProblem, searchLive, useLiveOrders, type LiveOrder } from "@/lib/dashboard/liveOrders";
 import { OrderScreen } from "./OrderScreen";
 import { useNow } from "@/lib/hooks/useNow";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -53,6 +55,15 @@ export function SupportDesk() {
     { label: "Seller checks", href: "/grappdashboard/seller-checks", n: counts.sellerChecks ?? 0 },
     { label: "Rider ID reviews", href: "/grappdashboard/rider-ids", n: counts.riderIds ?? 0 },
   ].filter((c) => c.n > 0);
+  const live = useLiveOrders((s) => s.orders);
+  const liveShown = live.find((o) => o.key === selected);
+  const liveRows = query.trim().length >= 2 ? searchLive(live, query) : live.filter((o) => liveProblem(o, now));
+  const liveRow = (o: LiveOrder) => (
+    <button key={o.key} onClick={() => setSelected(o.key)} aria-pressed={selected === o.key} className={`${mark(o.key)} text-left`}>
+      <span className="block text-[14px] text-gl-text"><span className={urgent}>Live</span>{o.buyer_name} · {o.name}</span>
+      <span className="block text-xs text-gl-text-secondary mt-1">{liveProblem(o, now) ?? o.status} · #{o.id}</span>
+    </button>
+  );
   const searching = query.trim().length >= 2;
   // With nothing typed, show the newest orders so a new one is visible straight away.
   const hits = searching ? searchOrders(orders, query) : orders.slice(0, 5).flatMap((order) => order.groups.map((group) => ({ order, group })));
@@ -83,6 +94,14 @@ export function SupportDesk() {
       />
     <div className="flex flex-col gap-3 mt-3 lg:mt-0">
       {searching && orderList}
+      <LiveConnect />
+      {searching ? liveRows.map(liveRow) : (
+        <>
+          {liveRows.map(liveRow)}
+          {live.filter((o) => !liveProblem(o, now)).slice(0, 5).map(liveRow)}
+        </>
+      )}
+      {liveShown && <div className="lg:hidden flex">{<LiveOrderDetail order={liveShown} />}</div>}
       <div className="flex gap-2">
         {FILTERS.map((f) => (
           <button
@@ -114,7 +133,9 @@ export function SupportDesk() {
       {!searching && orderList}
     </div>
     <div className="hidden lg:block lg:sticky lg:top-4 bg-white border border-gl-border rounded-2xl p-4 lg:min-h-[calc(100dvh-160px)] lg:flex lg:flex-col">
-      {shown ? (
+      {liveShown ? (
+        <LiveOrderDetail order={liveShown} />
+      ) : shown ? (
         <OrderScreen key={shown} groupId={shown} stacked />
       ) : (
         <p className="border border-dashed border-gl-border rounded-lg px-3 py-10 text-center text-[13px] text-gl-text-secondary">

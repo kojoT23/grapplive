@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiveOrders } from "@/lib/dashboard/liveOrders";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -123,6 +124,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
+    useLiveOrders.getState().clear();
     revokeRole("grapplive_staff");
     router.replace(DASHBOARD_SIGN_IN);
   }, [revokeRole, router]);
