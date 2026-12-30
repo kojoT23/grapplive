@@ -28,6 +28,7 @@ import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { useSellerSocials } from "@/lib/hooks/useSellerSocials";
+import { isRemoteId } from "@/lib/sync/listings";
 import { holidayText, isOnSale } from "@/lib/seller/storeTools";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
 
@@ -259,7 +260,7 @@ export default function ProductPage() {
         )}
 
         <Link
-          href={"/seller/" + product.sellerId}
+          href={isRemoteId(product.id) ? "#" : "/seller/" + product.sellerId}
           className="flex items-center gap-2 p-2 bg-gl-bg-muted rounded-lg mb-2 transition-colors active:bg-gl-border"
         >
           <div className="w-[30px] h-[30px] rounded-full shrink-0 overflow-hidden gl-shimmer" />
@@ -309,7 +310,11 @@ export default function ProductPage() {
         <ProductReviews productId={product.id} />
       </div>
 
-      {holiday ? (
+      {isRemoteId(product.id) ? (
+        <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border text-xs text-gl-text-secondary" role="status">
+          Ordering from this seller is coming soon. Use Contact seller to ask about it.
+        </div>
+      ) : holiday ? (
         <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border" role="status">
           <div className="border border-gl-amber rounded-lg px-3 py-2">
             <div className="text-xs font-semibold text-gl-text">{holidayText(holiday)}</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { isRemoteId } from "@/lib/sync/listings";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -178,6 +179,7 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
 
       <div className="flex items-center justify-between gap-1 mt-1.5">
         <div className="text-base font-bold text-gl-brand tracking-tight">GHS {product.priceGHS}</div>
+        {!isRemoteId(product.id) && (
         <button
           onClick={handleQuickAdd}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform duration-150 ease-out active:scale-90 shrink-0 ${
@@ -187,6 +189,7 @@ export function ProductCard({ product, soldToday, imageSrc: imageSrcOverride, fl
         >
           <IconShoppingCartPlus size={17} />
         </button>
+        )}
       </div>
 
       {/* The old price and the saving have a row of their own that is always there (empty when

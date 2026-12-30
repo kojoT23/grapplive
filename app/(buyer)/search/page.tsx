@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IconArrowLeft, IconSearch, IconX } from "@tabler/icons-react";
 import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
 
 // The Home microphone opens this page as /search?q=<what was said>, so the words start filled in.
 // useSearchParams needs a Suspense boundary around it, hence the small wrapper below.
@@ -20,12 +20,14 @@ function SearchPageContent() {
   const router = useRouter();
   const [query, setQuery] = useState(useSearchParams().get("q") ?? "");
 
+  const products = useCatalogStore((s) => s.products);
+
   const results =
     query.trim().length === 0
       ? []
-      : catalogProducts.filter((p) =>
+      : products.filter((p) => p.status === "live" && (
           p.name.toLowerCase().includes(query.toLowerCase()) ||
-          p.sellerName.toLowerCase().includes(query.toLowerCase())
+          p.sellerName.toLowerCase().includes(query.toLowerCase()))
         );
 
   return (

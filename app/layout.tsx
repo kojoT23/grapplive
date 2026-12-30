@@ -1,3 +1,4 @@
+import { Listings } from "@/components/sync/Listings";
 import { SaleSync } from "@/components/sync/SaleSync";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ShopTimers />
           <SaveWarning />
           <SaleSync />
+          <Listings />
         </AppFrame>
       </body>
     </html>

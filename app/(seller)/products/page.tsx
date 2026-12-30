@@ -10,6 +10,7 @@ import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { usePagedList } from "@/lib/hooks/usePagedList";
 import { LoadMoreButton } from "@/components/ui/LoadMoreButton";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { ListingSignIn } from "@/components/sync/ListingSignIn";
 import { sellerTabs } from "@/lib/nav/seller-tabs";
 import type { CatalogProduct, ProductStatus } from "@/lib/mock-data/catalog";
 import { isOnSale, stockLevel } from "@/lib/seller/storeTools";
@@ -96,6 +97,8 @@ export default function ProductsPage() {
           Add
         </Link>
       </div>
+
+      <ListingSignIn />
 
       <div className="mx-3 md:mx-5 mb-2 bg-gl-bg-muted rounded-lg px-2.5 py-1.5 flex items-center gap-1">
         <IconSearch size={12} className="text-gl-text-secondary shrink-0" />

@@ -1,3 +1,4 @@
+import { isRemoteId } from "@/lib/sync/listings";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -38,7 +39,7 @@ export const useCartStore = create<CartState>()(
         set((state) => {
           // Only a whole number of items, 1 to MAX_CART_QTY (lib/validation/limits.ts).
           const quantity = cleanQuantity(rawQuantity);
-          if (quantity === null) return state;
+          if (quantity === null || isRemoteId(productId)) return state; // other phones' listings: no orders yet
           const existing = state.items.find((i) => i.productId === productId);
           // A line bought at an agreed price stays one item; adding the product again changes nothing.
           if (existing?.offerId) return state;
@@ -53,9 +54,9 @@ export const useCartStore = create<CartState>()(
         }),
       // Puts the product in the cart at its agreed price, replacing a normal line for it.
       addOfferItem: (productId, offerId) =>
-        set((state) => ({
-          items: [...state.items.filter((i) => i.productId !== productId), { productId, quantity: 1, offerId }],
-        })),
+        set((state) =>
+          isRemoteId(productId) ? state : { items: [...state.items.filter((i) => i.productId !== productId), { productId, quantity: 1, offerId }] }
+        ),
       removeItem: (productId) =>
         set((state) => ({ items: state.items.filter((i) => i.productId !== productId) })),
       updateQuantity: (productId, rawQuantity) =>
