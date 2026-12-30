@@ -5,6 +5,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useSalesBookStore } from "@/lib/store/useSalesBookStore";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
+import { useCatalogStore } from "@/lib/store/useCatalogStore";
+import { productChanges } from "@/lib/sync/productSync";
 import { debtChanges } from "@/lib/sync/debtSync";
 import type { SaleEntry } from "@/lib/sales/types";
 
@@ -121,7 +123,10 @@ export async function syncSales(): Promise<void> {
       useSaleSyncStore.setState((s) => ({ fixesDone: [...(s.fixesDone ?? []), e.id] }));
     }
     const book = useSalesBookStore.getState();
-    for (const x of debtChanges(book.customers, book.cashNotes, bookId, useSaleSyncStore.getState().sent ?? {})) {
+    const sentNow = useSaleSyncStore.getState().sent ?? {};
+    const catalog = useCatalogStore.getState();
+    const listings = catalog.hasHydrated ? productChanges(catalog.products, bookId.replace(/:shop$/, ""), sentNow) : [];
+    for (const x of [...debtChanges(book.customers, book.cashNotes, bookId, sentNow), ...listings]) {
       const res = await fetch(x.url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: x.body });
       if (res.status === 401) {
         useSaleSyncStore.setState({ token: undefined });

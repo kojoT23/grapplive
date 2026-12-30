@@ -103,3 +103,15 @@ export function cleanPayment(body: unknown) {
     voidedAt: typeof p.voidedAt === "number" && p.voidedAt > 0 ? new Date(p.voidedAt) : null,
   };
 }
+
+export function cleanProduct(body: unknown) {
+  const p = (body ?? {}) as Record<string, unknown>;
+  const name = typeof p.name === "string" ? p.name.trim().slice(0, 120) : "";
+  const price = pesewas(p.priceGHS);
+  const stock = p.stockCount === undefined ? 0 : p.stockCount;
+  if (typeof p.id !== "string" || !/^[\w-]{1,64}$/.test(p.id) || !name || !price) return null;
+  if (typeof stock !== "number" || !Number.isInteger(stock) || stock < 0 || stock > 1_000_000) return null;
+  if (!["live", "out_of_stock", "draft", "paused"].includes(p.status as string)) return null;
+  if (typeof p.category !== "string" || !p.category) return null;
+  return { id: p.id, name, pricePesewas: price, stock, status: p.status as string, category: p.category.slice(0, 60), details: p };
+}

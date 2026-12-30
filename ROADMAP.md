@@ -1782,3 +1782,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-5 notes (customers and debts).* Customers and debt payments are sent. Stock is not. Screen not checked on a phone.
 
 *Phase 8-6 notes (online copy).* The backup file is sent daily, 7 days are kept, and an empty till can restore it. Screen not checked on a phone.
+
+*Phase 8-7 notes (listings and support login).* Online listings are sent; buyer screens do not read them yet. grappdash_app is read only. See docs/SHARED_DATABASE.md.

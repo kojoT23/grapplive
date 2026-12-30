@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanCorrection, cleanCustomer, cleanPayment, cleanSale, normalisePhone, testCodeFor } from "./rules";
+import { cleanCorrection, cleanCustomer, cleanPayment, cleanProduct, cleanSale, normalisePhone, testCodeFor } from "./rules";
 
 const sale = { id: "sale-123456", soldAt: 1_700_000_000_000, payment: "cash", totalGHS: 7.5,
   lines: [{ itemKey: "q:1", name: "Milk", quantity: 3, unitPriceGHS: 2.5 }] };
@@ -36,5 +36,13 @@ describe("customers and payments", () => {
     const p = { id: "cash-123456", customerId: "cust-123456", amountGHS: 5, method: "cash", at: 1_700_000_000_000 };
     expect(cleanPayment(p)?.pesewas).toBe(500);
     expect(cleanPayment({ ...p, amountGHS: 0 })).toBeNull();
+  });
+});
+
+describe("listings", () => {
+  it("accepts a real listing and refuses a free one", () => {
+    const p = { id: "p101", name: "Soap", priceGHS: 8, stockCount: 3, status: "live", category: "beauty" };
+    expect(cleanProduct(p)?.pricePesewas).toBe(800);
+    expect(cleanProduct({ ...p, priceGHS: 0 })).toBeNull();
   });
 });
