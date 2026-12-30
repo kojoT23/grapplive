@@ -4,7 +4,7 @@ import { db } from "@/lib/server/db";
 export async function GET() {
   const r = await db().query(
     `select account_id as "shopId", id, name, price_pesewas::int as "pricePesewas",
-       stock - coalesce((select sum(quantity) from online_orders o where o.seller_id = products.account_id and o.product_id = products.id and o.status <> 'cancelled'), 0)::int as stock,
+       stock - held_units(account_id, id) as stock,
        category, details
      from products where status = 'live' and removed_at is null order by updated_at desc limit 50`,
   );

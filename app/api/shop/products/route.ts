@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   await db().query(
     `insert into products (account_id, id, name, price_pesewas, stock, status, category, details) values ($1,$2,$3,$4,$5,$6,$7,$8)
      on conflict (account_id, id) do update set name = excluded.name, price_pesewas = excluded.price_pesewas, stock = excluded.stock,
-       status = excluded.status, category = excluded.category, details = excluded.details, removed_at = null, updated_at = now()`,
+       status = excluded.status,
+       stock_set_at = case when products.stock = excluded.stock then products.stock_set_at else now() end, category = excluded.category, details = excluded.details, removed_at = null, updated_at = now()`,
     [account, p.id, p.name, p.pricePesewas, p.stock, p.status, p.category, JSON.stringify(p.details)],
   );
   return Response.json({ id: p.id });

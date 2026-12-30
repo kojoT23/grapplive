@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     }
     const held = (
       await client.query(
-        "select coalesce(sum(quantity), 0)::int as n from online_orders where seller_id = $1 and product_id = $2 and status <> 'cancelled'",
+        "select held_units($1, $2) as n",
         [o.sellerId, o.productId],
       )
     ).rows[0].n;
@@ -58,7 +58,7 @@ export async function GET(request: Request) {
   if (!account) return fail("Sign in", 401);
   const received = new URL(request.url).searchParams.get("as") === "seller";
   const r = await db().query(
-    `select id, name, quantity, total_pesewas::int as "totalPesewas", status, buyer_name as "buyerName",
+    `select id, buyer_id as "buyerId", name, quantity, total_pesewas::int as "totalPesewas", status, buyer_name as "buyerName",
        buyer_phone as "buyerPhone", address, created_at as "createdAt"
      from online_orders where ${received ? "seller_id" : "buyer_id"} = $1 order by created_at desc limit 50`,
     [account],

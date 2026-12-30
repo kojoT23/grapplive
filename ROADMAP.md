@@ -1788,3 +1788,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-8 notes (buyers see listings).* Listings from other phones can be seen and searched, not yet ordered. Seller pages for them are not built. Not checked on a real phone.
 
 *Phase 8-9 notes (placing orders).* Cash on delivery, one listing per order, server price and stock. Orders cannot be accepted or cancelled yet. Not checked on a real phone.
+
+*Phase 8-9 and 8-10 notes (orders).* Cash on delivery: order, accept, send, delivered, cancel. No rider or delivery code yet. Not checked on a real phone.
