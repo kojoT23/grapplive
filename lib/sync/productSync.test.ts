@@ -7,6 +7,7 @@ const p = (id: string, sellerId: string) => ({ id, sellerId, name: id }) as Cata
 describe("listing upload", () => {
   it("sends only this seller's listings and says when one is removed", () => {
     const first = productChanges([p("p101", "s9"), p("p1", "s1")], "s9", {});
+    expect(productChanges([p("p1", "s1")], "s1", {})).toEqual([]);
     expect(first.map((x) => x.key)).toEqual(["product:p101"]);
     const sent = { [first[0].key]: first[0].body };
     expect(productChanges([p("p101", "s9")], "s9", sent)).toEqual([]);

@@ -13,6 +13,11 @@ describe("useSellerIdentityStore", () => {
   });
 
   describe("getOrCreateSellerId", () => {
+    it("gives a real signup its own name, even as the first account on the phone", () => {
+      const id = useSellerIdentityStore.getState().getOrCreateSellerId("+233501111111", "Kofi Stores", "shop", true);
+      expect(id).not.toBe(DEMO_SELLER_ID);
+      expect(useSellerIdentityStore.getState().identitiesByPhone["+233501111111"].name).toBe("Kofi Stores");
+    });
     it("ROADMAP.md §1.1: the first phone ever inherits the demo seller", () => {
       const id = useSellerIdentityStore
         .getState()

@@ -57,7 +57,8 @@ type SellerIdentityState = {
   setSellerType: (phone: string, sellerType: SellerType) => void;
   setShopName: (phone: string, name: string) => void;
   setHasBoth: (phone: string, hasBoth: boolean) => void;
-  getOrCreateSellerId: (phone: string, name: string, sellerType?: SellerType) => string;
+  // `fresh`: a real signup, which never gets the demo seller's name and samples.
+  getOrCreateSellerId: (phone: string, name: string, sellerType?: SellerType, fresh?: boolean) => string;
 };
 
 export const useSellerIdentityStore = create<SellerIdentityState>()(
@@ -89,14 +90,14 @@ export const useSellerIdentityStore = create<SellerIdentityState>()(
           return { identitiesByPhone: { ...state.identitiesByPhone, [phone]: { ...identity, name: name.trim().slice(0, 40) } } };
         }),
 
-      getOrCreateSellerId: (phone, name, sellerType) => {
+      getOrCreateSellerId: (phone, name, sellerType, fresh) => {
         const existing = get().identitiesByPhone[phone];
         if (existing) return existing.id;
 
         const demoAlreadyClaimed = Object.values(get().identitiesByPhone).some(
           (identity) => identity.id === DEMO_SELLER_ID
         );
-        const demoSeller = !demoAlreadyClaimed ? getSellerById(DEMO_SELLER_ID) : undefined;
+        const demoSeller = !demoAlreadyClaimed && !fresh ? getSellerById(DEMO_SELLER_ID) : undefined;
 
         const identity: SellerIdentity = demoSeller
           ? {

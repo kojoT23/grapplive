@@ -69,7 +69,7 @@ export default function RoleSelectorPage() {
   const isNewRider = activeRole === "deliver" && !riderIdentitiesByPhone[phone];
 
   const goToDashboard = (name: string, type?: SellerType) => {
-    getOrCreateSellerId(phone, name, type);
+    getOrCreateSellerId(phone, name, type, true);
     router.push("/dashboard");
   };
 

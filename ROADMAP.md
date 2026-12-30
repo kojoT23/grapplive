@@ -1790,3 +1790,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-9 notes (placing orders).* Cash on delivery, one listing per order, server price and stock. Orders cannot be accepted or cancelled yet. Not checked on a real phone.
 
 *Phase 8-9 and 8-10 notes (orders).* Cash on delivery: order, accept, send, delivered, cancel. No rider or delivery code yet. Not checked on a real phone.
+
+*Phase 8-11 notes (no demo seller at signup).* New signups are their own empty seller. An account already made as the demo stays as it was.
