@@ -10,6 +10,7 @@ import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { DisputeCard, RefundCard } from "@/components/ops/DisputesBoard";
 import { CashCard } from "@/components/ops/CashBoard";
+import { OrderHelp } from "./OrderHelp";
 import { formatMoney } from "@/lib/money";
 
 const words = (s: string) => s.replaceAll("_", " ");
@@ -100,7 +101,10 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
       {group.voided && <p className="text-[13px] text-gl-text">Voided {when(group.voided.at)}: {group.voided.reason}</p>}
       <p className="text-xs text-gl-text-secondary">The delivery code is never shown to staff.</p>
 
-      <div className="flex flex-wrap gap-2 mt-auto pt-3">
+      <div className="mt-auto pt-3">
+        <OrderHelp refId={groupId} label={`#${groupId}`} phone={order.buyerPhone} />
+      </div>
+      <div className="flex flex-wrap gap-2">
         {order.buyerPhone && <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href={`tel:${order.buyerPhone}`}>Call buyer</Link>}
         <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href="/grappdashboard/deliveries">Deliveries</Link>
         <Link className="min-h-11 px-4 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text flex flex-1 items-center justify-center" href="/grappdashboard/disputes">Disputes</Link>

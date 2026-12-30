@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLiveOrders, type LiveOrder } from "@/lib/dashboard/liveOrders";
+import { OrderHelp } from "./OrderHelp";
 import { formatMoney } from "@/lib/money";
 
 const when = (at: string) => new Date(at).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
@@ -58,7 +59,8 @@ export function LiveOrderDetail({ order: o }: { order: LiveOrder }) {
           <div key={e.status}>{e.status} · {when(e.at)}</div>
         ))}
       </div>
-      <div className="mt-auto pt-3">
+      <div className="mt-auto pt-3 flex flex-col gap-2">
+        <OrderHelp refId={o.key} label={`#${o.id}`} phone={o.buyer_phone} />
         <Link href={`tel:${o.buyer_phone}`} className="min-h-11 flex items-center justify-center rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text">
           Call buyer
         </Link>

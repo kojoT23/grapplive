@@ -6,6 +6,7 @@ import type { MouseEvent } from "react";
 import { useDashboardData } from "./useDashboardData";
 import { LiveConnect, LiveOrderDetail } from "./LiveOrders";
 import { liveProblem, searchLive, useLiveOrders, withoutSamples, type LiveOrder } from "@/lib/dashboard/liveOrders";
+import { useEscalations } from "@/lib/dashboard/escalations";
 import { OrderScreen } from "./OrderScreen";
 import { useNow } from "@/lib/hooks/useNow";
 import { useDeliveryStore } from "@/lib/store/useDeliveryStore";
@@ -66,6 +67,7 @@ export function SupportDesk() {
     </button>
   );
   const stuck = live.filter((o) => liveProblem(o, now)).length;
+  const escalated = useEscalations((s) => s.list);
   const searching = query.trim().length >= 2;
   // With nothing typed, show the newest orders so a new one is visible straight away.
   const hits = searching ? searchOrders(orders, query) : orders.slice(0, 5).flatMap((order) => order.groups.map((group) => ({ order, group })));
@@ -104,6 +106,21 @@ export function SupportDesk() {
         </>
       )}
       {liveShown && <div className="lg:hidden flex">{<LiveOrderDetail order={liveShown} />}</div>}
+      {/* Escalated orders sit above everything else until someone resolves them. */}
+      {!searching && escalated.map((e) => {
+        const isLive = live.some((o) => o.key === e.ref);
+        const inner = (
+          <>
+            <span className="block text-[14px] text-gl-text"><span className={urgent}>Lead</span>{e.label}</span>
+            <span className="block text-xs text-gl-text-secondary mt-1">{e.reason}</span>
+          </>
+        );
+        return isLive ? (
+          <button key={e.ref} onClick={() => setSelected(e.ref)} className={`${mark(e.ref)} text-left`}>{inner}</button>
+        ) : (
+          <Link key={e.ref} href={orderHref(e.ref)} onClick={open(e.ref)} className={mark(e.ref)}>{inner}</Link>
+        );
+      })}
       <div className="flex gap-2">
         {FILTERS.map((f) => (
           <button
