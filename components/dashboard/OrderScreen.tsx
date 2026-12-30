@@ -66,6 +66,8 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
         </Card>
         <Card title="Money">
           <div>Payment: {words(group.paymentMethod)}</div>
+          <div>Items: GHS {formatMoney(group.items.reduce((n, i) => n + i.priceGHS * i.quantity, 0))}</div>
+          {mine(refunds).length === 0 && <div>Refund: none</div>}
         </Card>
       </div>
 

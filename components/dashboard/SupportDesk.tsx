@@ -16,7 +16,10 @@ import { buildQueue, orderHref, searchOrders } from "@/lib/dashboard/support";
 const row = "block bg-white border border-gl-border rounded-xl px-4 py-3 min-h-11 active:bg-gl-bg-muted";
 
 const FILTERS = ["All", "Delivery", "Money"] as const;
-const tag = "text-xs font-semibold rounded-md px-2 py-0.5 mr-2 bg-gl-amber-soft-bg text-gl-amber-soft-text";
+const tag = "text-xs font-semibold rounded-md px-2 py-0.5 mr-2";
+// As in the owner's sketch: delivery and cash stand out, the rest stay quiet.
+const urgent = `${tag} bg-[#FDE3D3] text-[#8A2E0B]`;
+const quiet = `${tag} bg-[#ECE6DC] text-gl-text`;
 
 function waited(since: number, now: number): string {
   const min = Math.max(0, Math.floor((now - since) / 60000));
@@ -96,7 +99,7 @@ export function SupportDesk() {
       {inFilter(filter).map((i) => (
         <Link key={i.key} href={orderHref(i.groupId)} onClick={open(i.groupId)} aria-current={shown === i.groupId || undefined} className={mark(i.groupId)}>
           <div className="text-[14px] text-gl-text">
-            <span className={tag}>{i.kind}</span>#{i.groupId} · {i.who}
+            <span className={i.kind === "Delivery" || i.kind === "Cash" ? urgent : quiet}>{i.kind}</span>#{i.groupId} · {i.who}
           </div>
           <div className="text-xs text-gl-text-secondary mt-1">{i.reason} · waiting {waited(i.since, now)}</div>
         </Link>
@@ -104,7 +107,7 @@ export function SupportDesk() {
       {filter === "All" &&
         checks.map((c) => (
           <Link key={c.href} href={c.href} className={row}>
-            <span className={tag}>Check</span>
+            <span className={quiet}>Check</span>
             <span className="text-[14px] text-gl-text">{c.label}: {c.n} waiting</span>
           </Link>
         ))}
