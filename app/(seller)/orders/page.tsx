@@ -11,6 +11,7 @@ import { DeliveryOrderCard, CancelledOrderCard, isRiderManaged } from "@/compone
 import { deliveryNeedsSeller } from "@/lib/mock-data/deliveries";
 import { slotLabel } from "@/lib/mock-data/deliverySlots";
 import { requestDeliveryForGroup } from "@/lib/delivery/dispatch";
+import { OnlineOrders } from "@/components/sync/OnlineOrders";
 import { CashToConfirm } from "@/components/orders/CashToConfirm";
 import { RefundsAndDisputes } from "@/components/orders/RefundsAndDisputes";
 import { SellerCancelOrder } from "@/components/orders/SellerCancelOrder";
@@ -233,6 +234,7 @@ export default function OrdersPage() {
     <div className="pb-16">
       <h1 className="px-3 md:px-5 pt-3.5 pb-2 text-[14px] font-semibold text-gl-text">Orders</h1>
 
+      <OnlineOrders as="seller" />
       <CashToConfirm sellerId={currentSellerId} />
       <RefundsAndDisputes sellerId={currentSellerId} />
 

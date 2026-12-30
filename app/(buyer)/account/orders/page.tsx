@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { IconArrowLeft, IconChevronRight } from "@tabler/icons-react";
+import { OnlineOrders } from "@/components/sync/OnlineOrders";
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { flattenGroups, type OrderStatus } from "@/lib/mock-data/orders";
 
@@ -28,6 +29,8 @@ export default function BuyerOrdersPage() {
         </Link>
         <h1 className="text-[14px] font-semibold text-gl-text">My orders</h1>
       </div>
+
+      <OnlineOrders as="buyer" />
 
       {groups.length === 0 ? (
         <div className="px-3 md:px-5 py-10 text-center text-xs text-gl-text-secondary">

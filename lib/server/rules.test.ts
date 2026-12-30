@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanCorrection, cleanCustomer, cleanPayment, cleanProduct, cleanSale, normalisePhone, testCodeFor } from "./rules";
+import { cleanCorrection, cleanCustomer, cleanPayment, cleanOrder, cleanProduct, cleanSale, normalisePhone, testCodeFor } from "./rules";
 
 const sale = { id: "sale-123456", soldAt: 1_700_000_000_000, payment: "cash", totalGHS: 7.5,
   lines: [{ itemKey: "q:1", name: "Milk", quantity: 3, unitPriceGHS: 2.5 }] };
@@ -44,5 +44,14 @@ describe("listings", () => {
     const p = { id: "p101", name: "Soap", priceGHS: 8, stockCount: 3, status: "live", category: "beauty" };
     expect(cleanProduct(p)?.pricePesewas).toBe(800);
     expect(cleanProduct({ ...p, priceGHS: 0 })).toBeNull();
+  });
+});
+
+describe("online orders", () => {
+  it("takes what and how many, never a price", () => {
+    const o = { id: "ord-123456", listingId: "srv-17843402-6f32-46ce-ba7b-d91e87c257e5-p101", quantity: 2, name: "Kofi", address: "Ring Road, Accra" };
+    expect(cleanOrder(o)).toMatchObject({ productId: "p101", quantity: 2 });
+    expect(cleanOrder({ ...o, quantity: 0 })).toBeNull();
+    expect(cleanOrder({ ...o, address: "" })).toBeNull();
   });
 });

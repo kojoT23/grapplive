@@ -28,6 +28,7 @@ import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { useShopStatusStore, holidayNow } from "@/lib/store/useShopStatusStore";
 import { useNow } from "@/lib/hooks/useNow";
 import { useSellerSocials } from "@/lib/hooks/useSellerSocials";
+import { OrderBox } from "@/components/sync/OrderBox";
 import { isRemoteId } from "@/lib/sync/listings";
 import { holidayText, isOnSale } from "@/lib/seller/storeTools";
 import { BuyerRequestSheet } from "@/components/ui/BuyerRequestSheet";
@@ -311,9 +312,7 @@ export default function ProductPage() {
       </div>
 
       {isRemoteId(product.id) ? (
-        <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border text-xs text-gl-text-secondary" role="status">
-          Ordering from this seller is coming soon. Use Contact seller to ask about it.
-        </div>
+        <OrderBox listingId={product.id} quantity={quantity} priceGHS={product.priceGHS} />
       ) : holiday ? (
         <div className="px-3 md:px-5 pt-2.5 border-t border-gl-border" role="status">
           <div className="border border-gl-amber rounded-lg px-3 py-2">
