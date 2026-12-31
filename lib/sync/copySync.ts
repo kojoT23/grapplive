@@ -10,12 +10,16 @@ export async function sendCopy(shop: string, force = false): Promise<boolean> {
   const { token, bookId, linked, copiedAt } = useSaleSyncStore.getState();
   if (!token || !bookId || !linked || (!force && copiedAt && Date.now() - copiedAt < DAY)) return false;
   const state = useSalesBookStore.getState();
-  if (!BACKUP_LISTS.some((k) => state[k].some((x) => x.sellerId === bookId))) return false;
+  // The full copy holds one book: the till's if it has records, else the online one.
+  const account = bookId.replace(/:shop$/, "");
+  const has = (id: string) => BACKUP_LISTS.some((k) => state[k].some((x) => x.sellerId === id));
+  const book = [`${account}:shop`, account, bookId].find(has);
+  if (!book) return false;
   try {
     const res = await fetch("/api/shop/backup", {
       method: "POST",
       headers: { authorization: `Bearer ${token}` },
-      body: buildBackup(state, bookId, shop, Date.now()),
+      body: buildBackup(state, book, shop, Date.now()),
     });
     if (res.ok) useSaleSyncStore.setState({ copiedAt: Date.now() });
     return res.ok;

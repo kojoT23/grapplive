@@ -10,6 +10,8 @@ export function normalisePhone(input: unknown): string | null {
 // TEST_PHONES="233200000001=123456,233200000002=654321". Off unless ALLOW_TEST_PHONES=1.
 export function testCodeFor(phone: string, env: Record<string, string | undefined>): string | null {
   if (env.ALLOW_TEST_PHONES !== "1" || env.VERCEL_ENV === "production") return null;
+  // Development only: one fixed code for any number, so new sign-ups can be tried.
+  if (/^\d{6}$/.test(env.TEST_ANY_CODE ?? "")) return env.TEST_ANY_CODE!;
   for (const pair of (env.TEST_PHONES ?? "").split(",")) {
     const [p, code] = pair.trim().split("=");
     if (p === phone && /^\d{6}$/.test(code ?? "")) return code;

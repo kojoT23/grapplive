@@ -12,7 +12,7 @@ import type { SaleEntry } from "@/lib/sales/types";
 
 type SyncStore = {
   token?: string;
-  bookId?: string; // only this shop's sales ever go to this sign-in
+  bookId?: string; // the seller account: its shop and online books are the only ones sent
   phone?: string;
   done: string[];
   refused: string[];
@@ -21,54 +21,40 @@ type SyncStore = {
   sent: Record<string, string>; // customers and payments, as last sent
   linked?: boolean; // this phone may replace the online full copy
   copiedAt?: number;
-  signIn: (phone: string, code: string, bookId: string) => Promise<boolean>;
 };
 
 export const useSaleSyncStore = create<SyncStore>()(
   persist(
-    (set, get) => ({
+    (): SyncStore => ({
       done: [],
       refused: [],
       voidsDone: [],
       fixesDone: [],
       sent: {},
-      signIn: async (phone, code, bookId) => {
-        try {
-          const res = await fetch("/api/auth/verify", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ phone, code }),
-          });
-          if (!res.ok) return false;
-          const { token } = await res.json();
-          const same = get().phone === phone && get().bookId === bookId;
-          set({ token, phone, bookId, ...(same ? {} : { done: [], refused: [], voidsDone: [], fixesDone: [], sent: {}, linked: false, copiedAt: undefined }) });
-          return true;
-        } catch {
-          return false;
-        }
-      },
     }),
     { name: "grapplive-sale-sync", storage: safeJSONStorage },
   ),
 );
 
+// An account has an online book and, for a walk-in shop, a till book.
+export const inAccount = (sellerId: string, account: string) => sellerId.replace(/:shop$/, "") === account.replace(/:shop$/, "");
+
 export function unsent(entries: SaleEntry[], bookId: string, done: string[], refused: string[]): SaleEntry[] {
   const skip = new Set([...done, ...refused]);
   return entries.filter(
-    (e) => e.sellerId === bookId && e.kind === "sale" && !skip.has(e.id),
+    (e) => inAccount(e.sellerId, bookId) && e.kind === "sale" && !skip.has(e.id),
   );
 }
 
 // Cancelled sales whose sale is on the server but whose cancellation is not yet.
 export function unsentVoids(entries: SaleEntry[], bookId: string, done: string[], voidsDone: string[]): SaleEntry[] {
-  return entries.filter((e) => e.sellerId === bookId && !!e.voided && done.includes(e.id) && !voidsDone.includes(e.id));
+  return entries.filter((e) => inAccount(e.sellerId, bookId) && !!e.voided && done.includes(e.id) && !voidsDone.includes(e.id));
 }
 
 // Corrections whose sale is on the server but which are not there yet.
 export function unsentFixes(entries: SaleEntry[], bookId: string, done: string[], fixesDone: string[]): SaleEntry[] {
   return entries.filter(
-    (e) => e.sellerId === bookId && e.kind === "correction" && done.includes(e.correctsEntryId ?? "") && !fixesDone.includes(e.id),
+    (e) => inAccount(e.sellerId, bookId) && e.kind === "correction" && done.includes(e.correctsEntryId ?? "") && !fixesDone.includes(e.id),
   );
 }
 

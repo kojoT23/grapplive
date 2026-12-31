@@ -272,8 +272,9 @@ export default function RoleSelectorPage() {
 
       <button
         onClick={() => addRole("shop")}
+        aria-pressed={activeRole === "shop"}
         className={`w-full border rounded-lg p-3 flex items-center gap-3 mb-2.5 transition-all active:scale-[0.98] ${
-          activeRole === "shop" ? "border-gl-brand border-[1.5px]" : "border-gl-border"
+          activeRole === "shop" ? "border-gl-brand border-2 bg-gl-brand-soft-bg" : "border-gl-border"
         }`}
       >
         <div className="w-10 h-10 rounded-lg bg-gl-brand-soft-bg flex items-center justify-center shrink-0">
@@ -292,8 +293,9 @@ export default function RoleSelectorPage() {
 
       <button
         onClick={() => addRole("sell")}
+        aria-pressed={activeRole === "sell"}
         className={`w-full border rounded-lg p-3 flex items-center gap-3 mb-2.5 transition-all active:scale-[0.98] ${
-          activeRole === "sell" ? "border-gl-brand border-[1.5px]" : "border-gl-border"
+          activeRole === "sell" ? "border-gl-brand border-2 bg-gl-brand-soft-bg" : "border-gl-border"
         }`}
       >
         <div className="w-10 h-10 rounded-lg bg-gl-bg-muted flex items-center justify-center shrink-0">
@@ -312,8 +314,9 @@ export default function RoleSelectorPage() {
 
       <button
         onClick={() => addRole("deliver")}
+        aria-pressed={activeRole === "deliver"}
         className={`w-full border rounded-lg p-3 flex items-center gap-3 mb-5 transition-all active:scale-[0.98] ${
-          activeRole === "deliver" ? "border-gl-brand border-[1.5px]" : "border-gl-border"
+          activeRole === "deliver" ? "border-gl-brand border-2 bg-gl-brand-soft-bg" : "border-gl-border"
         }`}
       >
         <div className="w-10 h-10 rounded-lg bg-gl-bg-muted flex items-center justify-center shrink-0">

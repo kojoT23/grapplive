@@ -6,6 +6,7 @@ import Link from "next/link";
 import { IconCheck, IconDeviceMobile, IconEye, IconEyeOff, IconLock, IconX } from "@tabler/icons-react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { ghanaLocalDigits } from "@/lib/auth/phone";
+import { authPost, keepSignIn } from "@/lib/sync/authClient";
 import { supportWhatsAppUrl } from "@/lib/config/support";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { LanguageChip } from "@/components/auth/LanguageChip";
@@ -32,16 +33,38 @@ export default function SignupPhonePage() {
   // Nine digits after +233; a leading 0 (024 123 4567) is dropped, not saved.
   const local = ghanaLocalDigits(value);
   const startedTyping = value.trim().length > 0;
-  const ready = local !== null && (method === "otp" || password.length > 0);
+  const ready = local !== null && (method === "otp" || mode === "signup" || password.length > 0);
   const isLogin = mode === "login";
   const supportUrl = supportWhatsAppUrl();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const verifyOtp = useAppStore((s) => s.verifyOtp);
+
+  // A new account and a forgotten password both go through a code.
+  const sendCode = async (newPassword: boolean) => {
+    if (local === null) return setError("Enter your phone number first");
+    setBusy(true);
+    const sent = await authPost("request-code", { phone: `+233${local}` });
+    setBusy(false);
+    if (!sent.ok) return setError(sent.error);
+    setPhone(`+233${local}`);
+    router.push(newPassword ? "/auth/otp?new=1" : "/auth/otp");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready || local === null) return;
-    // Passwords are not set up yet, so both ways end with a code by SMS.
+    setError("");
+    if (method === "otp" || !isLogin) return sendCode(false);
+    setBusy(true);
+    const res = await authPost("login", { phone: `+233${local}`, password });
+    setBusy(false);
+    if (!res.ok) return setError(res.error);
     setPhone(`+233${local}`);
-    router.push("/auth/otp");
+    keepSignIn(res.data.token, `+233${local}`);
+    verifyOtp("000000"); // the server has checked: mark this browser signed in
+    router.push("/auth/role-selector");
   };
 
   return (
@@ -118,7 +141,7 @@ export default function SignupPhonePage() {
         </div>
 
         {/* Password (only on the Password tab) */}
-        {method === "password" ? (
+        {method === "password" && isLogin ? (
           <>
             <label htmlFor="password" className="sr-only">
               Password
@@ -151,8 +174,16 @@ export default function SignupPhonePage() {
             ? "Enter your 9-digit number, for example 24 123 4567"
             : method === "otp"
               ? "OTP will be sent to your phone by SMS"
-              : "Passwords aren\u2019t set up yet, so we\u2019ll text you a code to finish signing in"}
+              : isLogin
+                ? "Use the password you created"
+                : "We\u2019ll send a code first, then you create your password"}
         </p>
+        {method === "password" && isLogin ? (
+          <button type="button" onClick={() => sendCode(true)} className="mt-2 text-sm font-bold text-gl-brand">
+            Forgot password?
+          </button>
+        ) : null}
+        {error ? <p role="alert" className="mt-2 text-sm text-gl-red">{error}</p> : null}
 
         {/* Remember Me */}
         <label className="mt-7 flex cursor-pointer items-center gap-3 text-base text-gl-text">
@@ -173,7 +204,7 @@ export default function SignupPhonePage() {
 
         <button
           type="submit"
-          disabled={!ready}
+          disabled={!ready || busy}
           className="mt-6 h-14 w-full rounded-xl bg-gl-brand text-lg font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
         >
           {isLogin ? "Login" : "Sign up"}

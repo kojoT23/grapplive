@@ -4,14 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { authPost, keepSignIn } from "@/lib/sync/authClient";
 import { formatGhanaPhone } from "@/lib/auth/phone";
 import { useSecondsUntil } from "@/lib/hooks/useSecondsUntil";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 
-// The code is 4 digits (ROADMAP.md §16 phase 7d): the screen submits by itself on the
-// fourth, so nobody has to find the Verify button above the keyboard. When a real SMS
+// The code is 6 digits (phase 8-12): the screen submits by itself on the last one, so nobody has to find the Verify button above the keyboard. When a real SMS
 // provider is chosen, this is the one number to match to what it sends.
-const CODE_LENGTH = 4;
+const CODE_LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
 
 export default function OtpPage() {
@@ -27,12 +27,32 @@ export default function OtpPage() {
   const secondsLeft = useSecondsUntil(resendAt ?? openedAt + RESEND_AFTER_SECONDS * 1000);
   const canResend = secondsLeft === 0;
 
-  const submit = (value: string) => {
-    if (verifyOtp(value)) {
-      router.push("/auth/role-selector");
-    } else {
-      setError("Enter the code we sent you");
+  const [token, setToken] = useState(""); // set once the code is right and a password is wanted
+  const [password, setPassword] = useState("");
+
+  const finish = (signedIn: string) => {
+    keepSignIn(signedIn, phone);
+    verifyOtp(code);
+    router.push("/auth/role-selector");
+  };
+
+  const submit = async (value: string) => {
+    const res = await authPost("verify", { phone, code: value });
+    if (!res.ok) return setError(res.error);
+    const wantsNew = new URLSearchParams(window.location.search).has("new");
+    if (res.data.hasPassword && !wantsNew) {
+      keepSignIn(res.data.token, phone);
+      verifyOtp(value);
+      return router.push("/auth/role-selector");
     }
+    setToken(res.data.token);
+  };
+
+  const savePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await authPost("password", { password }, token);
+    if (!res.ok) return setError(res.error);
+    finish(token);
   };
 
   const handleChange = (raw: string) => {
@@ -50,6 +70,33 @@ export default function OtpPage() {
     setResentNote(true);
   };
 
+  if (token) {
+    return (
+      <form onSubmit={savePassword} className="min-h-dvh flex flex-col px-6 pt-14 pb-6">
+        <AuthHeader compact />
+        <h1 className="mt-9 text-center text-2xl font-extrabold tracking-tight text-gl-text">Create your password</h1>
+        <p className="mt-2 text-center text-sm text-gl-text-secondary">At least 8 characters. You will log in with it next time.</p>
+        <input
+          type="password"
+          autoComplete="new-password"
+          autoFocus
+          aria-label="New password"
+          placeholder="New password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError("");
+          }}
+          className="field-bare mt-8 h-14 w-full rounded-xl border border-gl-border-strong bg-white px-4 text-base text-gl-text outline-none focus:border-gl-brand"
+        />
+        {error ? <p role="alert" className="mt-2 text-xs text-gl-red">{error}</p> : null}
+        <button type="submit" disabled={password.length < 8} className="mt-4 h-14 w-full rounded-xl bg-gl-brand text-base font-bold text-white disabled:opacity-40">
+          Save and continue
+        </button>
+      </form>
+    );
+  }
+
   return (
     <div className="min-h-dvh flex flex-col px-6 pt-14 pb-6">
       <AuthHeader compact />
@@ -58,7 +105,7 @@ export default function OtpPage() {
       <p className="mt-2 text-center text-sm text-gl-text-secondary">
         Sent to {phone ? formatGhanaPhone(phone) : "your number"}
         <br />
-        <span className="text-xs text-gl-text-muted">Any code works in this prototype</span>
+        <span className="text-xs text-gl-text-muted">Test code for now: no SMS is sent yet</span>
       </p>
 
       <input
@@ -67,7 +114,7 @@ export default function OtpPage() {
         autoComplete="one-time-code"
         autoFocus
         maxLength={CODE_LENGTH}
-        placeholder="0000"
+        placeholder="000000"
         aria-label="Verification code"
         aria-invalid={error ? true : undefined}
         value={code}

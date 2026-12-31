@@ -9,15 +9,15 @@ const input = "w-full border border-gl-border-strong rounded-lg px-3 py-2.5 text
 const newId = () => `ord-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function OrderBox({ listingId, quantity, priceGHS }: { listingId: string; quantity: number; priceGHS: number }) {
-  const { token, signIn } = useBuyerSession();
-  const [form, setForm] = useState({ phone: "", code: "", name: "", address: "" });
+  const token = useBuyerSession((s) => s.token);
+  const [form, setForm] = useState({ name: "", address: "" });
   const [message, setMessage] = useState("");
   const [placed, setPlaced] = useState(false);
   const [busy, setBusy] = useState(false);
   // Kept until the order succeeds, so tapping again after a lost signal cannot order twice.
   const [id, setId] = useState(newId);
-  const field = (k: keyof typeof form, label: string, mode: "tel" | "numeric" | "text") => (
-    <input className={input} inputMode={mode} aria-label={label} placeholder={label} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+  const field = (k: keyof typeof form, label: string) => (
+    <input className={input} aria-label={label} placeholder={label} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
   );
 
   const order = async () => {
@@ -47,19 +47,15 @@ export function OrderBox({ listingId, quantity, priceGHS }: { listingId: string;
     <div className="px-3 md:px-5 pt-2.5 pb-3 border-t border-gl-border text-xs text-gl-text">
       <p className="font-semibold mb-2">Order, pay cash on delivery (test)</p>
       {!token ? (
-        <>
-          {field("phone", "Phone number", "tel")}
-          {field("code", "6-digit code", "numeric")}
-          <button className="w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold" onClick={async () => setMessage((await signIn(form.phone, form.code)) ? "" : "Could not sign in.")}>
-            Sign in to order
-          </button>
-        </>
+        <Link href="/auth/signup" className="block text-center w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold">
+          Log in to order
+        </Link>
       ) : placed ? (
         <Link href="/account/orders" className="underline">See your orders</Link>
       ) : (
         <>
-          {field("name", "Your name", "text")}
-          {field("address", "Delivery address or landmark", "text")}
+          {field("name", "Your name")}
+          {field("address", "Delivery address or landmark")}
           <button disabled={busy} className="w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold disabled:opacity-40" onClick={order}>
             Order for GHS {formatMoney(priceGHS * quantity)}
           </button>

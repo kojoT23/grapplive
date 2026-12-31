@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBasket, IconBuildingStore, IconDeviceMobile, IconUsers } from "@tabler/icons-react";
+import { IconBasket, IconCheck, IconBuildingStore, IconDeviceMobile, IconUsers } from "@tabler/icons-react";
 import { SELLER_TYPES, type SellerType } from "@/lib/seller/onboarding";
 
 const icons: Record<SellerType, typeof IconBasket> = {
@@ -30,11 +30,11 @@ export function SellerTypeCards({ value, onChange }: { value: SellerType | null;
               onClick={() => onChange(t.value)}
               className={`border rounded-lg px-2 py-2.5 text-xs font-semibold flex flex-col items-center justify-center gap-1 text-center transition-colors ${
                 current === t.value
-                  ? "border-[1.5px] border-gl-brand bg-gl-brand-soft-bg text-gl-brand-soft-text"
+                  ? "border-2 border-gl-brand bg-gl-brand-soft-bg text-gl-brand-soft-text"
                   : "bg-white border-gl-border-strong text-gl-text active:bg-gl-bg-muted"
               }`}
             >
-              <Icon size={16} aria-hidden="true" />
+              {current === t.value ? <IconCheck size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}
               {t.label}
             </button>
           );
