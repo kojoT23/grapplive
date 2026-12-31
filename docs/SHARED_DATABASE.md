@@ -59,3 +59,11 @@ hides listings and pauses deletion. `select unfreeze_account(account_id, staff_i
 only after the owner is verified: it removes the old password, cancels any deletion and restores
 listings. The owner then logs in with a code and sets a new password. Only support_lead,
 fraud_safety and admin may call them. Open orders are not changed: check them.
+
+## Staff order actions (phase 8-17)
+
+- `select staff_cancel_order(buyer_id, order_id, staff_id, 'reason')`: releases the stock. A delivered
+  order needs a reason like any other; both actions are for support_lead and admin. No money is moved: agree any cash refund separately.
+- `select staff_correct_delivery(buyer_id, order_id, staff_id, name, address, 'reason')`: open orders only.
+
+Both return false when nothing could be changed, and write the audit row themselves.

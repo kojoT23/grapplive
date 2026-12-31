@@ -7,7 +7,7 @@ import { nextSteps, type Status } from "@/lib/server/orderSteps";
 import { formatMoney } from "@/lib/money";
 import { formatWhen } from "@/lib/utils/formatWhen";
 
-type Order = { id: string; buyerId: string; name: string; quantity: number; totalPesewas: number; status: string; buyerName: string; buyerPhone: string; address: string; createdAt: string };
+type Order = { id: string; buyerId: string; name: string; quantity: number; totalPesewas: number; status: string; buyerName: string; buyerPhone: string; address: string; createdAt: string; byStaff: boolean };
 
 export function OnlineOrders({ as }: { as: "seller" | "buyer" }) {
   const seller = useSaleSyncStore((s) => s.token);
@@ -56,6 +56,7 @@ export function OnlineOrders({ as }: { as: "seller" | "buyer" }) {
           <p className="font-semibold">{o.quantity} × {o.name}, GHS {formatMoney(o.totalPesewas / 100)} cash</p>
           {as === "seller" && <p>{o.buyerName}, +{o.buyerPhone}, {o.address}</p>}
           <p className="text-gl-text-secondary">{o.status === "placed" ? "Placed" : o.status}, {formatWhen(Date.parse(o.createdAt))}</p>
+          {o.byStaff && <p className="font-semibold">Changed by customer service</p>}
           <div className="flex gap-2">
             {nextSteps(as, o.status as Status).map((s) => (
               <button key={s} onClick={() => move(o, s)} className="flex-1 border border-gl-border-strong rounded-lg py-2.5 mt-2 font-semibold">

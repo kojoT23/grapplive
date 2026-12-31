@@ -1812,3 +1812,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-15 notes (delete account).* Password and code, 14-day wait, keep by logging in. Run scripts/erase-deleted.sql daily. No alerts until SMS.
 
 *Phase 8-16 notes (freeze account).* Support lead, fraud or admin can freeze; unfreezing removes the old password. Dashboard buttons still needed.
+
+*Phase 8-17 notes (staff order actions).* Cancel, or correct delivery details, with a reason and an audit row. No money is moved. Dashboard buttons still needed.

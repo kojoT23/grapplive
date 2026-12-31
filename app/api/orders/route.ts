@@ -59,7 +59,7 @@ export async function GET(request: Request) {
   const received = new URL(request.url).searchParams.get("as") === "seller";
   const r = await db().query(
     `select id, buyer_id as "buyerId", name, quantity, total_pesewas::int as "totalPesewas", status, buyer_name as "buyerName",
-       buyer_phone as "buyerPhone", address, created_at as "createdAt"
+       buyer_phone as "buyerPhone", address, created_at as "createdAt", staff_changed_at is not null as "byStaff"
      from online_orders where ${received ? "seller_id" : "buyer_id"} = $1 order by created_at desc limit 50`,
     [account],
   );
