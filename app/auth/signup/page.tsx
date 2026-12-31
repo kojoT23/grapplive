@@ -64,6 +64,7 @@ export default function SignupPhonePage() {
     setPhone(`+233${local}`);
     keepSignIn(res.data.token, `+233${local}`);
     verifyOtp("000000"); // the server has checked: mark this browser signed in
+    if (res.data.deletingOn) return router.push(`/settings/delete-account?on=${res.data.deletingOn}`);
     router.push("/auth/role-selector");
   };
 

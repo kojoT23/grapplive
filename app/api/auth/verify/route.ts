@@ -1,4 +1,4 @@
-import { rightTry, signInState, startSession, wrongTry } from "@/lib/server/db";
+import { leavingOn, rightTry, signInState, startSession, wrongTry } from "@/lib/server/db";
 import { normalisePhone, testCodeFor } from "@/lib/server/rules";
 
 export async function POST(request: Request) {
@@ -13,5 +13,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Wrong code" }, { status: 401 });
   }
   await rightTry(phone);
-  return Response.json({ token: await startSession(phone), hasPassword: !!state.hash });
+  return Response.json({ token: await startSession(phone), hasPassword: !!state.hash, deletingOn: await leavingOn(phone) });
 }

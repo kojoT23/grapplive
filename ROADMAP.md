@@ -1806,3 +1806,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-13 notes (no sample orders or money).* Samples show only in tests or with NEXT_PUBLIC_SAMPLES=1. Sample products, sellers and live sessions still show.
 
 *Phase 8-14 notes (staff and audit).* Tables, second-step helper and rules for the Staff API. The dashboard still signs in with the passphrase until that API is built.
+
+*Phase 8-15 notes (delete account).* Password and code, 14-day wait, keep by logging in. Run scripts/erase-deleted.sql daily. No alerts until SMS.

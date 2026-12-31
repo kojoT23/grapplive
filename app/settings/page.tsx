@@ -97,6 +97,7 @@ export default function SettingsPage() {
           ) : (
             <>
               {selling && <Link href="/settings/business" className={row}>Business settings</Link>}
+              <Link href="/settings/delete-account" className={row}>Delete account</Link>
               <button onClick={() => use(selling ? "shop" : "sell")} className={row}>{selling ? "Switch to buying" : "Switch to selling"}</button>
               {confirming ? (
                 <div className="border border-gl-border-strong rounded-lg p-3 mt-2">

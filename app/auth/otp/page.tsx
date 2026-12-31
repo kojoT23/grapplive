@@ -39,6 +39,11 @@ export default function OtpPage() {
   const submit = async (value: string) => {
     const res = await authPost("verify", { phone, code: value });
     if (!res.ok) return setError(res.error);
+    if (res.data.deletingOn) {
+      keepSignIn(res.data.token, phone);
+      verifyOtp(value);
+      return router.push(`/settings/delete-account?on=${res.data.deletingOn}`);
+    }
     const wantsNew = new URLSearchParams(window.location.search).has("new");
     if (res.data.hasPassword && !wantsNew) {
       keepSignIn(res.data.token, phone);

@@ -43,3 +43,11 @@ Sign-in rules the Staff API must follow:
 
 Differences from `BACKEND_DASHBOARD_NEEDS.md`: shoppers are `accounts` (not `users`), the role is a
 column (no `staff_roles` table yet), and zones are not built.
+
+## Deleting and recovering accounts (phase 8-15)
+
+`accounts.delete_requested_at` and `delete_after` show a pending deletion (14 days).
+Customer service stops one, after checking who is asking, with
+`select keep_account(account_id, 'staff', staff_id, 'reason')`. It writes the audit row.
+Staff never see or set passwords or codes. A phone number alone does not prove identity
+(SIM swap): ask for more, such as recent orders or an ID check. Erased accounts cannot come back.

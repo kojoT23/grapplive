@@ -20,10 +20,12 @@ export async function startSession(phone: string, byCode = true): Promise<string
   return token;
 }
 
-export async function accountFor(request: Request): Promise<string | null> {
+export async function accountFor(request: Request, evenIfLeaving = false): Promise<string | null> {
   const token = request.headers.get("authorization")?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
   if (!token) return null;
-  const r = await db().query("select account_id from sessions where token_hash = $1 and expires_at > now()", [hash(token)]);
+  const r = await db().query(`select s.account_id from sessions s join accounts a on a.id = s.account_id
+     where s.token_hash = $1 and s.expires_at > now() and (a.delete_requested_at is null or $2)`,
+    [hash(token), evenIfLeaving]);
   return r.rows[0]?.account_id ?? null;
 }
 
@@ -55,4 +57,9 @@ export async function setPassword(request: Request, passwordHash: string): Promi
     [hash(token), passwordHash],
   );
   return r.rowCount === 1;
+}
+
+export async function leavingOn(phone: string): Promise<string | null> {
+  const r = await db().query("select delete_after from accounts where phone = $1", [phone]);
+  return r.rows[0]?.delete_after?.toISOString() ?? null;
 }
