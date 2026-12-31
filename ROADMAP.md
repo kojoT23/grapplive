@@ -1804,3 +1804,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-12 notes (passwords and one sign-in).* Test code 123456 for any number on a development server only. No SMS yet. Signing in now needs the backend.
 
 *Phase 8-13 notes (no sample orders or money).* Samples show only in tests or with NEXT_PUBLIC_SAMPLES=1. Sample products, sellers and live sessions still show.
+
+*Phase 8-14 notes (staff and audit).* Tables, second-step helper and rules for the Staff API. The dashboard still signs in with the passphrase until that API is built.

@@ -20,3 +20,26 @@ Money is in pesewas (100 = GHS 1). An account is one seller; join on `account_id
 
 A shop's takings exclude sales listed in voids or corrections.
 Not readable: `sessions`, `shop_backups`.
+
+## Staff (phase 8-14), for the Staff API to build on
+
+| Table | Fields |
+|---|---|
+| staff_accounts | id, email, name, role, region, password_hash, totp_secret, last_totp_step, failed_tries, locked_until, disabled_at, created_at |
+| staff_sessions | token_hash, staff_id, expires_at, created_at |
+| audit_events | id, at, actor_type, actor_id, action, target_type, target_id, before, after, reason |
+
+`grappdash_app` may write these three. It stays read only everywhere else.
+Roles: support_agent, support_lead, operations, kyc_reviewer, finance, catalog_reviewer,
+dispatcher, rider_coordinator, seller_success, fraud_safety, admin.
+
+Sign-in rules the Staff API must follow:
+1. Password (`lib/server/password.ts`), then the authenticator code (`lib/server/totp.ts`).
+   Save the step that matched in `last_totp_step`.
+2. Five wrong tries lock the account for 15 minutes. A disabled account cannot sign in.
+3. Keep only the sha256 of a session token. Sessions last 8 hours at most.
+4. Check role and `disabled_at` on every call.
+5. Every change writes an `audit_events` row in the same transaction. Rows cannot be changed.
+
+Differences from `BACKEND_DASHBOARD_NEEDS.md`: shoppers are `accounts` (not `users`), the role is a
+column (no `staff_roles` table yet), and zones are not built.
