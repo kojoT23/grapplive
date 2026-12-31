@@ -125,6 +125,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     useLiveOrders.getState().clear();
+    fetch("/staff/v1/session", { method: "DELETE", keepalive: true }).catch(() => {});
     revokeRole("grapplive_staff");
     router.replace(DASHBOARD_SIGN_IN);
   }, [revokeRole, router]);

@@ -1,11 +1,13 @@
-import { staffAccess, staffDb } from "@/lib/server/staff";
+import { ORDER_ROLES, staffDb, staffFrom, staffOn } from "@/lib/server/staff";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const access = staffAccess(request);
-  if (access !== "ok") return Response.json({ error: access }, { status: access === "off" ? 404 : 401 });
+  if (!staffOn()) return Response.json({ error: "off" }, { status: 404 });
   try {
+    const staff = await staffFrom(request);
+    if (!staff) return Response.json({ error: "denied" }, { status: 401 });
+    if (!ORDER_ROLES.includes(staff.role)) return Response.json({ error: "role" }, { status: 403 });
     const r = await staffDb().query(
       `select o.buyer_id || ':' || o.id as key, o.id, o.name, o.quantity, o.total_pesewas, o.buyer_name,
               o.buyer_phone, o.address, o.status, o.created_at, s.phone as seller_phone,

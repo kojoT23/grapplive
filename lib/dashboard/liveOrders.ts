@@ -1,4 +1,4 @@
-// Orders from the shared database, held in memory for the dashboard. The staff key stays in this tab only.
+// Orders from the shared database, held in memory for the dashboard.
 import { create } from "zustand";
 import { initialOrders, type Order } from "@/lib/mock-data/orders";
 
@@ -24,10 +24,10 @@ export interface LiveOrder {
   events: { status: string; at: string }[];
 }
 
-const STORE = "grappdash_staff_key";
 const ERRORS: Record<string, string> = {
   off: "The database connection is off on this computer.",
-  denied: "That staff key is wrong.",
+  denied: "Sign out, then sign in with your staff account to see live orders.",
+  role: "Your role can't view orders.",
   database: "The database didn't answer. Check the terminal for the reason.",
 };
 // How long an open order may sit before it needs a person. Starting values, to be tuned.
@@ -58,34 +58,29 @@ interface State {
   orders: LiveOrder[];
   connected: boolean;
   error: string;
-  load: (key?: string) => Promise<void>;
+  load: () => Promise<void>;
   clear: () => void;
 }
-
-const saved = () => (typeof sessionStorage === "undefined" ? "" : (sessionStorage.getItem(STORE) ?? ""));
 
 export const useLiveOrders = create<State>((set) => ({
   orders: [],
   connected: false,
   error: "",
-  load: async (typed) => {
-    const key = typed ?? saved();
-    if (!key) return;
+  load: async () => {
     try {
-      const res = await fetch("/staff/v1/orders", { headers: { "x-staff-key": key } });
+      const res = await fetch("/staff/v1/orders");
       const body = await res.json();
+      if (res.status === 404) return; // no database here, such as on Vercel
       if (!res.ok) {
         set({ error: ERRORS[body.error] ?? "Couldn't load orders.", connected: false, orders: [] });
         return;
       }
-      sessionStorage.setItem(STORE, key);
       set({ orders: body.orders, connected: true, error: "" });
     } catch {
       set({ error: "Couldn't refresh orders. What you see may be out of date." });
     }
   },
   clear: () => {
-    if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(STORE);
     set({ orders: [], connected: false, error: "" });
   },
 }));

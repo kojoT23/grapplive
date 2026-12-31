@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconLock, IconShieldCheck } from "@tabler/icons-react";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { AccountSignIn } from "@/components/dashboard/AccountSignIn";
 import { passphraseOk } from "@/lib/dashboard/staffAccess";
 import { DASHBOARD_HOME } from "@/lib/dashboard/nav";
 
@@ -17,9 +18,17 @@ export default function DashboardSignInPage() {
   const [passphrase, setPassphrase] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  // With a database on this computer, staff use their own account. Without one, the prototype passphrase stays.
+  const [accounts, setAccounts] = useState<boolean | null>(null);
   useEffect(() => {
-    if (hasHydrated && isStaff) router.replace(DASHBOARD_HOME);
-  }, [hasHydrated, isStaff, router]);
+    fetch("/staff/v1/session")
+      .then((r) => setAccounts(r.status !== 404))
+      .catch(() => setAccounts(false));
+  }, []);
+
+  useEffect(() => {
+    if (hasHydrated && isStaff && accounts === false) router.replace(DASHBOARD_HOME);
+  }, [hasHydrated, isStaff, accounts, router]);
 
   const signIn = () => {
     if (!passphraseOk(passphrase)) {
@@ -37,6 +46,16 @@ export default function DashboardSignInPage() {
       <IconShieldCheck size={44} className="text-gl-brand mb-4" />
       <h1 className="text-[17px] font-semibold text-gl-text mb-0.5">GrappDashboard</h1>
       <p className="text-xs font-semibold uppercase tracking-wide text-gl-text-secondary mb-4">Staff only</p>
+      {accounts && (
+        <AccountSignIn
+          onDone={() => {
+            grantRole("grapplive_staff");
+            router.replace(DASHBOARD_HOME);
+          }}
+        />
+      )}
+      {accounts === false && (
+        <>
       <p className="text-xs text-gl-text-secondary mb-5 max-w-[300px]">
         Prototype sign-in: the passphrase is a speed bump, not real security. Staff accounts with a second step
         replace it before launch.
@@ -76,6 +95,8 @@ export default function DashboardSignInPage() {
           Sign in
         </button>
       </form>
+        </>
+      )}
     </div>
   );
 }

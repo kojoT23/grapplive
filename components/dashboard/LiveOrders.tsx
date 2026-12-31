@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useLiveOrders, type LiveOrder } from "@/lib/dashboard/liveOrders";
 import { OrderHelp } from "./OrderHelp";
@@ -9,27 +9,16 @@ import { formatMoney } from "@/lib/money";
 const when = (at: string) => new Date(at).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
 const box = "border border-gl-border rounded-xl bg-[#FAF8F4] px-4 py-3 text-[13px] text-gl-text";
 
-// The key box, shown until connected. Once connected it refreshes every 30 seconds.
+// Loads live orders for the signed-in staff member and refreshes them every 30 seconds.
 export function LiveConnect() {
-  const { connected, error, load } = useLiveOrders();
-  const [key, setKey] = useState("");
+  const { error, load } = useLiveOrders();
   useEffect(() => {
     load();
     const timer = setInterval(() => load(), 30_000);
     return () => clearInterval(timer);
   }, [load]);
 
-  return (
-    <>
-      {!connected && (
-        <div className="flex gap-2">
-          <input type="password" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Staff key" placeholder="Staff key for live orders" className="flex-1 min-w-0 min-h-11 border border-gl-border rounded-lg px-3 text-[16px] bg-white text-gl-text" />
-          <button onClick={() => load(key)} className="min-h-11 px-4 rounded-lg bg-gl-brand text-white text-[13px] font-semibold">Connect</button>
-        </div>
-      )}
-      {error && <p role="alert" className="text-xs text-gl-red">{error}</p>}
-    </>
-  );
+  return error ? <p role="alert" className="text-xs text-gl-red">{error}</p> : null;
 }
 
 export function LiveOrderDetail({ order: o }: { order: LiveOrder }) {

@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { staffAccess } from "./staff";
+import { staffOn, tokenFrom } from "./staff";
 
-const env = { GRAPPDASH_DATABASE_URL: "postgresql://x", GRAPPDASH_STAFF_KEY: "a-long-enough-staff-key" };
-const req = (key: string) => new Request("http://localhost/staff/v1/orders", { headers: { "x-staff-key": key } });
+describe("staff access", () => {
+  it("is off without a database or on Vercel", () => {
+    expect(staffOn({ GRAPPDASH_DATABASE_URL: "postgresql://x" })).toBe(true);
+    expect(staffOn({ GRAPPDASH_DATABASE_URL: "postgresql://x", VERCEL: "1" })).toBe(false);
+    expect(staffOn({})).toBe(false);
+  });
 
-describe("staff database access", () => {
-  it("needs the right key, and stays off without settings or on Vercel", () => {
-    expect(staffAccess(req(env.GRAPPDASH_STAFF_KEY), env)).toBe("ok");
-    expect(staffAccess(req("wrong"), env)).toBe("denied");
-    expect(staffAccess(req(env.GRAPPDASH_STAFF_KEY), { ...env, VERCEL: "1" })).toBe("off");
-    expect(staffAccess(req(""), {})).toBe("off");
+  it("reads only its own cookie", () => {
+    const req = (cookie: string) => new Request("http://localhost", { headers: { cookie } });
+    expect(tokenFrom(req("a=1; gd_staff=abc-_1"))).toBe("abc-_1");
+    expect(tokenFrom(req("xgd_staff=abc"))).toBe("");
   });
 });
