@@ -43,6 +43,11 @@ const audit = (db: PoolClient | Pool, id: string, action: string) =>
 
 const DUMMY = hashPassword("no-such-account");
 
+// Testing only (phase 8-18): STAFF_SKIP_CODE=1 drops the authenticator step under `npm run dev`.
+// A built or hosted app always asks for the code, whatever the setting says.
+export const codeSkipped = (env: Record<string, string | undefined> = process.env) =>
+  env.STAFF_SKIP_CODE === "1" && env.NODE_ENV === "development" && !env.VERCEL;
+
 // One answer for every failure, so nobody can find out which emails are staff.
 export async function staffSignIn(email: string, password: string, code: string): Promise<{ staff: Staff; token: string } | null> {
   const db = await staffDb().connect();
@@ -55,7 +60,7 @@ export async function staffSignIn(email: string, password: string, code: string)
       await db.query("commit");
       return null;
     }
-    const step = passwordOk ? totpStep(a.totp_secret, code, Date.now(), Number(a.last_totp_step ?? 0)) : null;
+    const step = !passwordOk ? null : codeSkipped() ? Number(a.last_totp_step ?? 0) : totpStep(a.totp_secret, code, Date.now(), Number(a.last_totp_step ?? 0));
     if (step === null) {
       // Five wrong tries lock the account for 15 minutes.
       await db.query(
