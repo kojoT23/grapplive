@@ -6,6 +6,7 @@ export type DashboardSectionId =
   | "customers"
   | "online"
   | "partners"
+  | "productChecks"
   | "deliveries"
   | "riders"
   | "sellerChecks"
@@ -39,6 +40,7 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
   { id: "deliveries", label: "Deliveries", href: "/grappdashboard/deliveries", group: "Operations" },
   { id: "riders", label: "Riders", href: "/grappdashboard/riders", group: "Operations" },
   { id: "partners", label: "Partners", href: "/grappdashboard/partners", group: "Operations" },
+  { id: "productChecks", label: "Product checks", href: "/grappdashboard/product-checks", group: "Trust" },
   { id: "sellerChecks", label: "Seller checks", href: "/grappdashboard/seller-checks", group: "Trust" },
   { id: "riderIds", label: "Rider IDs", href: "/grappdashboard/rider-ids", group: "Trust" },
   { id: "cash", label: "Cash", href: "/grappdashboard/cash", group: "Money" },

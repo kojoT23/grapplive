@@ -15,7 +15,7 @@ interface Decision {
   decidedBy?: string;
 }
 
-export function buildAudit(orders: Order[], sellerChecks: Decision[], riderChecks: Decision[]): AuditEvent[] {
+export function buildAudit(orders: Order[], sellerChecks: Decision[], riderChecks: Decision[], productChecks: Decision[] = []): AuditEvent[] {
   const events: AuditEvent[] = [];
   for (const order of orders)
     for (const g of order.groups)
@@ -27,5 +27,6 @@ export function buildAudit(orders: Order[], sellerChecks: Decision[], riderCheck
   };
   decisions("Seller check", sellerChecks);
   decisions("Rider ID", riderChecks);
+  decisions("Product check", productChecks);
   return events.sort((a, b) => b.at - a.at);
 }

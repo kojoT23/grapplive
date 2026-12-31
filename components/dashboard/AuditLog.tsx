@@ -3,13 +3,15 @@
 import { useOrdersStore } from "@/lib/store/useOrdersStore";
 import { useVerificationStore } from "@/lib/store/useVerificationStore";
 import { useRiderIdStore } from "@/lib/store/useRiderIdStore";
+import { useProductChecks } from "@/lib/dashboard/productChecks";
 import { buildAudit } from "@/lib/dashboard/audit";
 
 export function AuditLog() {
   const orders = useOrdersStore((s) => s.orders);
   const sellerChecks = useVerificationStore((s) => s.requests);
   const riderChecks = useRiderIdStore((s) => s.submissions);
-  const events = buildAudit(orders, sellerChecks, riderChecks);
+  const products = useProductChecks((s) => s.decisions);
+  const events = buildAudit(orders, sellerChecks, riderChecks, Object.entries(products).map(([id, d]) => ({ id, ...d })));
 
   return (
     <div className="mx-3 md:mx-5 flex flex-col gap-2 max-w-[760px] text-gl-text">

@@ -4,6 +4,11 @@ const ROLES = [
   ["Operations", "Deliveries, riders and cash"],
   ["KYC reviewer", "Seller and rider ID checks"],
   ["Finance", "Cash, revenue, pricing and refunds"],
+  ["Catalog reviewer", "Product checks and restricted items"],
+  ["Dispatcher", "Matching jobs to riders, reassigning and courier partners"],
+  ["Rider coordinator", "Signing up riders, rider questions and cash follow-up"],
+  ["Seller success", "Helping new shops set up and sell"],
+  ["Fraud and safety", "Suspicious accounts, repeat disputes and suspensions"],
   ["Admin", "Staff accounts and settings"],
 ];
 

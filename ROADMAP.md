@@ -1216,6 +1216,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
 - ✅ 7-D1: GrappDashboard stage 1 (staff only): the nine Ops boards moved to `/grappdashboard` with a side menu, its own staff sign-in and auto sign-out; the old addresses redirect; the staff links left the shopper's Account page.
 - ✅ 7-D2: GrappDashboard support desk: find a customer or order, a problem queue (longest waiting first), and one read-only order screen.
+- ✅ 7-D17: GrappDashboard Product checks (saved in this browser) and more proposed staff roles.
 - ✅ 7-D16: GrappDashboard: a live order opens on its own screen on phones and upright tablets.
 - ✅ 7-D15: GrappDashboard Reassign: take a job back from a rider before pickup so another rider can accept it.
 - ✅ 7-D14: GrappDashboard Escalate to lead (saved in this browser) and Message buyer on WhatsApp.
@@ -1669,7 +1670,7 @@ orders, chat, small disputes), *support lead* (assign, SLA, overrides with a rea
   and each view is logged. The data-protection questions (§16, voice recordings) must be
   answered before real documents are stored.
 
-**Status (December 2026).** Stage 1 is built (phase 7-D1, §16). Findings from reading the staff code, kept here for the next stages: `/grappstore/scan` is the customer's Scan & shop demo, not a staff tool; fulfillment is gated by the `sell` role (GrappStore packs its orders like a seller) and stays in GrappStore with Add Product; the staff passphrase is in this public repo, so real staff accounts with a second step must replace it before any real data exists; and the logged guarantor reveal (phase 7-B10) is the pattern the dashboard's audit log should extend to ID photos, refunds and overrides.
+**Status (31 December 2026).** Stage 1 and most of stage 2 are built (phases 7-D1 to 7-D17, §16); the selfie-match view and "request reshoot" are still to do. The longer role list on the Staff screen is a proposal to agree later. Findings from reading the staff code, kept here for the next stages: `/grappstore/scan` is the customer's Scan & shop demo, not a staff tool; fulfillment is gated by the `sell` role (GrappStore packs its orders like a seller) and stays in GrappStore with Add Product; the staff passphrase is in this public repo, so real staff accounts with a second step must replace it before any real data exists; and the logged guarantor reveal (phase 7-B10) is the pattern the dashboard's audit log should extend to ID photos, refunds and overrides.
 
 **Open questions**
 1. First version: suggested = stage 1 plus the seller catalog audit and the 360-degree
@@ -1686,7 +1687,7 @@ orders, chat, small disputes), *support lead* (assign, SLA, overrides with a rea
 **Patch numbering.** The sandbox working from the blueprint numbers its patches **7-B1,
 7-B2, ...**, so they cannot collide with the 7a, 7b, ... 7aa, 7ab, ... sequence of the
 other sandbox. GrappDashboard patches are numbered **7-D1, 7-D2, ...** so they do not collide with the 7-B
-numbers. Stage 1 is **7-D1** (built); stage 2 is next.
+numbers. Stage 1 is **7-D1** (built); the rest of stage 2 is next.
 
 ---
 
