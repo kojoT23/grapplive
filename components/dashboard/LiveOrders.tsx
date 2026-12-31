@@ -68,3 +68,17 @@ export function LiveOrderDetail({ order: o }: { order: LiveOrder }) {
     </div>
   );
 }
+
+// The narrow-screen page for one live order.
+export function LiveOrderPage({ orderKey }: { orderKey: string }) {
+  const order = useLiveOrders((s) => s.orders.find((o) => o.key === orderKey));
+  return (
+    <div className="mx-3 md:mx-5 flex flex-col gap-3 max-w-[760px]">
+      <Link href="/grappdashboard" className="self-start min-h-11 flex items-center text-[14px] font-semibold text-gl-brand">
+        ← Work queue
+      </Link>
+      <LiveConnect />
+      {order ? <LiveOrderDetail order={order} /> : <p className="text-[13px] text-gl-text-secondary">Order not loaded yet.</p>}
+    </div>
+  );
+}

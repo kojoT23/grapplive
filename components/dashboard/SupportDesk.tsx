@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { useDashboardData } from "./useDashboardData";
 import { LiveConnect, LiveOrderDetail } from "./LiveOrders";
@@ -57,11 +58,17 @@ export function SupportDesk() {
     { label: "Seller checks", href: "/grappdashboard/seller-checks", n: counts.sellerChecks ?? 0 },
     { label: "Rider ID reviews", href: "/grappdashboard/rider-ids", n: counts.riderIds ?? 0 },
   ].filter((c) => c.n > 0);
+  const router = useRouter();
+  // A live order opens beside the list on wide screens, and on its own screen on narrow ones.
+  const pickLive = (key: string) => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setSelected(key);
+    else router.push(`/grappdashboard/live/${encodeURIComponent(key)}`);
+  };
   const live = useLiveOrders((s) => s.orders);
   const liveShown = live.find((o) => o.key === selected);
   const liveRows = query.trim().length >= 2 ? searchLive(live, query) : live.filter((o) => liveProblem(o, now));
   const liveRow = (o: LiveOrder) => (
-    <button key={o.key} onClick={() => setSelected(o.key)} aria-pressed={selected === o.key} className={`${mark(o.key)} text-left`}>
+    <button key={o.key} onClick={() => pickLive(o.key)} aria-pressed={selected === o.key} className={`${mark(o.key)} text-left`}>
       <span className="block text-[14px] text-gl-text"><span className={urgent}>Live</span>{o.buyer_name} · {o.name}</span>
       <span className="block text-xs text-gl-text-secondary mt-1">{liveProblem(o, now) ?? o.status} · #{o.id}</span>
     </button>
@@ -105,7 +112,6 @@ export function SupportDesk() {
           {live.filter((o) => !liveProblem(o, now)).slice(0, 5).map(liveRow)}
         </>
       )}
-      {liveShown && <div className="lg:hidden flex">{<LiveOrderDetail order={liveShown} />}</div>}
       {/* Escalated orders sit above everything else until someone resolves them. */}
       {!searching && escalated.map((e) => {
         const isLive = live.some((o) => o.key === e.ref);
@@ -116,7 +122,7 @@ export function SupportDesk() {
           </>
         );
         return isLive ? (
-          <button key={e.ref} onClick={() => setSelected(e.ref)} className={`${mark(e.ref)} text-left`}>{inner}</button>
+          <button key={e.ref} onClick={() => pickLive(e.ref)} className={`${mark(e.ref)} text-left`}>{inner}</button>
         ) : (
           <Link key={e.ref} href={orderHref(e.ref)} onClick={open(e.ref)} className={mark(e.ref)}>{inner}</Link>
         );

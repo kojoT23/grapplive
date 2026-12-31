@@ -1216,6 +1216,7 @@ sold" (6a) and these app-order sources are separate numbers.
 - ✅ 7-B43: Fixes: app icons, the installed app opens into the shop with no data, photo search hidden.
 - ✅ 7-D1: GrappDashboard stage 1 (staff only): the nine Ops boards moved to `/grappdashboard` with a side menu, its own staff sign-in and auto sign-out; the old addresses redirect; the staff links left the shopper's Account page.
 - ✅ 7-D2: GrappDashboard support desk: find a customer or order, a problem queue (longest waiting first), and one read-only order screen.
+- ✅ 7-D16: GrappDashboard: a live order opens on its own screen on phones and upright tablets.
 - ✅ 7-D15: GrappDashboard Reassign: take a job back from a rider before pickup so another rider can accept it.
 - ✅ 7-D14: GrappDashboard Escalate to lead (saved in this browser) and Message buyer on WhatsApp.
 - ✅ 7-D13: GrappDashboard hides the sample orders once connected to the database and counts stuck orders in the queue filters.
