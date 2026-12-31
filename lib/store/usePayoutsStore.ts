@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -31,7 +32,7 @@ export type SellerPayouts = {
 // seller starts from the static fixtures; a genuinely new seller starts
 // empty (no balance, no history, no MoMo number yet).
 export function seedPayoutsFor(sellerId: string): SellerPayouts {
-  if (sellerId === DEMO_SELLER_ID) {
+  if (SHOW_SAMPLES && sellerId === DEMO_SELLER_ID) {
     return {
       balanceGHS: demoBalanceGHS,
       momoDetails: demoMomoDetails,
@@ -155,8 +156,13 @@ export const usePayoutsStore = create<PayoutsState>()(
     {
       name: "grapplive-payouts",
       storage: safeJSONStorage,
-      version: 1,
-      migrate: migratePayouts,
+      version: 2,
+      migrate: (saved, version) => {
+        const state = migratePayouts(saved, version);
+        // The demo seller's saved balance and history were sample money.
+        if (!SHOW_SAMPLES) delete state.payoutsBySeller[DEMO_SELLER_ID];
+        return state;
+      },
       partialize: (state) => ({ payoutsBySeller: state.payoutsBySeller }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

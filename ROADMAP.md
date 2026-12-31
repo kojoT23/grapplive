@@ -1802,3 +1802,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-11 notes (no demo seller at signup).* New signups are their own empty seller. An account already made as the demo stays as it was.
 
 *Phase 8-12 notes (passwords and one sign-in).* Test code 123456 for any number on a development server only. No SMS yet. Signing in now needs the backend.
+
+*Phase 8-13 notes (no sample orders or money).* Samples show only in tests or with NEXT_PUBLIC_SAMPLES=1. Sample products, sellers and live sessions still show.

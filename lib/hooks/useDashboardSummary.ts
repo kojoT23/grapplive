@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import { dashboardSummary, lastLiveSession, type DashboardSummary, type LastLiveSession } from "@/lib/mock-data/dashboard";
 import { useCurrentSellerId } from "@/lib/hooks/useCurrentSellerId";
 import { DEMO_SELLER_ID, useSellerIdentityStore } from "@/lib/store/useSellerIdentityStore";
@@ -38,7 +39,7 @@ export function useDashboardSummary() {
 
   const data: DashboardData | null = useMemo(() => {
     if (isLoading) return null;
-    if (sellerId === DEMO_SELLER_ID) return { summary: dashboardSummary, lastLive: lastLiveSession };
+    if (SHOW_SAMPLES && sellerId === DEMO_SELLER_ID) return { summary: dashboardSummary, lastLive: lastLiveSession };
     return {
       summary: buildDashboardSummary({ businessName: identityName ?? "My Store", sellerId, orders, now }),
       lastLive: null,

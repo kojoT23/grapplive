@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import { canCancelGroup, cancelRefundGHS } from "@/lib/orders/cancel";
 import { roundMoney } from "@/lib/money";
 import { create } from "zustand";
@@ -198,7 +199,7 @@ function refundIfPaid(
 export const useOrdersStore = create<OrdersState>()(
   persist(
     (set, get) => ({
-      orders: initialOrders,
+      orders: SHOW_SAMPLES ? initialOrders : [],
 
       // Mirrors the hasHydrated pattern already used by useWishlistStore,
       // useFollowingStore, useCartStore, and useGrappStoreCartStore. This
@@ -421,6 +422,14 @@ export const useOrdersStore = create<OrdersState>()(
     {
       name: "grapplelive-orders",
       storage: safeJSONStorage,
+      // Once: take the sample orders off browsers that already saved them.
+      version: 1,
+      migrate: (saved) => {
+        const state = saved as { orders: Order[] };
+        if (SHOW_SAMPLES) return state;
+        const samples = new Set(initialOrders.map((o) => o.id));
+        return { ...state, orders: state.orders.filter((o) => !samples.has(o.id)) };
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

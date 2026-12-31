@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { safeJSONStorage } from "@/lib/utils/safe-storage";
@@ -20,7 +21,7 @@ type CustomersState = {
 export const useCustomersStore = create<CustomersState>()(
   persist(
     (set, get) => ({
-      customers: initialCustomers,
+      customers: SHOW_SAMPLES ? initialCustomers : [],
       selectedIds: new Set(),
       isSelectMode: false,
       hasHydrated: false,
@@ -69,6 +70,13 @@ export const useCustomersStore = create<CustomersState>()(
     {
       name: "grapplive-customers",
       storage: safeJSONStorage,
+      version: 1,
+      migrate: (saved) => {
+        const state = saved as { customers: Customer[] };
+        if (SHOW_SAMPLES) return state;
+        const samples = new Set(initialCustomers.map((c) => c.id));
+        return { ...state, customers: state.customers.filter((c) => !samples.has(c.id)) };
+      },
       // selectedIds/isSelectMode are bulk-select UI state, not data worth
       // surviving a reload (and Set doesn't serialize to JSON cleanly
       // anyway) — only the real customer data (tags, notes) persists.
