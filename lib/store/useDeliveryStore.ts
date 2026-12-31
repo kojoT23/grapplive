@@ -111,7 +111,7 @@ type DeliveryState = {
   cancelDelivery: (deliveryId: string, sellerId: string) => StepResult;
   // The rider hands a job back before they have the parcel; it goes out to
   // other riders again.
-  releaseJob: (deliveryId: string, riderId: string) => ReleaseResult;
+  releaseJob: (deliveryId: string, riderId: string, by?: "rider" | "staff") => ReleaseResult;
   // Scheduled delivery: a rider claims a job for its delivery day (no timer,
   // no need to be online), then starts it on the day. Pay is per stop, so a
   // rider with several claimed stops is paid for each one.
@@ -763,7 +763,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         return "ok";
       },
 
-      releaseJob: (deliveryId, riderId) => {
+      releaseJob: (deliveryId, riderId, by = "rider") => {
         const delivery = get().deliveries.find((d) => d.id === deliveryId);
         if (
           !delivery ||
@@ -775,7 +775,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         // Back out to other riders — but not to this one again.
         set((state) => ({
           deliveries: patchDelivery(state.deliveries, deliveryId, (d) => ({
-            ...withStatus(d, "offered", "rider"),
+            ...withStatus(d, "offered", by),
             riderId: null,
             riderName: null,
             declinedBy: d.declinedBy.includes(riderId) ? d.declinedBy : [...d.declinedBy, riderId],
@@ -784,7 +784,7 @@ export const useDeliveryStore = create<DeliveryState>()(
         }));
         useOrdersStore.getState().applyDeliveryUpdate(delivery.orderGroupId, {
           status: "ready_for_pickup",
-          label: "Your rider cancelled — finding another rider",
+          label: by === "staff" ? "GRAPPlive is finding you another rider" : "Your rider cancelled — finding another rider",
           riderName: null,
           etaMinutes: null,
         });

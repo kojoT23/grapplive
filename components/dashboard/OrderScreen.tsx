@@ -36,6 +36,8 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
   const group = order?.groups.find((g) => g.id === groupId);
 
   const now = useNow();
+  const releaseJob = useDeliveryStore((s) => s.releaseJob);
+  const [reassigning, setReassigning] = useState<string | null>(null);
   const voidGroup = useOrdersStore((s) => s.voidGroup);
   const [voidFor, setVoidFor] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -100,6 +102,23 @@ export function OrderScreen({ groupId, stacked = false }: { groupId: string; sta
       </Card>
       {group.voided && <p className="text-[13px] text-gl-text">Voided {when(group.voided.at)}: {group.voided.reason}</p>}
       <p className="text-xs text-gl-text-secondary">The delivery code is never shown to staff.</p>
+
+      {/* Only before the rider has the parcel. Two taps, so one slip can't pull a job. */}
+      {mine(deliveries)
+        .filter((d) => d.riderId && ["scheduled", "heading_to_pickup", "at_pickup"].includes(d.status))
+        .map((d) => (
+          <button
+            key={d.id}
+            onClick={() => {
+              if (reassigning !== d.id) return setReassigning(d.id);
+              releaseJob(d.id, d.riderId!, "staff");
+              setReassigning(null);
+            }}
+            className="min-h-11 rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text"
+          >
+            {reassigning === d.id ? `Tap again to take this job from ${d.riderName}` : "Reassign to another rider"}
+          </button>
+        ))}
 
       <div className="mt-auto pt-3">
         <OrderHelp refId={groupId} label={`#${groupId}`} phone={order.buyerPhone} />
