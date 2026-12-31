@@ -24,7 +24,7 @@ export async function accountFor(request: Request, evenIfLeaving = false): Promi
   const token = request.headers.get("authorization")?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
   if (!token) return null;
   const r = await db().query(`select s.account_id from sessions s join accounts a on a.id = s.account_id
-     where s.token_hash = $1 and s.expires_at > now() and (a.delete_requested_at is null or $2)`,
+     where s.token_hash = $1 and s.expires_at > now() and a.frozen_at is null and (a.delete_requested_at is null or $2)`,
     [hash(token), evenIfLeaving]);
   return r.rows[0]?.account_id ?? null;
 }
@@ -32,8 +32,8 @@ export async function accountFor(request: Request, evenIfLeaving = false): Promi
 // Five wrong tries lock the number for 15 minutes, for codes and passwords alike.
 export async function signInState(phone: string) {
   await db().query("insert into accounts (phone) values ($1) on conflict (phone) do nothing", [phone]);
-  const r = await db().query("select password_hash as hash, coalesce(locked_until > now(), false) as locked from accounts where phone = $1", [phone]);
-  return r.rows[0] as { hash: string | null; locked: boolean };
+  const r = await db().query("select password_hash as hash, coalesce(locked_until > now(), false) as locked, frozen_at is not null as frozen from accounts where phone = $1", [phone]);
+  return r.rows[0] as { hash: string | null; locked: boolean; frozen: boolean };
 }
 
 export async function wrongTry(phone: string) {
@@ -63,3 +63,5 @@ export async function leavingOn(phone: string): Promise<string | null> {
   const r = await db().query("select delete_after from accounts where phone = $1", [phone]);
   return r.rows[0]?.delete_after?.toISOString() ?? null;
 }
+
+export const FROZEN = "This account is locked for your safety. Contact customer service.";

@@ -1,4 +1,4 @@
-import { accountFor, db, signInState, wrongTry } from "@/lib/server/db";
+import { FROZEN, accountFor, db, signInState, wrongTry } from "@/lib/server/db";
 import { passwordMatches } from "@/lib/server/password";
 import { testCodeFor } from "@/lib/server/rules";
 
@@ -11,6 +11,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const phone: string = (await db().query("select phone from accounts where id = $1", [account])).rows[0].phone;
   const state = await signInState(phone);
+  if (state.frozen) return fail(FROZEN, 423);
   if (state.locked) return fail("Too many wrong tries. Wait 15 minutes.", 429);
   const code = testCodeFor(phone, process.env);
   if (!state.hash || typeof body?.password !== "string" || body.password.length > 100 || !passwordMatches(body.password, state.hash) || !code || body.code !== code) {

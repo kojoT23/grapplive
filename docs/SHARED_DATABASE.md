@@ -51,3 +51,11 @@ Customer service stops one, after checking who is asking, with
 `select keep_account(account_id, 'staff', staff_id, 'reason')`. It writes the audit row.
 Staff never see or set passwords or codes. A phone number alone does not prove identity
 (SIM swap): ask for more, such as recent orders or an ID check. Erased accounts cannot come back.
+
+## Freezing a taken-over account (phase 8-16)
+
+`select freeze_account(account_id, staff_id, 'reason')` signs out every device, refuses log-in,
+hides listings and pauses deletion. `select unfreeze_account(account_id, staff_id, 'how verified')`
+only after the owner is verified: it removes the old password, cancels any deletion and restores
+listings. The owner then logs in with a code and sets a new password. Only support_lead,
+fraud_safety and admin may call them. Open orders are not changed: check them.

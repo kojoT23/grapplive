@@ -2,7 +2,7 @@
 -- Sales, orders and payments stay, without the person's details.
 begin;
 create temp table due on commit drop as
-  select id from accounts where delete_after <= now() and phone not like 'deleted-%';
+  select id from accounts where delete_after <= now() and frozen_at is null and phone not like 'deleted-%';
 delete from sessions where account_id in (select id from due);
 delete from shop_backups where account_id in (select id from due);
 update shop_customers set name = 'Removed', phone = null where account_id in (select id from due);

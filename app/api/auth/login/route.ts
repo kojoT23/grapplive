@@ -1,4 +1,4 @@
-import { leavingOn, rightTry, signInState, startSession, wrongTry } from "@/lib/server/db";
+import { FROZEN, leavingOn, rightTry, signInState, startSession, wrongTry } from "@/lib/server/db";
 import { passwordMatches } from "@/lib/server/password";
 import { normalisePhone } from "@/lib/server/rules";
 
@@ -9,6 +9,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Wrong number or password" }, { status: 401 });
   }
   const state = await signInState(phone);
+  if (state.frozen) return Response.json({ error: FROZEN }, { status: 423 });
   if (state.locked) return Response.json({ error: "Too many wrong tries. Wait 15 minutes." }, { status: 429 });
   if (!state.hash || !passwordMatches(body.password, state.hash)) {
     await wrongTry(phone);
