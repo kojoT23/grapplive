@@ -67,3 +67,13 @@ fraud_safety and admin may call them. Open orders are not changed: check them.
 - `select staff_correct_delivery(buyer_id, order_id, staff_id, name, address, 'reason')`: open orders only.
 
 Both return false when nothing could be changed, and write the audit row themselves.
+
+## Roles, idle sign-out and audit names (phase 8-19)
+
+- `staff_roles (staff_id, role)` holds every role a person has. `staff_accounts.role` is the main one
+  and is copied in automatically. Read roles from `staff_roles`.
+- `staff_sessions.last_seen_at`: the Staff API updates it on each call and refuses a session idle
+  for 15 minutes. Not enforced until the API does this.
+- New audit rows are named as the dashboard asked (`sign_in`, `customer_viewed`, `order_cancelled`…),
+  whatever name the code sends, and `actor_role` lists the roles held at that moment. Older rows keep
+  their old names.
