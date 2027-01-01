@@ -57,6 +57,7 @@ export function searchLive(orders: LiveOrder[], query: string): LiveOrder[] {
 interface State {
   orders: LiveOrder[];
   connected: boolean;
+  canChange: boolean;
   error: string;
   load: () => Promise<void>;
   clear: () => void;
@@ -65,6 +66,7 @@ interface State {
 export const useLiveOrders = create<State>((set) => ({
   orders: [],
   connected: false,
+  canChange: false,
   error: "",
   load: async () => {
     try {
@@ -72,15 +74,15 @@ export const useLiveOrders = create<State>((set) => ({
       const body = await res.json();
       if (res.status === 404) return; // no database here, such as on Vercel
       if (!res.ok) {
-        set({ error: ERRORS[body.error] ?? "Couldn't load orders.", connected: false, orders: [] });
+        set({ error: ERRORS[body.error] ?? "Couldn't load orders.", connected: false, canChange: false, orders: [] });
         return;
       }
-      set({ orders: body.orders, connected: true, error: "" });
+      set({ orders: body.orders, connected: true, canChange: !!body.canChange, error: "" });
     } catch {
       set({ error: "Couldn't refresh orders. What you see may be out of date." });
     }
   },
   clear: () => {
-    set({ orders: [], connected: false, error: "" });
+    set({ orders: [], connected: false, canChange: false, error: "" });
   },
 }));

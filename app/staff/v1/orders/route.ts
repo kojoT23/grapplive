@@ -1,3 +1,4 @@
+import { CHANGE_ROLES } from "@/lib/dashboard/orderActions";
 import { ORDER_ROLES, staffDb, staffFrom, staffOn } from "@/lib/server/staff";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,37 @@ export async function GET(request: Request) {
          from online_orders o join accounts s on s.id = o.seller_id
         order by o.created_at desc limit 200`,
     );
-    return Response.json({ orders: r.rows }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ orders: r.rows, canChange: CHANGE_ROLES.includes(staff.role) }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     console.error(error);
     return Response.json({ error: "database" }, { status: 500 });
+  }
+}
+
+const fail = (message: string, status: number) => Response.json({ message }, { status });
+
+// The database functions check the role again, make the change and write the audit row together.
+export async function POST(request: Request) {
+  if (!staffOn()) return fail("Off on this server", 404);
+  try {
+    const staff = await staffFrom(request);
+    if (!staff) return fail("Sign in with your staff account", 401);
+    if (!CHANGE_ROLES.includes(staff.role)) return fail("Your role can't change orders", 403);
+    const b = await request.json().catch(() => ({}));
+    const [buyer, ...rest] = String(b.key ?? "").split(":");
+    const order = rest.join(":");
+    const text = (v: unknown) => String(v ?? "").trim().slice(0, 300);
+    const reason = text(b.reason);
+    if (!/^[0-9a-f-]{36}$/i.test(buyer) || !order || reason.length < 5) return fail("Write a reason", 400);
+    let r;
+    if (b.action === "cancel") {
+      r = await staffDb().query("select staff_cancel_order($1, $2, $3, $4) as done", [buyer, order, staff.id, reason]);
+    } else if (b.action === "correct" && text(b.name) && text(b.address)) {
+      r = await staffDb().query("select staff_correct_delivery($1, $2, $3, $4, $5, $6) as done", [buyer, order, staff.id, text(b.name), text(b.address), reason]);
+    } else return fail("Fill in the name and address", 400);
+    return r.rows[0].done ? Response.json({ done: true }) : fail("Nothing changed. The order may have moved on.", 409);
+  } catch (error) {
+    console.error(error);
+    return fail("The database refused the change. Check the terminal.", 500);
   }
 }

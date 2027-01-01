@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useLiveOrders, type LiveOrder } from "@/lib/dashboard/liveOrders";
+import { LiveOrderActions } from "./LiveOrderActions";
 import { OrderHelp } from "./OrderHelp";
 import { formatMoney } from "@/lib/money";
 
@@ -49,6 +50,7 @@ export function LiveOrderDetail({ order: o }: { order: LiveOrder }) {
         ))}
       </div>
       <div className="mt-auto pt-3 flex flex-col gap-2">
+        <LiveOrderActions key={o.key} order={o} />
         <OrderHelp refId={o.key} label={`#${o.id}`} phone={o.buyer_phone} />
         <Link href={`tel:${o.buyer_phone}`} className="min-h-11 flex items-center justify-center rounded-lg border border-gl-border bg-white text-[13px] font-semibold text-gl-text">
           Call buyer
