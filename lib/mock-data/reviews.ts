@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 export type Review = {
   id: string;
   productId: string;
@@ -118,10 +119,12 @@ export const reviews: Review[] = [
 ];
 
 export function getReviewsByProductId(productId: string): Review[] {
+  if (!SHOW_SAMPLES) return [];
   return reviews.filter((r) => r.productId === productId);
 }
 
 export function getRatingBreakdown(productId: string): RatingBreakdown | undefined {
+  if (!SHOW_SAMPLES) return undefined;
   return ratingBreakdowns[productId];
 }
 
@@ -208,6 +211,7 @@ export const productReviews: ProductReview[] = [
 // isn't computable from "timeAgo" strings alone (fixture data, no real
 // dates), so this returns them in listed order.
 export function getReviewsForProducts(productIds: string[]): ProductReview[] {
+  if (!SHOW_SAMPLES) return [];
   const idSet = new Set(productIds);
   return productReviews.filter((r) => idSet.has(r.productId));
 }

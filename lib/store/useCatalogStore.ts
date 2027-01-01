@@ -1,3 +1,5 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
+import { startingProducts } from "@/lib/config/startingProducts";
 import { productProblem } from "@/lib/validation/limits";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -198,7 +200,7 @@ function acceptedProduct<T extends NewCatalogProductInput>(input: T): T | null {
 export const useCatalogStore = create<CatalogState>()(
   persist(
     (set, get) => ({
-      products: catalogProducts,
+      products: startingProducts,
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
@@ -291,8 +293,14 @@ export const useCatalogStore = create<CatalogState>()(
     }),
     {
       name: "grapplive-catalog",
-      version: 2,
-      migrate: (persisted, version) => migrateCatalogState(persisted, version) as CatalogState,
+      version: 3,
+      migrate: (persisted, version) => {
+        const state = migrateCatalogState(persisted, version) as CatalogState;
+        if (SHOW_SAMPLES) return state;
+        // Once: take the sample listings off browsers that already saved them.
+        const samples = new Set(catalogProducts.map((p) => p.id));
+        return { ...state, products: state.products.filter((p) => !samples.has(p.id)) };
+      },
       storage: safeJSONStorage,
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

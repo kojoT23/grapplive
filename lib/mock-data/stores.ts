@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import type { SellerSocials } from "./catalog";
 
 // Re-exported so existing `import { type StoreSocials } from ".../stores"`
@@ -70,6 +71,7 @@ export const stores: Record<string, Store> = {
 };
 
 export function getStoreBySellerId(sellerId: string): Store | undefined {
+  if (!SHOW_SAMPLES) return undefined;
   return stores[sellerId];
 }
 

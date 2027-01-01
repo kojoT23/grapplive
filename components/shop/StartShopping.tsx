@@ -6,7 +6,7 @@ import { IconDeviceMobile, IconLock, IconShieldCheck } from "@tabler/icons-react
 import { PeekScrollRow } from "@/components/ui/PeekScrollRow";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductMasonry } from "@/components/ui/ProductMasonry";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 import { categoryTree } from "@/lib/mock-data/categoryTree";
 import { pickOfferProducts, pickTrending } from "@/lib/shop/startShopping";
 import { useAppStore } from "@/lib/store/useAppStore";

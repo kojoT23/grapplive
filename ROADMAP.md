@@ -1820,3 +1820,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-18 notes (staff code off for testing).* STAFF_SKIP_CODE=1 skips the authenticator under npm run dev only.
 
 *Phase 8-19 notes (staff roles and audit names).* Database only. The Staff API must still read staff_roles and enforce the 15-minute idle limit.
+
+*Phase 8-20 notes (no sample products or sellers).* Samples show only with NEXT_PUBLIC_SAMPLES=1. GrappStore content is unchanged.

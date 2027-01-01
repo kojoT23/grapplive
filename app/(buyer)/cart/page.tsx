@@ -14,7 +14,7 @@ import Image from "next/image";
 import { StartShopping } from "@/components/shop/StartShopping";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductMasonry } from "@/components/ui/ProductMasonry";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 import { pickAlsoLike } from "@/lib/shop/startShopping";
 
 function formatGHS(amount: number) {

@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import { catalogProducts, type CatalogProduct } from "./catalog";
 import { getStoreBySellerId, type Store } from "./stores";
 
@@ -20,6 +21,7 @@ export type Seller = {
 };
 
 export function getSellerById(id: string): Seller | undefined {
+  if (!SHOW_SAMPLES) return undefined;
   const sellerProducts = catalogProducts.filter((p) => p.sellerId === id);
   if (sellerProducts.length === 0) return undefined;
 

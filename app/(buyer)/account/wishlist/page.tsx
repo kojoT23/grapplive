@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductMasonry } from "@/components/ui/ProductMasonry";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 
 export default function WishlistPage() {
   const productIds = useWishlistStore((s) => s.productIds);

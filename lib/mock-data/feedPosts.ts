@@ -1,10 +1,11 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import type { FeedPost } from "@/lib/feed/feed";
 
 // Sample posts from two sample sellers so Discover isn't empty the first time someone opens
 // it (ROADMAP.md §16 phase 7h). They are link posts, which never expire, and they open the
 // sellers' profile links the rest of the sample data already uses. Posts a seller makes
 // themselves are saved on the phone (useFeedStore); these are never saved or deletable.
-export const sampleFeedPosts: FeedPost[] = [
+const samplePosts: FeedPost[] = [
   {
     id: "fx-1",
     kind: "link",
@@ -28,3 +29,5 @@ export const sampleFeedPosts: FeedPost[] = [
     productIds: ["p2"],
   },
 ];
+
+export const sampleFeedPosts: FeedPost[] = SHOW_SAMPLES ? samplePosts : [];

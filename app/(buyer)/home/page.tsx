@@ -1,3 +1,4 @@
+import { SHOW_SAMPLES } from "@/lib/config/samples";
 import Link from "next/link";
 import { IconBuildingStore, IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { TabBar } from "@/components/ui/TabBar";
@@ -38,6 +39,8 @@ export default function HomePage() {
 
       <div className="h-px bg-gl-border mx-3 md:mx-5 mb-2.5" />
 
+      {SHOW_SAMPLES && (
+      <>
       <h3 className="px-3 md:px-5 pb-1 text-[13px] font-semibold text-gl-text">Meet the sellers</h3>
       <div className="flex gap-2.5 md:gap-4 px-3 md:px-5 pb-2.5 overflow-x-auto">
         {spotlightSellers.map((seller) => (
@@ -53,6 +56,8 @@ export default function HomePage() {
       </div>
 
       <div className="h-px bg-gl-border mx-3 md:mx-5 mb-2.5" />
+      </>
+      )}
 
       {/* GrappStore entry point — previously missing entirely from the
           marketplace experience (no tab, no link on Home, Account, or

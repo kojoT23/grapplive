@@ -2,7 +2,7 @@
 
 import { PagedProductGrid } from "@/components/ui/PagedProductGrid";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 
 // The buyer-facing product list (ROADMAP.md §16 phase 7n). Home, Categories and the category
 // page used to read the static `catalogProducts` fixtures, so a product a seller added never

@@ -6,7 +6,7 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentSellerId, useCurrentSellerName } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 import { layoutMultiPoster, layoutProductPoster, POSTER_SIZE, posterCaption } from "@/lib/seller/poster";
 import { shopLink, type ReferralSource } from "@/lib/seller/referral";
 import { currentHandleOf } from "@/lib/seller/shopHandle";

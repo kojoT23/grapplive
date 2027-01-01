@@ -7,7 +7,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useCurrentSellerId, useCurrentSellerName } from "@/lib/hooks/useCurrentSellerId";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useReviewsStore } from "@/lib/store/useReviewsStore";
-import { catalogProducts } from "@/lib/mock-data/catalog";
+import { startingProducts as catalogProducts } from "@/lib/config/startingProducts";
 import { layoutReviewCard, REVIEW_CARD_SIZE, reviewCaption } from "@/lib/seller/poster";
 import { shareableReviews } from "@/lib/seller/shareableReviews";
 import type { ReferralSource } from "@/lib/seller/referral";
