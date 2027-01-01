@@ -1822,3 +1822,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-19 notes (staff roles and audit names).* Database only. The Staff API must still read staff_roles and enforce the 15-minute idle limit.
 
 *Phase 8-20 notes (no sample products or sellers).* Samples show only with NEXT_PUBLIC_SAMPLES=1. GrappStore content is unchanged.
+
+*Phase 8-21 notes (seller pages).* Other phones' sellers have a page listing their items. Only the newest 50 listings overall are loaded.

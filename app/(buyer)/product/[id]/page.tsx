@@ -261,7 +261,7 @@ export default function ProductPage() {
         )}
 
         <Link
-          href={isRemoteId(product.id) ? "#" : "/seller/" + product.sellerId}
+          href={"/seller/" + product.sellerId}
           className="flex items-center gap-2 p-2 bg-gl-bg-muted rounded-lg mb-2 transition-colors active:bg-gl-border"
         >
           <div className="w-[30px] h-[30px] rounded-full shrink-0 overflow-hidden gl-shimmer" />

@@ -8,6 +8,7 @@ import { SellerProductGrid } from "./SellerProductGrid";
 import { SellerVerifiedBadge } from "@/components/ui/SellerVerifiedBadge";
 import { SellerHolidayBanner } from "@/components/ui/SellerHolidayBanner";
 import { ReferralCapture } from "@/components/seller/ReferralCapture";
+import { RemoteSellerPage } from "@/components/sync/RemoteSellerPage";
 import { sellerPreview } from "@/lib/seo/previews";
 import type { Metadata } from "next";
 
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function SellerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (id.startsWith("srv-")) return <RemoteSellerPage sellerId={id} />;
   const seller = getSellerById(id);
 
   if (!seller) {
