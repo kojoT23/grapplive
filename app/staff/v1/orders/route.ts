@@ -1,14 +1,15 @@
 import { CHANGE_ROLES } from "@/lib/dashboard/orderActions";
-import { ORDER_ROLES, staffDb, staffFrom, staffOn } from "@/lib/server/staff";
+import { ORDER_ROLES, hasRole, staffDb, staffFrom, staffOn } from "@/lib/server/staff";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   if (!staffOn()) return Response.json({ error: "off" }, { status: 404 });
   try {
-    const staff = await staffFrom(request);
+    // The screen refreshes this list by itself, so it does not count as activity.
+    const staff = await staffFrom(request, { touch: false });
     if (!staff) return Response.json({ error: "denied" }, { status: 401 });
-    if (!ORDER_ROLES.includes(staff.role)) return Response.json({ error: "role" }, { status: 403 });
+    if (!hasRole(staff, ORDER_ROLES)) return Response.json({ error: "role" }, { status: 403 });
     const r = await staffDb().query(
       `select o.buyer_id || ':' || o.id as key, o.id, o.name, o.quantity, o.total_pesewas, o.buyer_name,
               o.buyer_phone, o.address, o.status, o.created_at, s.phone as seller_phone,
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
          from online_orders o join accounts s on s.id = o.seller_id
         order by o.created_at desc limit 200`,
     );
-    return Response.json({ orders: r.rows, canChange: CHANGE_ROLES.includes(staff.role) }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ orders: r.rows, canChange: hasRole(staff, CHANGE_ROLES) }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     console.error(error);
     return Response.json({ error: "database" }, { status: 500 });
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
   try {
     const staff = await staffFrom(request);
     if (!staff) return fail("Sign in with your staff account", 401);
-    if (!CHANGE_ROLES.includes(staff.role)) return fail("Your role can't change orders", 403);
+    if (!hasRole(staff, CHANGE_ROLES)) return fail("Your role can't change orders", 403);
     const b = await request.json().catch(() => ({}));
     const [buyer, ...rest] = String(b.key ?? "").split(":");
     const order = rest.join(":");

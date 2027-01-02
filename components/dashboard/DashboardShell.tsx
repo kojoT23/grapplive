@@ -23,6 +23,7 @@ import {
 import { formatCountdown } from "@/lib/dashboard/idle";
 import { useDashboardData } from "./useDashboardData";
 import { useIdleSignOut } from "./useIdleSignOut";
+import { useStaffHeartbeat } from "./useStaffHeartbeat";
 
 function NavItem({
   href,
@@ -130,6 +131,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     router.replace(DASHBOARD_SIGN_IN);
   }, [revokeRole, router]);
   const remainingMs = useIdleSignOut(signOut);
+  useStaffHeartbeat(signOut);
 
   if (isChecking || !hydrated) {
     return (

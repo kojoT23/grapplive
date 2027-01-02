@@ -1,4 +1,4 @@
-import { staffDb, staffFrom, staffOn, type Staff } from "@/lib/server/staff";
+import { hasRole, staffDb, staffFrom, staffOn, type Staff } from "@/lib/server/staff";
 import { ACT_ROLES, VIEW_ROLES, actionProblem } from "@/lib/dashboard/accountRules";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ async function guard(request: Request, roles: string[], run: (staff: Staff) => P
   try {
     const staff = await staffFrom(request);
     if (!staff) return fail("Sign in with your staff account", 401);
-    if (!roles.includes(staff.role)) return fail("Your role can't do this", 403);
+    if (!hasRole(staff, roles)) return fail("Your role can't do this", 403);
     return await run(staff);
   } catch (error) {
     console.error(error);
@@ -33,7 +33,7 @@ export const GET = (request: Request) =>
     );
     if (digits && r.rows[0])
       await staffDb().query("insert into audit_events (actor_type, actor_id, action, target_type, target_id) values ('staff', $1, 'account.view', 'account', $2)", [staff.id, r.rows[0].id]);
-    return Response.json({ accounts: r.rows, canAct: ACT_ROLES.includes(staff.role) }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ accounts: r.rows, canAct: hasRole(staff, ACT_ROLES) }, { headers: { "cache-control": "no-store" } });
   });
 
 // The database functions write the audit row in the same step as the change.
