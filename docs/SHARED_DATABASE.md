@@ -81,3 +81,13 @@ Both return false when nothing could be changed, and write the audit row themsel
 ## Items ordered together (phase 8-22)
 
 `online_orders.group_id` is shared by items ordered in one go. Each row is accepted or cancelled alone.
+
+## Support and escalations (phase 8-24)
+
+Read: `support_tickets` (status waiting_staff / waiting_customer / closed, `waiting_since` is the
+response timer, `first_reply_at`), `support_messages` (`from_staff` null means the customer) and
+`escalations` (`resolved_at` null means open).
+
+Write only through: `staff_reply(ticket_id, staff_id, message)`, `staff_close_ticket(ticket_id, staff_id)`,
+`staff_escalate(buyer_id, order_id, staff_id, reason)` (support roles) and
+`staff_resolve_escalation(escalation_id, staff_id, outcome)` (support_lead, admin).

@@ -1828,3 +1828,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-22 notes (several items).* Cash orders placed together, all or nothing. Each item is accepted or cancelled alone.
 
 *Phase 8-23 notes (order alerts).* Shown only while the app is open, checked every 30 seconds. No sound or closed-app alerts yet.
+
+*Phase 8-24 notes (support).* Customer screen and staff actions. Replies show only when the screen is open. Dashboard inbox still needed.
