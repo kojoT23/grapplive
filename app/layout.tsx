@@ -1,3 +1,4 @@
+import { OrderAlerts } from "@/components/sync/OrderAlerts";
 import { Listings } from "@/components/sync/Listings";
 import { SaleSync } from "@/components/sync/SaleSync";
 import type { Metadata, Viewport } from "next";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SaveWarning />
           <SaleSync />
           <Listings />
+          <OrderAlerts />
         </AppFrame>
       </body>
     </html>

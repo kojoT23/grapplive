@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useOrderAlerts } from "@/lib/sync/orderAlerts";
 import { useBuyerSession } from "@/lib/sync/buyerSession";
 import { useSaleSyncStore } from "@/lib/sync/saleSync";
 import { nextSteps, type Status } from "@/lib/server/orderSteps";
@@ -27,6 +28,7 @@ export function OnlineOrders({ as }: { as: "seller" | "buyer" }) {
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ id: o.id, buyerId: o.buyerId, status }),
       });
+      if (res.ok) useOrderAlerts.getState().mine(as, o, status);
       setMessage(res.ok ? "" : (await res.json()).error);
     } catch {
       setMessage("Not saved. Check your signal.");

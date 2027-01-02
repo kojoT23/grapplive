@@ -1826,3 +1826,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-21 notes (seller pages).* Other phones' sellers have a page listing their items. Only the newest 50 listings overall are loaded.
 
 *Phase 8-22 notes (several items).* Cash orders placed together, all or nothing. Each item is accepted or cancelled alone.
+
+*Phase 8-23 notes (order alerts).* Shown only while the app is open, checked every 30 seconds. No sound or closed-app alerts yet.
