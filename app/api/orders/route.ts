@@ -1,4 +1,5 @@
 import { accountFor, db } from "@/lib/server/db";
+import { spreadDiscount } from "@/lib/server/voucher";
 import { cleanBasket } from "@/lib/server/rules";
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
       return Response.json({ id: o.id, totalPesewas: same.rows[0].total });
     }
     let total = 0;
+    const placed: { row: string; seller: string; line: number }[] = [];
     // Listings are locked in one fixed order, so two buyers can't block each other.
     for (const [n, item] of o.items.entries()) {
       const product = (
@@ -44,11 +46,42 @@ export async function POST(request: Request) {
       if (left < item.quantity) return await stop(left > 0 ? `Only ${left} of ${product.name} left` : `${product.name} is sold out`, 409);
       const line = product.price * item.quantity;
       total += line;
+      placed.push({ row: `${o.id}-${n}`, seller: item.sellerId, line });
       await client.query(
         `insert into online_orders (buyer_id, id, group_id, seller_id, product_id, name, quantity, unit_pesewas, total_pesewas, buyer_name, buyer_phone, address)
          select $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, phone, $11 from accounts where id = $1`,
         [buyer, `${o.id}-${n}`, o.id, item.sellerId, item.productId, product.name, item.quantity, product.price, line, o.name, o.address],
       );
+    }
+    if (o.voucher) {
+      // Locked, so the last use cannot go to two buyers at once.
+      const v = (
+        await client.query(
+          "select seller_id, off_pesewas::int as off, min_pesewas::int as min, max_uses from vouchers where code = $1 and active and expires_at > now() for update",
+          [o.voucher],
+        )
+      ).rows[0];
+      const lines = v ? placed.filter((p) => p.seller === v.seller_id) : [];
+      if (!lines.length) return await stop("That voucher is not valid for these items", 409);
+      const spend = lines.reduce((sum, p) => sum + p.line, 0);
+      if (spend < v.min) return await stop(`Spend GHS ${(v.min / 100).toFixed(2)} with that seller to use it`, 409);
+      const uses = (
+        await client.query(
+          `select count(distinct (buyer_id, group_id))::int as n, count(*) filter (where buyer_id = $2)::int as mine
+           from online_orders where voucher_code = $1 and status <> 'cancelled'`,
+          [o.voucher, buyer],
+        )
+      ).rows[0];
+      if (uses.mine) return await stop("You have already used that voucher", 409);
+      if (uses.n >= v.max_uses) return await stop("That voucher is used up", 409);
+      const off = spreadDiscount(lines.map((p) => p.line), v.off);
+      for (const [i, p] of lines.entries()) {
+        if (off[i]) total -= off[i];
+        await client.query(
+          "update online_orders set voucher_code = $3, discount_pesewas = $4, total_pesewas = total_pesewas - $4 where buyer_id = $1 and id = $2",
+          [buyer, p.row, o.voucher, off[i]],
+        );
+      }
     }
     await client.query("commit");
     return Response.json({ id: o.id, totalPesewas: total }, { status: 201 });

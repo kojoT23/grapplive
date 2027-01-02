@@ -91,3 +91,11 @@ response timer, `first_reply_at`), `support_messages` (`from_staff` null means t
 Write only through: `staff_reply(ticket_id, staff_id, message)`, `staff_close_ticket(ticket_id, staff_id)`,
 `staff_escalate(buyer_id, order_id, staff_id, reason)` (support roles) and
 `staff_resolve_escalation(escalation_id, staff_id, outcome)` (support_lead, admin).
+
+## Buyer tags and vouchers (phase 8-25)
+
+- `buyer_tags (account_id, tag, added_by, added_at)`: staff only, never shown to buyers. Change with
+  `staff_set_tag(account_id, staff_id, tag, true|false)`.
+- `vouchers (code, seller_id, off_pesewas, min_pesewas, max_uses, expires_at, active)`: created by
+  sellers, read only for staff. `online_orders.voucher_code` and `discount_pesewas` show its use;
+  `total_pesewas` is already after the discount.

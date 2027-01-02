@@ -18,6 +18,7 @@ export function OnlineBag() {
   const token = useBuyerSession((s) => s.token);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
+  const [voucher, setVoucher] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   // Kept until the order succeeds, so a retry after a lost signal cannot order twice.
@@ -34,7 +35,7 @@ export function OnlineBag() {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        body: JSON.stringify({ id, name, address, items: lines.map((l) => ({ listingId: l.key, quantity: l.quantity })) }),
+        body: JSON.stringify({ id, name, address, voucher, items: lines.map((l) => ({ listingId: l.key, quantity: l.quantity })) }),
       });
       const body = await res.json();
       if (res.ok) {
@@ -70,10 +71,11 @@ export function OnlineBag() {
           <div className="mt-3">
             <input className={input} aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
             <input className={input} aria-label="Delivery address or landmark" placeholder="Delivery address or landmark" value={address} onChange={(e) => setAddress(e.target.value)} />
+            <input className={input} aria-label="Voucher code" placeholder="Voucher code, if you have one" value={voucher} onChange={(e) => setVoucher(e.target.value)} />
             <button disabled={busy || gone} onClick={order} className="w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold disabled:opacity-40">
               Order all for GHS {formatMoney(total)}
             </button>
-            <p className="text-gl-text-secondary mt-1">Delivery fees are not included. Agree them with each seller.</p>
+            <p className="text-gl-text-secondary mt-1">A voucher comes off when you order. Delivery fees are not included. Agree them with each seller.</p>
           </div>
         ) : (
           <Link href="/auth/signup" className="block text-center mt-3 bg-gl-brand text-white rounded-lg py-2.5 font-semibold">Log in to order</Link>

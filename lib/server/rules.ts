@@ -133,5 +133,6 @@ export function cleanBasket(body: unknown) {
     if (!listing || typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > 100 || items.has(listing[0])) return null;
     items.set(listing[0], { sellerId: listing[1], productId: listing[2], quantity: q });
   }
-  return { id: o.id, name, address, items: [...items.keys()].sort().map((k) => items.get(k)!) };
+  const voucher = text(o.voucher, 16).toUpperCase();
+  return { id: o.id, name, address, voucher, items: [...items.keys()].sort().map((k) => items.get(k)!) };
 }
