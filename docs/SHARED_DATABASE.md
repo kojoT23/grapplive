@@ -77,3 +77,7 @@ Both return false when nothing could be changed, and write the audit row themsel
 - New audit rows are named as the dashboard asked (`sign_in`, `customer_viewed`, `order_cancelled`…),
   whatever name the code sends, and `actor_role` lists the roles held at that moment. Older rows keep
   their old names.
+
+## Items ordered together (phase 8-22)
+
+`online_orders.group_id` is shared by items ordered in one go. Each row is accepted or cancelled alone.

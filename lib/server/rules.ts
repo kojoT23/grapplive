@@ -118,14 +118,20 @@ export function cleanProduct(body: unknown) {
   return { id: p.id, name, pricePesewas: price, stock, status: p.status as string, category: p.category.slice(0, 60), details: p };
 }
 
-export function cleanOrder(body: unknown) {
+// `items`, or one listingId and quantity. Never a price.
+export function cleanBasket(body: unknown) {
   const o = (body ?? {}) as Record<string, unknown>;
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-  const listing = /^srv-([0-9a-f-]{36})-([\w-]{1,64})$/.exec(text(o.listingId, 120));
-  const q = o.quantity;
   const name = text(o.name, 80);
   const address = text(o.address, 300);
-  if (!isId(o.id) || !listing || !name || address.length < 5) return null;
-  if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > 100) return null;
-  return { id: o.id, sellerId: listing[1], productId: listing[2], quantity: q, name, address };
+  const raw = (Array.isArray(o.items) ? o.items : [o]) as Record<string, unknown>[];
+  if (!isId(o.id) || !name || address.length < 5 || raw.length < 1 || raw.length > 20) return null;
+  const items = new Map<string, { sellerId: string; productId: string; quantity: number }>();
+  for (const line of raw) {
+    const listing = /^srv-([0-9a-f-]{36})-([\w-]{1,64})$/.exec(text(line?.listingId, 120));
+    const q = line?.quantity;
+    if (!listing || typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > 100 || items.has(listing[0])) return null;
+    items.set(listing[0], { sellerId: listing[1], productId: listing[2], quantity: q });
+  }
+  return { id: o.id, name, address, items: [...items.keys()].sort().map((k) => items.get(k)!) };
 }

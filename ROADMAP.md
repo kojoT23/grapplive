@@ -1824,3 +1824,5 @@ careful human" problem this section exists to start moving away from.
 *Phase 8-20 notes (no sample products or sellers).* Samples show only with NEXT_PUBLIC_SAMPLES=1. GrappStore content is unchanged.
 
 *Phase 8-21 notes (seller pages).* Other phones' sellers have a page listing their items. Only the newest 50 listings overall are loaded.
+
+*Phase 8-22 notes (several items).* Cash orders placed together, all or nothing. Each item is accepted or cancelled alone.

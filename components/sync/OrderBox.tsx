@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useOnlineBag } from "@/lib/sync/onlineBag";
 import { useBuyerSession } from "@/lib/sync/buyerSession";
 import { formatMoney } from "@/lib/money";
 
@@ -14,6 +15,7 @@ export function OrderBox({ listingId, quantity, priceGHS }: { listingId: string;
   const [message, setMessage] = useState("");
   const [placed, setPlaced] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState(false);
   // Kept until the order succeeds, so tapping again after a lost signal cannot order twice.
   const [id, setId] = useState(newId);
   const field = (k: keyof typeof form, label: string) => (
@@ -46,6 +48,16 @@ export function OrderBox({ listingId, quantity, priceGHS }: { listingId: string;
   return (
     <div className="px-3 md:px-5 pt-2.5 pb-3 border-t border-gl-border text-xs text-gl-text">
       <p className="font-semibold mb-2">Order, pay cash on delivery (test)</p>
+      <button
+        className="w-full border border-gl-border-strong rounded-lg py-2.5 font-semibold mb-2"
+        onClick={() => {
+          useOnlineBag.getState().set(listingId, quantity);
+          setAdded(true);
+        }}
+      >
+        Add to cart
+      </button>
+      {added && <p role="status" className="mb-2">Added. <Link href="/cart" className="underline">View cart</Link></p>}
       {!token ? (
         <Link href="/auth/signup" className="block text-center w-full bg-gl-brand text-white rounded-lg py-2.5 font-semibold">
           Log in to order

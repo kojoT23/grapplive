@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconArrowLeft, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCartStore } from "@/lib/store/useCartStore";
+import { OnlineBag } from "@/components/sync/OnlineBag";
+import { useOnlineBag } from "@/lib/sync/onlineBag";
 import { useCatalogStore } from "@/lib/store/useCatalogStore";
 import { useOffersStore } from "@/lib/store/useOffersStore";
 import { useAppStore } from "@/lib/store/useAppStore";
@@ -22,6 +24,18 @@ function formatGHS(amount: number) {
 }
 
 export default function CartPage() {
+  const inBag = useOnlineBag((s) => Object.keys(s.items).length);
+  const inCart = useCartStore((s) => s.items.length);
+  return (
+    <>
+      <OnlineBag />
+      {/* An empty older cart is hidden when other sellers' items are waiting. */}
+      {(inCart > 0 || inBag === 0) && <Cart />}
+    </>
+  );
+}
+
+function Cart() {
   const router = useRouter();
   const items = useCartStore((s) => s.items);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
